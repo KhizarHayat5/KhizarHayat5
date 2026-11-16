@@ -76,17 +76,10 @@ td.r,th.r{text-align:right}
 .chart svg{width:100%;height:auto;display:block}
 .legend{display:flex;gap:14px;font-size:13px;color:var(--muted)}
 .legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;background:var(--c)}
-.insight{display:grid;grid-template-columns:6px 1fr;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
-.insight:last-child{border-bottom:0}
-.insight .flag{border-radius:3px;background:var(--line)}
-.insight.good .flag{background:var(--good)} .insight.warn .flag{background:var(--amber)} .insight.bad .flag{background:var(--bad)}
-.insight b{display:block;margin-bottom:2px}
-.insight p{margin:0;color:var(--muted)}
 .banner{border-radius:10px;padding:12px 14px;background:var(--warn-bg);display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
 .empty{color:var(--muted);text-align:center;padding:28px 10px}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-weight:600;z-index:20}
 .muted{color:var(--muted)}
-.advice{white-space:pre-wrap;line-height:1.55}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{border:1px solid var(--line);border-radius:999px;padding:5px 10px;font-size:14px;display:inline-flex;gap:8px;align-items:center;background:var(--surface)}
 .chip button{border:0;background:none;color:var(--bad);cursor:pointer;font-weight:700;padding:0}
@@ -104,7 +97,6 @@ td.r,th.r{text-align:right}
       <button role="tab" data-tab="overview" aria-selected="true">Overview</button>
       <button role="tab" data-tab="add" aria-selected="false">+ Add entry</button>
       <button role="tab" data-tab="records" aria-selected="false">Records</button>
-      <button role="tab" data-tab="grow" aria-selected="false">Grow the business</button>
       <button role="tab" data-tab="fleet" aria-selected="false">Trucks</button>
     </nav>
   </div>
@@ -171,21 +163,6 @@ td.r,th.r{text-align:right}
     <div class="panel"><div class="tablebox" id="recordTable"></div></div>
   </section>
 
-  <!-- GROW -->
-  <section role="tabpanel" id="tab-grow" hidden>
-    <h2>Grow the business</h2>
-    <div class="grid2">
-      <div class="panel"><h3>What your numbers say (last 90 days)</h3><div id="insights"></div></div>
-      <div class="panel">
-        <h3>Ask Claude for a growth plan</h3>
-        <p class="muted" style="margin-top:0">Claude reads your totals (no customer phone numbers or notes) and suggests next steps for a UAE side-curtain trucking company.</p>
-        <button class="btn" id="askBtn">Get advice from my numbers</button>
-        <div id="advice" class="advice" style="margin-top:14px"></div>
-      </div>
-    </div>
-    <div class="panel"><h3>Growth checklist for UAE trucking</h3><div id="playbook"></div></div>
-  </section>
-
   <!-- FLEET -->
   <section role="tabpanel" id="tab-fleet" hidden>
     <h2>Trucks & trailers</h2>
@@ -205,15 +182,6 @@ td.r,th.r{text-align:right}
 <script>
 const INCOME_CATS=["Trip / freight","Trailer rental","Other income"];
 const EXPENSE_CATS=["Diesel","Salik & tolls","Driver salary","Maintenance & tyres","Curtain & trailer repair","Insurance","RTA registration & permits","Visa & labour","Truck loan / lease","Fines","Office & rent","Phone & other"];
-const PLAYBOOK=[
- ["Collect money faster","Send invoices the same day as delivery and chase anything older than 30 days. Unpaid trips are the most common cash problem in transport."],
- ["Sign monthly contracts","Approach warehouses and factories in JAFZA, KEZAD and Dubai Industrial City for fixed monthly rates. Steady contracts make planning and truck loans easier."],
- ["Cut empty return trips","Find a back-load for every return leg. Freight apps and broker groups help fill the empty run home."],
- ["Watch diesel per trip","Diesel is usually the biggest cost. Track it per truck so you notice a driver, route or engine that burns too much."],
- ["Service before it breaks","Planned maintenance of tyres, brakes and curtain straps costs less than a breakdown and a lost load."],
- ["Expand to GCC routes","Side-curtain trailers suit cross-border loads to Oman and Saudi Arabia. Longer routes usually pay better per trip."],
- ["Add a truck only when the numbers say so","Buy or lease the next truck when your current trucks are booked most days and profit margin stays above about 15%."]
-];
 const $=s=>document.querySelector(s);
 const fmt=new Intl.NumberFormat("en-AE",{maximumFractionDigits:0});
 const aed=n=>"AED "+fmt.format(Math.round(n||0));
@@ -230,7 +198,7 @@ function toast(msg){const t=$("#toast");t.textContent=msg;t.hidden=false;clearTi
 function setStatus(s){$("#status").textContent=s}
 
 /* ---------- tabs ---------- */
-const TABS=["overview","add","records","grow","fleet"];
+const TABS=["overview","add","records","fleet"];
 function showTab(name){
   if(!TABS.includes(name))name="overview";
   document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.tab===name)));
@@ -252,7 +220,7 @@ function byKey(list,key,type){const m={};for(const e of list){if(type&&e.type!==
 /* ---------- render ---------- */
 function render(){
   $("#exampleBanner").hidden=!entries.some(e=>e.example);
-  renderOverview();renderRecords();renderGrow();renderFleet();fillSelects();
+  renderOverview();renderRecords();renderFleet();fillSelects();
 }
 function renderOverview(){
   const m=state.month, cur=totals(inMonth(m)), prev=totals(inMonth(shiftMonth(m,-1)));
@@ -320,28 +288,6 @@ $("#recordTable").addEventListener("click",async ev=>{
   else if(b.dataset.act==="no"){renderRecords()}
 });
 
-function insightsList(){
-  const now=today(), cut=new Date(Date.now()-90*864e5).toISOString().slice(0,10);
-  const recent=entries.filter(e=>e.date>=cut&&e.date<=now), T=totals(recent), out=[];
-  if(!recent.length)return[["","Not enough data yet","Record your trips and expenses for a few weeks. This page will then show where you make and lose money."]];
-  if(T.margin!==null)out.push([T.margin>=20?"good":T.margin>=10?"warn":"bad",`Profit margin is ${Math.round(T.margin)}%`,T.margin>=20?"Healthy. You keep a good share of every dirham earned.":T.margin>=10?"Thin. A few bad months could wipe out profit. Look at your biggest costs below.":"Too low. Raise rates on the weakest routes or cut the biggest expense first."]);
-  const diesel=recent.filter(e=>e.category==="Diesel").reduce((a,e)=>a+e.amount,0);
-  if(T.inc&&diesel){const p=Math.round(diesel/T.inc*100);out.push([p>35?"bad":p>25?"warn":"good",`Diesel is ${p}% of income`,p>25?"High. Check fuel use per truck and add a fuel surcharge to quotes when prices rise.":"Under control."])}
-  const unpaid=recent.filter(e=>e.type==="income"&&e.paid==="unpaid");
-  if(unpaid.length){const old=unpaid.filter(e=>(Date.now()-new Date(e.date))/864e5>30);out.push([old.length?"bad":"warn",`${aed(T.unpaid)} not collected yet`,old.length?`${old.length} invoice(s) are older than 30 days. Call these customers this week.`:"All are recent. Follow up before they pass 30 days."])}
-  const cust=byKey(recent,"customer","income").filter(([k])=>k!=="Not set");
-  if(cust.length&&T.inc){const share=Math.round(cust[0][1]/T.inc*100);if(share>=40)out.push(["warn",`${esc(cust[0][0])} gives you ${share}% of income`,"Relying on one customer is risky. Win two or three more regular clients."]);else out.push(["good",`${cust.length} paying customers`,"Your income is spread across several customers."])}
-  const rows=truckRows(recent).filter(r=>r.name!=="General / no truck");
-  if(rows.length>1){const best=rows[0],worst=rows[rows.length-1];out.push(["good",`Best truck: ${esc(best.name)}`,`${aed(best.inc-best.exp)} profit from ${best.trips} trips.`]);if(worst.inc-worst.exp<(best.inc-best.exp)/3)out.push([worst.inc-worst.exp<0?"bad":"warn",`Weakest truck: ${esc(worst.name)}`,`${aed(worst.inc-worst.exp)} profit. Find it more work or check its repair costs.`])}
-  const idle=trucks.filter(t=>!recent.some(e=>e.truck===t&&e.type==="income"));
-  if(idle.length)out.push(["bad",`${idle.length} truck(s) earned nothing in 90 days`,idle.map(esc).join(", ")+". An idle truck still costs insurance, loan and registration."]);
-  if(T.trips)out.push(["",`Average ${aed(T.inc/T.trips)} per trip`,`Your average cost per trip is ${aed(T.exp/T.trips)}. Quote below that and you lose money.`]);
-  return out;
-}
-function renderGrow(){
-  $("#insights").innerHTML=insightsList().map(([c,t,p])=>`<div class="insight ${c}"><span class="flag"></span><div><b>${t}</b><p>${p}</p></div></div>`).join("");
-  $("#playbook").innerHTML=PLAYBOOK.map(([t,p])=>`<div class="insight"><span class="flag"></span><div><b>${t}</b><p>${p}</p></div></div>`).join("");
-}
 function renderFleet(){
   $("#truckChips").innerHTML=trucks.length?trucks.map(t=>`<span class="chip">${esc(t)}<button aria-label="Remove ${esc(t)}" data-t="${esc(t)}">×</button></span>`).join(""):`<span class="muted">No trucks added yet.</span>`;
 }
@@ -384,27 +330,6 @@ function resetEx(){$("#exampleActions").innerHTML=`<button class="btn small" id=
 $("#clearEx").onclick=askClear;
 $("#month").value=state.month;$("#month").onchange=e=>{state.month=e.target.value||today().slice(0,7);renderOverview()};
 $("#r-type").onchange=renderRecords;$("#r-month").onchange=renderRecords;
-
-/* ---------- Claude advice ---------- */
-$("#askBtn").onclick=async()=>{
-  const out=$("#advice"),btn=$("#askBtn");
-  const sample=await claude?.use?.("sample");
-  if(!sample){out.textContent="Advice is not available in this view. Open the page on claude.ai while signed in.";return}
-  const months=[...Array(6)].map((_,i)=>shiftMonth(today().slice(0,7),i-5)).map(m=>{const t=totals(inMonth(m));return`${m}: income ${Math.round(t.inc)}, expenses ${Math.round(t.exp)}, profit ${Math.round(t.profit)}, trips ${t.trips}`});
-  const cut=new Date(Date.now()-90*864e5).toISOString().slice(0,10), recent=entries.filter(e=>e.date>=cut);
-  const summary=`Company: small UAE trucking company with side-curtain trailers. Currency AED. Fleet size: ${trucks.length} trucks.
-Monthly totals:\n${months.join("\n")}
-Expenses by category, last 90 days: ${byKey(recent,"category","expense").map(([k,v])=>k+" "+Math.round(v)).join("; ")||"none"}
-Income by category, last 90 days: ${byKey(recent,"category","income").map(([k,v])=>k+" "+Math.round(v)).join("; ")||"none"}
-Number of customers in last 90 days: ${byKey(recent,"customer","income").length}; largest customer share of income: ${(()=>{const c=byKey(recent,"customer","income"),t=totals(recent).inc;return c[0]&&t?Math.round(c[0][1]/t*100)+"%":"n/a"})()}
-Unpaid invoices: ${Math.round(totals(recent).unpaid)}
-Profit per truck, last 90 days: ${truckRows(recent).map(r=>r.name.replace(/[^A-Z0-9 ]/gi,"")+" "+Math.round(r.inc-r.exp)).join("; ")||"n/a"}`;
-  btn.disabled=true;out.textContent="Thinking…";
-  try{
-    await sample([{role:"user",content:`You are a practical business advisor for a small trucking company in the UAE. Read these numbers and give a short growth plan in plain, simple English (the owner is busy and reads on a phone). Give: 1) a two-sentence health check, 2) the three most important actions for the next 30 days, each tied to a specific number below, 3) one idea to grow revenue in the UAE/GCC market for side-curtain trailers. Use AED. No markdown headings or tables; use short numbered lines. If there is little data, say what to record first.\n\n${summary}`}],{modelTier:"default",onText:({text})=>{out.textContent=text}});
-  }catch(err){out.textContent=err?.code==="not_granted"?"Advice was not allowed for this page.":err?.code==="rate_limited"?"Too many requests. Try again in a few minutes.":"Could not get advice right now. Try again later."}
-  btn.disabled=false;
-};
 
 /* ---------- data ---------- */
 showTab(location.hash.slice(1)||"overview");
