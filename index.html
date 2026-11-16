@@ -1,0 +1,423 @@
+<title>Khizar Fiaz Transports</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap">
+<style>
+/* Layout: sticky fleet header with tabs; single column on phone, two-column panels on desktop. */
+:root{
+  --bg:#EEF1F5; --surface:#FFFFFF; --ink:#132033; --muted:#5B6878; --line:#D6DCE4;
+  --accent:#1E58B4; --accent-ink:#FFFFFF; --amber:#C98A0B;
+  --good:#1B7F4B; --good-bg:#E3F3EA; --bad:#B4362B; --bad-bg:#FBE7E4; --warn-bg:#FFF4D9;
+  --head:#132033; --head-ink:#F2F5F9;
+  --display:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
+  --body:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0E141C; --surface:#17202B; --ink:#E6ECF3; --muted:#93A1B2; --line:#2A3746;
+  --accent:#5B93EE; --accent-ink:#0B1420; --amber:#E2A93A;
+  --good:#4CC488; --good-bg:#16302A; --bad:#F07467; --bad-bg:#3A1F1E; --warn-bg:#3A3018;
+  --head:#0A1017; --head-ink:#E6ECF3; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0E141C; --surface:#17202B; --ink:#E6ECF3; --muted:#93A1B2; --line:#2A3746;
+  --accent:#5B93EE; --accent-ink:#0B1420; --amber:#E2A93A;
+  --good:#4CC488; --good-bg:#16302A; --bad:#F07467; --bad-bg:#3A1F1E; --warn-bg:#3A3018;
+  --head:#0A1017; --head-ink:#E6ECF3; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.45}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--head)}
+.wrap{max-width:1080px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--head);color:var(--head-ink)}
+.brand{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:12px 6px}
+.brand h1{font-family:var(--display);font-size:22px;letter-spacing:.02em;margin:0;line-height:1.1;text-transform:uppercase}
+.brand small{display:block;font-family:var(--body);font-size:12px;opacity:.7;letter-spacing:.06em;text-transform:uppercase;font-weight:500}
+.stripe{height:4px;background:repeating-linear-gradient(90deg,var(--amber) 0 18px,transparent 18px 26px)}
+nav{display:flex;gap:4px;overflow-x:auto;padding-block:6px 8px;scrollbar-width:none}
+nav button{flex:none;background:transparent;border:0;color:var(--head-ink);opacity:.7;font:600 14px var(--body);padding:8px 12px;border-radius:6px;cursor:pointer;letter-spacing:.02em}
+nav button[aria-selected="true"]{opacity:1;background:rgba(255,255,255,.12)}
+nav button:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+main{padding-block:18px 48px}
+section[role="tabpanel"]{display:grid;gap:16px}
+h2{font-family:var(--display);font-size:20px;text-transform:uppercase;letter-spacing:.03em;margin:0;text-wrap:balance}
+h3{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 10px;font-weight:600}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;min-width:0}
+.grid2{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
+.kpis{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.kpi .l{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600}
+.kpi .v{font-family:var(--display);font-size:28px;font-variant-numeric:tabular-nums;line-height:1.15;margin-top:2px}
+.kpi .s{font-size:13px;color:var(--muted)}
+.pos{color:var(--good)} .neg{color:var(--bad)}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+select,input,textarea{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:9px 10px;width:100%;min-width:0}
+label{display:grid;gap:4px;font-size:13px;font-weight:600;color:var(--muted)}
+.form{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
+.form .full{grid-column:1/-1}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:var(--surface);color:var(--ink);font:600 14px var(--body);padding:9px 16px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.btn{border:0;border-radius:8px;background:var(--accent);color:var(--accent-ink);font:600 15px var(--body);padding:10px 18px;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--accent);border:1px solid var(--line)}
+.btn.small{padding:6px 10px;font-size:13px}
+.btn.danger{background:var(--bad);color:#fff}
+.btn:disabled{opacity:.5;cursor:default}
+.tablebox{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+td.r,th.r{text-align:right}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.pill.in{background:var(--good-bg);color:var(--good)} .pill.out{background:var(--bad-bg);color:var(--bad)}
+.pill.unpaid{background:var(--warn-bg);color:var(--amber)} .pill.ex{background:var(--line);color:var(--muted)}
+.bars{display:grid;gap:8px}
+.bar{display:grid;grid-template-columns:minmax(0,9.5em) 1fr auto;gap:10px;align-items:center;font-size:14px}
+.bar .t{height:10px;background:var(--line);border-radius:5px;overflow:hidden}
+.bar .t i{display:block;height:100%;background:var(--bad);border-radius:5px}
+.chart svg{width:100%;height:auto;display:block}
+.legend{display:flex;gap:14px;font-size:13px;color:var(--muted)}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;background:var(--c)}
+.insight{display:grid;grid-template-columns:6px 1fr;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.insight:last-child{border-bottom:0}
+.insight .flag{border-radius:3px;background:var(--line)}
+.insight.good .flag{background:var(--good)} .insight.warn .flag{background:var(--amber)} .insight.bad .flag{background:var(--bad)}
+.insight b{display:block;margin-bottom:2px}
+.insight p{margin:0;color:var(--muted)}
+.banner{border-radius:10px;padding:12px 14px;background:var(--warn-bg);display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.empty{color:var(--muted);text-align:center;padding:28px 10px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-weight:600;z-index:20}
+.muted{color:var(--muted)}
+.advice{white-space:pre-wrap;line-height:1.55}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);border-radius:999px;padding:5px 10px;font-size:14px;display:inline-flex;gap:8px;align-items:center;background:var(--surface)}
+.chip button{border:0;background:none;color:var(--bad);cursor:pointer;font-weight:700;padding:0}
+.status{font-size:12px;opacity:.75}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<header>
+  <div class="wrap">
+    <div class="brand">
+      <h1>Khizar Fiaz Transports<small>L.L.C · Side-curtain trailers · UAE</small></h1>
+      <span class="status" id="status">Connecting…</span>
+    </div>
+    <nav role="tablist" aria-label="Sections">
+      <button role="tab" data-tab="overview" aria-selected="true">Overview</button>
+      <button role="tab" data-tab="add" aria-selected="false">+ Add entry</button>
+      <button role="tab" data-tab="records" aria-selected="false">Records</button>
+      <button role="tab" data-tab="grow" aria-selected="false">Grow the business</button>
+      <button role="tab" data-tab="fleet" aria-selected="false">Trucks</button>
+    </nav>
+  </div>
+  <div class="stripe"></div>
+</header>
+
+<main class="wrap">
+  <div id="exampleBanner" class="banner" hidden style="margin-bottom:16px">
+    <span><b>These are example records</b>, not your real figures. Clear them when you start adding your own.</span>
+    <span id="exampleActions"><button class="btn small" id="clearEx">Clear examples</button></span>
+  </div>
+
+  <!-- OVERVIEW -->
+  <section role="tabpanel" id="tab-overview">
+    <div class="row">
+      <h2>Month summary</h2>
+      <label style="width:auto">
+        <input type="month" id="month" aria-label="Month">
+      </label>
+    </div>
+    <div class="kpis" id="kpis"></div>
+    <div class="grid2">
+      <div class="panel chart">
+        <div class="row" style="margin-bottom:8px"><h3 style="margin:0">Last 6 months (AED)</h3>
+          <div class="legend"><span style="--c:var(--good)">Income</span><span style="--c:var(--bad)">Expenses</span><span style="--c:var(--accent)">Profit</span></div></div>
+        <div id="chart"></div>
+      </div>
+      <div class="panel"><h3>Where the money went this month</h3><div class="bars" id="catBars"></div></div>
+    </div>
+    <div class="panel"><h3>Profit by truck this month</h3><div class="tablebox" id="truckTable"></div></div>
+  </section>
+
+  <!-- ADD -->
+  <section role="tabpanel" id="tab-add" hidden>
+    <h2>Add an entry</h2>
+    <form class="panel" id="entryForm" autocomplete="off">
+      <div style="margin-bottom:14px" class="seg" role="group" aria-label="Entry type">
+        <button type="button" data-type="income" aria-pressed="true">Money in</button>
+        <button type="button" data-type="expense" aria-pressed="false">Money out</button>
+      </div>
+      <div class="form">
+        <label>Date<input type="date" id="f-date" required></label>
+        <label>Amount (AED)<input type="number" id="f-amount" min="0" step="0.01" inputmode="decimal" required placeholder="0.00"></label>
+        <label>Category<select id="f-cat"></select></label>
+        <label>Truck<select id="f-truck"></select></label>
+        <label class="inc">Customer<input id="f-customer" list="customers" placeholder="Company name"></label>
+        <label class="inc">Route<input id="f-route" placeholder="e.g. Jebel Ali → Abu Dhabi"></label>
+        <label class="inc">Payment<select id="f-paid"><option value="paid">Paid</option><option value="unpaid">Not paid yet</option></select></label>
+        <label class="full">Note<input id="f-note" placeholder="Optional"></label>
+      </div>
+      <datalist id="customers"></datalist>
+      <div class="row" style="margin-top:14px"><span class="muted" id="formMsg"></span><button class="btn" id="saveBtn" type="submit">Save entry</button></div>
+    </form>
+  </section>
+
+  <!-- RECORDS -->
+  <section role="tabpanel" id="tab-records" hidden>
+    <div class="row"><h2>All records</h2>
+      <div class="row" style="justify-content:flex-end">
+        <select id="r-type" style="width:auto" aria-label="Type"><option value="">All</option><option value="income">Money in</option><option value="expense">Money out</option><option value="unpaid">Unpaid invoices</option></select>
+        <input type="month" id="r-month" style="width:auto" aria-label="Month filter">
+      </div>
+    </div>
+    <div class="panel"><div class="tablebox" id="recordTable"></div></div>
+  </section>
+
+  <!-- GROW -->
+  <section role="tabpanel" id="tab-grow" hidden>
+    <h2>Grow the business</h2>
+    <div class="grid2">
+      <div class="panel"><h3>What your numbers say (last 90 days)</h3><div id="insights"></div></div>
+      <div class="panel">
+        <h3>Ask Claude for a growth plan</h3>
+        <p class="muted" style="margin-top:0">Claude reads your totals (no customer phone numbers or notes) and suggests next steps for a UAE side-curtain trucking company.</p>
+        <button class="btn" id="askBtn">Get advice from my numbers</button>
+        <div id="advice" class="advice" style="margin-top:14px"></div>
+      </div>
+    </div>
+    <div class="panel"><h3>Growth checklist for UAE trucking</h3><div id="playbook"></div></div>
+  </section>
+
+  <!-- FLEET -->
+  <section role="tabpanel" id="tab-fleet" hidden>
+    <h2>Trucks & trailers</h2>
+    <div class="panel">
+      <h3>Your fleet</h3>
+      <div class="chips" id="truckChips"></div>
+      <form class="row" id="truckForm" style="margin-top:14px;justify-content:flex-start">
+        <input id="t-name" placeholder="Plate or name, e.g. DXB 12345" style="max-width:280px" required>
+        <button class="btn" type="submit">Add truck</button>
+      </form>
+      <p class="muted" style="margin-bottom:0">Tag every trip and expense with a truck to see which one earns the most.</p>
+    </div>
+  </section>
+</main>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+const INCOME_CATS=["Trip / freight","Trailer rental","Other income"];
+const EXPENSE_CATS=["Diesel","Salik & tolls","Driver salary","Maintenance & tyres","Curtain & trailer repair","Insurance","RTA registration & permits","Visa & labour","Truck loan / lease","Fines","Office & rent","Phone & other"];
+const PLAYBOOK=[
+ ["Collect money faster","Send invoices the same day as delivery and chase anything older than 30 days. Unpaid trips are the most common cash problem in transport."],
+ ["Sign monthly contracts","Approach warehouses and factories in JAFZA, KEZAD and Dubai Industrial City for fixed monthly rates. Steady contracts make planning and truck loans easier."],
+ ["Cut empty return trips","Find a back-load for every return leg. Freight apps and broker groups help fill the empty run home."],
+ ["Watch diesel per trip","Diesel is usually the biggest cost. Track it per truck so you notice a driver, route or engine that burns too much."],
+ ["Service before it breaks","Planned maintenance of tyres, brakes and curtain straps costs less than a breakdown and a lost load."],
+ ["Expand to GCC routes","Side-curtain trailers suit cross-border loads to Oman and Saudi Arabia. Longer routes usually pay better per trip."],
+ ["Add a truck only when the numbers say so","Buy or lease the next truck when your current trucks are booked most days and profit margin stays above about 15%."]
+];
+const $=s=>document.querySelector(s);
+const fmt=new Intl.NumberFormat("en-AE",{maximumFractionDigits:0});
+const aed=n=>"AED "+fmt.format(Math.round(n||0));
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const monthOf=d=>(d||"").slice(0,7);
+const shiftMonth=(m,k)=>{let[y,mm]=m.split("-").map(Number);mm+=k;while(mm<1){mm+=12;y--}while(mm>12){mm-=12;y++}return y+"-"+String(mm).padStart(2,"0")};
+const monthName=m=>new Date(m+"-01T00:00:00").toLocaleDateString("en-GB",{month:"short",year:"2-digit"});
+
+let db=null, entries=[], trucks=[], entryType="income", canWrite=true;
+const state={month:today().slice(0,7)};
+
+function toast(msg){const t=$("#toast");t.textContent=msg;t.hidden=false;clearTimeout(t._h);t._h=setTimeout(()=>t.hidden=true,2400)}
+function setStatus(s){$("#status").textContent=s}
+
+/* ---------- tabs ---------- */
+const TABS=["overview","add","records","grow","fleet"];
+function showTab(name){
+  if(!TABS.includes(name))name="overview";
+  document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.tab===name)));
+  TABS.forEach(t=>$("#tab-"+t).hidden=t!==name);
+  if(location.hash.slice(1)!==name)history.replaceState(null,"","#"+name);
+}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+addEventListener("hashchange",()=>showTab(location.hash.slice(1)));
+
+/* ---------- calculations ---------- */
+function inMonth(m){return entries.filter(e=>monthOf(e.date)===m)}
+function totals(list){
+  let inc=0,exp=0,unpaid=0,trips=0;
+  for(const e of list){if(e.type==="income"){inc+=e.amount;if(e.paid==="unpaid")unpaid+=e.amount;if(e.category==="Trip / freight")trips++}else exp+=e.amount}
+  return{inc,exp,profit:inc-exp,unpaid,trips,margin:inc?((inc-exp)/inc*100):null};
+}
+function byKey(list,key,type){const m={};for(const e of list){if(type&&e.type!==type)continue;const k=e[key]||"Not set";m[k]=(m[k]||0)+e.amount}return Object.entries(m).sort((a,b)=>b[1]-a[1])}
+
+/* ---------- render ---------- */
+function render(){
+  $("#exampleBanner").hidden=!entries.some(e=>e.example);
+  renderOverview();renderRecords();renderGrow();renderFleet();fillSelects();
+}
+function renderOverview(){
+  const m=state.month, cur=totals(inMonth(m)), prev=totals(inMonth(shiftMonth(m,-1)));
+  const change=(a,b)=>b?Math.round((a-b)/Math.abs(b)*100):null;
+  const ch=change(cur.inc,prev.inc);
+  $("#kpis").innerHTML=[
+    ["Money in",aed(cur.inc),ch===null?"No data last month":(ch>=0?"▲ ":"▼ ")+Math.abs(ch)+"% vs last month",ch!==null&&ch<0?"neg":"pos"],
+    ["Money out",aed(cur.exp),cur.inc?Math.round(cur.exp/cur.inc*100)+"% of income":"",""],
+    ["Profit",aed(cur.profit),cur.margin===null?"":"Margin "+Math.round(cur.margin)+"%",cur.profit<0?"neg":"pos"],
+    ["Trips",String(cur.trips),cur.trips?aed(cur.inc/cur.trips)+" avg per trip":"",""],
+    ["Unpaid invoices",aed(cur.unpaid),cur.unpaid?"Waiting for payment":"All collected",cur.unpaid?"neg":"pos"]
+  ].map(([l,v,s,c])=>`<div class="kpi"><div class="l">${l}</div><div class="v ${l==="Profit"?c:""}">${v}</div><div class="s ${c}">${esc(s)}</div></div>`).join("");
+
+  // chart
+  const months=[...Array(6)].map((_,i)=>shiftMonth(m,i-5)), data=months.map(x=>totals(inMonth(x)));
+  const W=560,H=240,pl=56,pr=10,pt=12,pb=28, max=Math.max(1000,...data.map(d=>Math.max(d.inc,d.exp)));
+  const minP=Math.min(0,...data.map(d=>d.profit)); const lo=minP, hi=niceMax(max), ih=H-pt-pb, iw=W-pl-pr;
+  const y=v=>pt+ih*(1-(v-lo)/(hi-lo)); const gw=iw/6, bw=Math.min(22,gw/3);
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Income, expenses and profit for the last six months">`;
+  for(let i=0;i<=4;i++){const v=lo+(hi-lo)*i/4;s+=`<line x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${pl-6}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="var(--muted)">${shortN(v)}</text>`}
+  s+=`<line x1="${pl}" x2="${W-pr}" y1="${y(0)}" y2="${y(0)}" stroke="var(--muted)"/>`;
+  const pts=[];
+  data.forEach((d,i)=>{const cx=pl+gw*i+gw/2;
+    s+=`<rect x="${cx-bw-1}" y="${y(d.inc)}" width="${bw}" height="${y(0)-y(d.inc)}" fill="var(--good)" rx="2"><title>${monthName(months[i])} income ${aed(d.inc)}</title></rect>`;
+    s+=`<rect x="${cx+1}" y="${y(d.exp)}" width="${bw}" height="${y(0)-y(d.exp)}" fill="var(--bad)" rx="2"><title>${monthName(months[i])} expenses ${aed(d.exp)}</title></rect>`;
+    s+=`<text x="${cx}" y="${H-8}" text-anchor="middle" font-size="11" fill="${months[i]===m?"var(--ink)":"var(--muted)"}" font-weight="${months[i]===m?700:400}">${monthName(months[i])}</text>`;
+    pts.push([cx,y(d.profit)]);});
+  s+=`<polyline points="${pts.map(p=>p.join(",")).join(" ")}" fill="none" stroke="var(--accent)" stroke-width="2.5"/>`;
+  pts.forEach((p,i)=>s+=`<circle cx="${p[0]}" cy="${p[1]}" r="${i===5?5:3.5}" fill="var(--accent)" stroke="var(--surface)" stroke-width="1.5"><title>Profit ${aed(data[i].profit)}</title></circle>`);
+  $("#chart").innerHTML=s+"</svg>";
+
+  const cats=byKey(inMonth(m),"category","expense"), cmax=cats[0]?.[1]||1;
+  $("#catBars").innerHTML=cats.length?cats.map(([k,v])=>`<div class="bar"><span>${esc(k)}</span><span class="t"><i style="width:${v/cmax*100}%"></i></span><span class="num">${aed(v)}</span></div>`).join(""):`<p class="empty">No expenses recorded for ${monthName(m)}.</p>`;
+
+  const rows=truckRows(inMonth(m));
+  $("#truckTable").innerHTML=rows.length?`<table><thead><tr><th>Truck</th><th class="r">Trips</th><th class="r">Income</th><th class="r">Expenses</th><th class="r">Profit</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.name)}</td><td class="r num">${r.trips}</td><td class="r num">${aed(r.inc)}</td><td class="r num">${aed(r.exp)}</td><td class="r num ${r.inc-r.exp<0?"neg":"pos"}"><b>${aed(r.inc-r.exp)}</b></td></tr>`).join("")}</tbody></table>`:`<p class="empty">Add trucks on the Trucks tab, then tag entries with them.</p>`;
+}
+function truckRows(list){
+  const m={};for(const t of trucks)m[t]={name:t,inc:0,exp:0,trips:0};
+  for(const e of list){const k=e.truck||"General / no truck";m[k]=m[k]||{name:k,inc:0,exp:0,trips:0};if(e.type==="income"){m[k].inc+=e.amount;if(e.category==="Trip / freight")m[k].trips++}else m[k].exp+=e.amount}
+  return Object.values(m).filter(r=>r.inc||r.exp||trucks.includes(r.name)).sort((a,b)=>(b.inc-b.exp)-(a.inc-a.exp));
+}
+function niceMax(v){const p=Math.pow(10,Math.floor(Math.log10(v)));for(const k of[1,2,2.5,5,10])if(k*p>=v)return k*p;return v}
+function shortN(v){const a=Math.abs(v);return(v<0?"-":"")+(a>=1e6?(a/1e6).toFixed(1)+"M":a>=1e3?Math.round(a/1e3)+"k":Math.round(a))}
+
+function renderRecords(){
+  const t=$("#r-type").value, m=$("#r-month").value;
+  let list=entries.slice().sort((a,b)=>(b.date||"").localeCompare(a.date||"")||(b.createdAt||0)-(a.createdAt||0));
+  if(m)list=list.filter(e=>monthOf(e.date)===m);
+  if(t==="unpaid")list=list.filter(e=>e.type==="income"&&e.paid==="unpaid");else if(t)list=list.filter(e=>e.type===t);
+  if(!list.length){$("#recordTable").innerHTML=`<p class="empty">${entries.length?"No records match this filter.":"No records yet. Use <b>+ Add entry</b> to record your first trip or expense."}</p>`;return}
+  $("#recordTable").innerHTML=`<table><thead><tr><th>Date</th><th>Type</th><th>Details</th><th>Truck</th><th class="r">Amount</th><th></th></tr></thead><tbody>${list.slice(0,300).map(e=>`<tr>
+    <td class="num">${esc(e.date)}</td>
+    <td><span class="pill ${e.type==="income"?"in":"out"}">${e.type==="income"?"In":"Out"}</span>${e.example?' <span class="pill ex">Example</span>':""}</td>
+    <td><b>${esc(e.category)}</b>${e.customer?" · "+esc(e.customer):""}${e.route?`<br><span class="muted">${esc(e.route)}</span>`:""}${e.note?`<br><span class="muted">${esc(e.note)}</span>`:""}</td>
+    <td>${esc(e.truck||"—")}</td>
+    <td class="r num"><b>${aed(e.amount)}</b>${e.type==="income"&&e.paid==="unpaid"?'<br><span class="pill unpaid">Unpaid</span>':""}</td>
+    <td class="r" style="white-space:nowrap" data-id="${esc(e.id)}">${e.type==="income"&&e.paid==="unpaid"?'<button class="btn small ghost" data-act="paid">Mark paid</button> ':""}<button class="btn small ghost" data-act="del">Delete</button></td></tr>`).join("")}</tbody></table>${list.length>300?'<p class="muted">Showing the latest 300. Pick a month to see older records.</p>':""}`;
+}
+$("#recordTable").addEventListener("click",async ev=>{
+  const b=ev.target.closest("button");if(!b)return;const cell=b.parentElement,id=cell.dataset.id;
+  if(b.dataset.act==="paid"){await write(()=>db.doc("entries/"+id).update({paid:"paid"}),"Marked as paid")}
+  else if(b.dataset.act==="del"){cell.innerHTML=`<span class="muted">Delete?</span> <button class="btn small danger" data-act="yes">Yes</button> <button class="btn small ghost" data-act="no">No</button>`}
+  else if(b.dataset.act==="yes"){await write(()=>db.doc("entries/"+id).delete(),"Deleted")}
+  else if(b.dataset.act==="no"){renderRecords()}
+});
+
+function insightsList(){
+  const now=today(), cut=new Date(Date.now()-90*864e5).toISOString().slice(0,10);
+  const recent=entries.filter(e=>e.date>=cut&&e.date<=now), T=totals(recent), out=[];
+  if(!recent.length)return[["","Not enough data yet","Record your trips and expenses for a few weeks. This page will then show where you make and lose money."]];
+  if(T.margin!==null)out.push([T.margin>=20?"good":T.margin>=10?"warn":"bad",`Profit margin is ${Math.round(T.margin)}%`,T.margin>=20?"Healthy. You keep a good share of every dirham earned.":T.margin>=10?"Thin. A few bad months could wipe out profit. Look at your biggest costs below.":"Too low. Raise rates on the weakest routes or cut the biggest expense first."]);
+  const diesel=recent.filter(e=>e.category==="Diesel").reduce((a,e)=>a+e.amount,0);
+  if(T.inc&&diesel){const p=Math.round(diesel/T.inc*100);out.push([p>35?"bad":p>25?"warn":"good",`Diesel is ${p}% of income`,p>25?"High. Check fuel use per truck and add a fuel surcharge to quotes when prices rise.":"Under control."])}
+  const unpaid=recent.filter(e=>e.type==="income"&&e.paid==="unpaid");
+  if(unpaid.length){const old=unpaid.filter(e=>(Date.now()-new Date(e.date))/864e5>30);out.push([old.length?"bad":"warn",`${aed(T.unpaid)} not collected yet`,old.length?`${old.length} invoice(s) are older than 30 days. Call these customers this week.`:"All are recent. Follow up before they pass 30 days."])}
+  const cust=byKey(recent,"customer","income").filter(([k])=>k!=="Not set");
+  if(cust.length&&T.inc){const share=Math.round(cust[0][1]/T.inc*100);if(share>=40)out.push(["warn",`${esc(cust[0][0])} gives you ${share}% of income`,"Relying on one customer is risky. Win two or three more regular clients."]);else out.push(["good",`${cust.length} paying customers`,"Your income is spread across several customers."])}
+  const rows=truckRows(recent).filter(r=>r.name!=="General / no truck");
+  if(rows.length>1){const best=rows[0],worst=rows[rows.length-1];out.push(["good",`Best truck: ${esc(best.name)}`,`${aed(best.inc-best.exp)} profit from ${best.trips} trips.`]);if(worst.inc-worst.exp<(best.inc-best.exp)/3)out.push([worst.inc-worst.exp<0?"bad":"warn",`Weakest truck: ${esc(worst.name)}`,`${aed(worst.inc-worst.exp)} profit. Find it more work or check its repair costs.`])}
+  const idle=trucks.filter(t=>!recent.some(e=>e.truck===t&&e.type==="income"));
+  if(idle.length)out.push(["bad",`${idle.length} truck(s) earned nothing in 90 days`,idle.map(esc).join(", ")+". An idle truck still costs insurance, loan and registration."]);
+  if(T.trips)out.push(["",`Average ${aed(T.inc/T.trips)} per trip`,`Your average cost per trip is ${aed(T.exp/T.trips)}. Quote below that and you lose money.`]);
+  return out;
+}
+function renderGrow(){
+  $("#insights").innerHTML=insightsList().map(([c,t,p])=>`<div class="insight ${c}"><span class="flag"></span><div><b>${t}</b><p>${p}</p></div></div>`).join("");
+  $("#playbook").innerHTML=PLAYBOOK.map(([t,p])=>`<div class="insight"><span class="flag"></span><div><b>${t}</b><p>${p}</p></div></div>`).join("");
+}
+function renderFleet(){
+  $("#truckChips").innerHTML=trucks.length?trucks.map(t=>`<span class="chip">${esc(t)}<button aria-label="Remove ${esc(t)}" data-t="${esc(t)}">×</button></span>`).join(""):`<span class="muted">No trucks added yet.</span>`;
+}
+$("#truckChips").addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b)return;saveTrucks(trucks.filter(t=>t!==b.dataset.t),"Truck removed")});
+$("#truckForm").addEventListener("submit",ev=>{ev.preventDefault();const v=$("#t-name").value.trim().toUpperCase();if(!v||trucks.includes(v))return;$("#t-name").value="";saveTrucks([...trucks,v],"Truck added")});
+function saveTrucks(list,msg){return write(()=>db.doc("settings/fleet").set({trucks:list}),msg)}
+
+function fillSelects(){
+  const cats=entryType==="income"?INCOME_CATS:EXPENSE_CATS, cs=$("#f-cat"), cur=cs.value;
+  cs.innerHTML=cats.map(c=>`<option>${c}</option>`).join("");if(cats.includes(cur))cs.value=cur;
+  const ts=$("#f-truck"), tv=ts.value;
+  ts.innerHTML=`<option value="">General / no truck</option>`+trucks.map(t=>`<option>${esc(t)}</option>`).join("");if(trucks.includes(tv))ts.value=tv;
+  $("#customers").innerHTML=[...new Set(entries.map(e=>e.customer).filter(Boolean))].map(c=>`<option value="${esc(c)}">`).join("");
+}
+
+/* ---------- form ---------- */
+document.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>{entryType=b.dataset.type;document.querySelectorAll(".seg button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));document.querySelectorAll(".inc").forEach(el=>el.hidden=entryType!=="income");$("#f-cat").value="";fillSelects()});
+$("#f-date").value=today();
+$("#entryForm").addEventListener("submit",async ev=>{
+  ev.preventDefault();
+  const amount=parseFloat($("#f-amount").value);
+  if(!(amount>0)){$("#formMsg").textContent="Enter an amount above zero.";return}
+  const e={type:entryType,date:$("#f-date").value||today(),amount,category:$("#f-cat").value,truck:$("#f-truck").value,note:$("#f-note").value.trim(),createdAt:Date.now()};
+  if(entryType==="income"){e.customer=$("#f-customer").value.trim();e.route=$("#f-route").value.trim();e.paid=$("#f-paid").value}
+  $("#saveBtn").disabled=true;
+  const ok=await write(()=>db.collection("entries").add(e),(entryType==="income"?"Income":"Expense")+" saved");
+  $("#saveBtn").disabled=false;
+  if(ok){$("#f-amount").value="";$("#f-note").value="";$("#f-route").value="";$("#formMsg").textContent="Saved "+aed(amount)+" · "+e.category;$("#f-amount").focus()}
+});
+
+async function write(fn,msg){
+  if(!db){toast("Not connected. Open this page while signed in to save.");return false}
+  try{await fn();if(msg)toast(msg);return true}catch(err){toast(err?.code==="permission_denied"||err?.code==="not_granted"?"You have view-only access to this page.":"Could not save. Check your connection and try again.");return false}
+}
+
+function askClear(){$("#exampleActions").innerHTML=`Delete all example records? <button class="btn small danger" id="exYes">Yes, clear</button> <button class="btn small ghost" id="exNo">Cancel</button>`;
+  $("#exYes").onclick=async()=>{const allEx=entries.every(x=>x.example);for(const e of entries.filter(x=>x.example))await write(()=>db.doc("entries/"+e.id).delete());if(allEx&&trucks.length)await saveTrucks([]);toast("Examples cleared");resetEx()};
+  $("#exNo").onclick=resetEx}
+function resetEx(){$("#exampleActions").innerHTML=`<button class="btn small" id="clearEx">Clear examples</button>`;$("#clearEx").onclick=askClear}
+$("#clearEx").onclick=askClear;
+$("#month").value=state.month;$("#month").onchange=e=>{state.month=e.target.value||today().slice(0,7);renderOverview()};
+$("#r-type").onchange=renderRecords;$("#r-month").onchange=renderRecords;
+
+/* ---------- Claude advice ---------- */
+$("#askBtn").onclick=async()=>{
+  const out=$("#advice"),btn=$("#askBtn");
+  const sample=await claude?.use?.("sample");
+  if(!sample){out.textContent="Advice is not available in this view. Open the page on claude.ai while signed in.";return}
+  const months=[...Array(6)].map((_,i)=>shiftMonth(today().slice(0,7),i-5)).map(m=>{const t=totals(inMonth(m));return`${m}: income ${Math.round(t.inc)}, expenses ${Math.round(t.exp)}, profit ${Math.round(t.profit)}, trips ${t.trips}`});
+  const cut=new Date(Date.now()-90*864e5).toISOString().slice(0,10), recent=entries.filter(e=>e.date>=cut);
+  const summary=`Company: small UAE trucking company with side-curtain trailers. Currency AED. Fleet size: ${trucks.length} trucks.
+Monthly totals:\n${months.join("\n")}
+Expenses by category, last 90 days: ${byKey(recent,"category","expense").map(([k,v])=>k+" "+Math.round(v)).join("; ")||"none"}
+Income by category, last 90 days: ${byKey(recent,"category","income").map(([k,v])=>k+" "+Math.round(v)).join("; ")||"none"}
+Number of customers in last 90 days: ${byKey(recent,"customer","income").length}; largest customer share of income: ${(()=>{const c=byKey(recent,"customer","income"),t=totals(recent).inc;return c[0]&&t?Math.round(c[0][1]/t*100)+"%":"n/a"})()}
+Unpaid invoices: ${Math.round(totals(recent).unpaid)}
+Profit per truck, last 90 days: ${truckRows(recent).map(r=>r.name.replace(/[^A-Z0-9 ]/gi,"")+" "+Math.round(r.inc-r.exp)).join("; ")||"n/a"}`;
+  btn.disabled=true;out.textContent="Thinking…";
+  try{
+    await sample([{role:"user",content:`You are a practical business advisor for a small trucking company in the UAE. Read these numbers and give a short growth plan in plain, simple English (the owner is busy and reads on a phone). Give: 1) a two-sentence health check, 2) the three most important actions for the next 30 days, each tied to a specific number below, 3) one idea to grow revenue in the UAE/GCC market for side-curtain trailers. Use AED. No markdown headings or tables; use short numbered lines. If there is little data, say what to record first.\n\n${summary}`}],{modelTier:"default",onText:({text})=>{out.textContent=text}});
+  }catch(err){out.textContent=err?.code==="not_granted"?"Advice was not allowed for this page.":err?.code==="rate_limited"?"Too many requests. Try again in a few minutes.":"Could not get advice right now. Try again later."}
+  btn.disabled=false;
+};
+
+/* ---------- data ---------- */
+showTab(location.hash.slice(1)||"overview");
+render();
+(async()=>{
+  const timer=setTimeout(()=>setStatus("Can't reach saved data yet"),10000);
+  db=await claude?.use?.("db");
+  if(!db){clearTimeout(timer);setStatus("Offline · sign in to save");return}
+  db.collection("entries").onSnapshot(snap=>{
+    entries=snap.docs.map(d=>({id:d.id,...d.data(),amount:Number(d.data().amount)||0}));
+    if(!snap.metadata.fromCache){clearTimeout(timer);setStatus("Saved · synced")}
+    render();
+  },()=>{clearTimeout(timer);setStatus("Could not load data")});
+  db.doc("settings/fleet").onSnapshot(s=>{trucks=(s.exists&&Array.isArray(s.data().trucks))?s.data().trucks.slice():[];render()},()=>{});
+})();
+</script>
