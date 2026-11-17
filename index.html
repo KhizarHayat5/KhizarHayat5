@@ -23,6 +23,7 @@
   --good:#4CC488; --good-bg:#16302A; --bad:#F07467; --bad-bg:#3A1F1E; --warn-bg:#3A3018;
   --head:#0A1017; --head-ink:#E6ECF3; --stripe:#E2A93A; color-scheme:dark}
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.45}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--head)}
 .wrap{max-width:1080px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
@@ -92,6 +93,16 @@ tfoot td{font-weight:700;border-bottom:0}
 .chip button{border:0;background:none;color:var(--bad);cursor:pointer;font-weight:700;padding:0}
 .status{font-size:12px;opacity:.75;text-align:right}
 .note{font-size:13px;color:var(--muted);margin:0}
+.verdict{border-radius:12px;padding:18px 20px;background:var(--surface);border:1px solid var(--line);border-left-width:8px}
+.verdict.yes{border-left-color:var(--good)} .verdict.wait{border-left-color:var(--amber)} .verdict.no{border-left-color:var(--bad)} .verdict.info{border-left-color:var(--accent)}
+.verdict .vl{font-size:12px;text-transform:uppercase;letter-spacing:.1em;font-weight:700;color:var(--muted)}
+.verdict.yes .vl{color:var(--good)} .verdict.wait .vl{color:var(--amber)} .verdict.no .vl{color:var(--bad)}
+.verdict .vh{font-family:var(--display);font-size:clamp(24px,5vw,32px);line-height:1.15;margin:4px 0 6px;text-wrap:balance}
+.verdict p{margin:0;color:var(--muted);max-width:70ch}
+.check{display:grid;grid-template-columns:4.6em 1fr;gap:10px;align-items:start;padding:10px 0;border-bottom:1px solid var(--line)}
+.check:last-child{border-bottom:0}
+.check .pill{text-align:center}
+.check p{margin:2px 0 0;color:var(--muted);font-size:14px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 
@@ -107,6 +118,7 @@ tfoot td{font-weight:700;border-bottom:0}
       <button role="tab" data-tab="records" aria-selected="false">Records<span class="badge" id="pendBadge" hidden></span></button>
       <button role="tab" data-tab="trucks" class="mgr" aria-selected="false">Trucks<span class="badge" id="remBadge" hidden></span></button>
       <button role="tab" data-tab="costs" class="mgr" aria-selected="false">Monthly costs</button>
+      <button role="tab" data-tab="plan" class="mgr" aria-selected="false">Next truck</button>
     </nav>
   </div>
   <div class="stripe"></div>
@@ -210,6 +222,51 @@ tfoot td{font-weight:700;border-bottom:0}
     </div>
   </section>
 
+  <!-- NEXT TRUCK -->
+  <section role="tabpanel" id="tab-plan" hidden>
+    <div class="row"><h2>Can we afford another truck?</h2><span class="muted" id="planSaved"></span></div>
+    <div class="verdict" id="verdict"></div>
+
+    <div class="panel">
+      <h3 id="baseTitle">Your business today</h3>
+      <div class="kpis" id="baseKpis"></div>
+      <div class="tablebox" id="planTrucks" style="margin-top:14px"></div>
+    </div>
+
+    <div class="grid2">
+      <form class="panel form plan-in" id="planCash" onsubmit="return false">
+        <h3 class="full" style="margin:0">Cash & safety</h3>
+        <label>Cash available now (AED)<input type="number" id="p-cash" min="0" step="100" inputmode="decimal" placeholder="Bank + cash in hand"></label>
+        <label>Emergency reserve (months)<input type="number" id="p-resm" min="0" max="12" step="0.5" value="3"></label>
+        <p class="note full" id="resNote"></p>
+        <label class="full">Safety test: plan for new truck income lower by (%)<input type="number" id="p-stress" min="0" max="60" step="5" value="20"></label>
+      </form>
+      <form class="panel form plan-in" id="planTruck" onsubmit="return false">
+        <h3 class="full" style="margin:0">The new truck</h3>
+        <label>Price incl. trailer (AED)<input type="number" id="p-price" min="0" step="1000" inputmode="decimal" placeholder="e.g. 280000"></label>
+        <label>One-time setup (AED)<input type="number" id="p-setup" min="0" step="500" inputmode="decimal" placeholder="Registration, insurance, curtains"></label>
+        <label>How will you pay?<select id="p-fin"><option value="loan">Bank loan</option><option value="cash">Full cash</option></select></label>
+        <label class="loan">Down payment (%)<input type="number" id="p-down" min="0" max="100" step="5" value="20"></label>
+        <label class="loan">Flat interest rate (% a year)<input type="number" id="p-rate" min="0" max="30" step="0.1" value="3.5"></label>
+        <label class="loan">Loan length (months)<input type="number" id="p-term" min="6" max="84" step="6" value="48"></label>
+        <label>Expected income per month (AED)<input type="number" id="p-inc" min="0" step="500" inputmode="decimal"></label>
+        <label>Expected running costs per month (AED)<input type="number" id="p-exp" min="0" step="500" inputmode="decimal" placeholder="Diesel, driver, Salik, service"></label>
+        <p class="note full" id="avgHint"></p>
+      </form>
+    </div>
+
+    <div class="grid2">
+      <div class="panel"><h3>The numbers</h3><div class="tablebox" id="planCalc"></div></div>
+      <div class="panel"><h3>Checklist</h3><div id="planChecks"></div></div>
+    </div>
+    <div class="panel chart">
+      <div class="row" style="margin-bottom:8px"><h3 style="margin:0">Cash over the next 24 months</h3>
+        <div class="legend"><span style="--c:var(--accent)">Buy at suggested time</span><span style="--c:var(--bad)">Buy now</span><span style="--c:var(--amber)">Emergency reserve</span></div></div>
+      <div id="planChart"></div>
+      <p class="note" style="margin-top:8px">Assumes the company keeps earning its average monthly profit and the new truck earns the safety-test income. Real months will differ.</p>
+    </div>
+  </section>
+
   <!-- MONTHLY COSTS -->
   <section role="tabpanel" id="tab-costs" hidden>
     <h2>Monthly fixed costs</h2>
@@ -257,7 +314,7 @@ function toast(msg){const t=$("#toast");t.textContent=msg;t.hidden=false;clearTi
 function setStatus(s){$("#status").textContent=s}
 
 /* ---------- tabs & roles ---------- */
-const TABS=["overview","add","records","trucks","costs"];
+const TABS=["overview","add","records","trucks","costs","plan"];
 const STAFF_TABS=["add"];
 function showTab(name){
   const allowed=isManager?TABS:STAFF_TABS;
@@ -307,7 +364,7 @@ function remStatus(r){
 function render(){
   if(!isManager){renderMySent();fillSelects();return}
   $("#exampleBanner").hidden=!(entries.some(e=>e.example)||recurring.some(r=>r.example)||reminders.some(r=>r.example));
-  renderOverview();renderPending();renderRecords();renderTrucks();renderCosts();fillSelects();
+  renderOverview();renderPending();renderRecords();renderTrucks();renderCosts();renderPlan();fillSelects();
 }
 function renderOverview(){
   const m=state.month,cur=totals(inMonth(m)),prev=totals(inMonth(shiftMonth(m,-1)));
@@ -457,6 +514,119 @@ $("#remTable").addEventListener("click",async ev=>{
   else if(b.dataset.act==="save"){const v=$("#rn-"+CSS.escape(id)).value;await write(()=>db.doc("reminders/"+id).update(r.type==="km"?{dueKm:Number(v)}:{due:v}),"Reminder updated")}
 });
 
+/* ---------- next truck planner ---------- */
+const PLAN_FIELDS={cash:"p-cash",resMonths:"p-resm",stress:"p-stress",price:"p-price",setup:"p-setup",fin:"p-fin",down:"p-down",rate:"p-rate",term:"p-term",newInc:"p-inc",newExp:"p-exp"};
+let plan={},planVersion=0,planTimer=null,planLoaded=false;
+function readPlanForm(){const o={};for(const[k,id]of Object.entries(PLAN_FIELDS)){const v=$("#"+id).value;o[k]=k==="fin"?v:(v===""?null:Number(v))}return o}
+function fillPlanForm(){for(const[k,id]of Object.entries(PLAN_FIELDS)){const el=$("#"+id);if(document.activeElement===el)continue;if(plan[k]!=null&&plan[k]!=="")el.value=plan[k]}}
+document.querySelectorAll(".plan-in").forEach(f=>f.addEventListener("input",()=>{plan={...plan,...readPlanForm()};renderPlan();
+  clearTimeout(planTimer);$("#planSaved").textContent="Saving…";planTimer=setTimeout(savePlan,900)}));
+async function savePlan(){if(!db)return;const body={...readPlanForm(),updatedAt:Date.now()};
+  try{await db.doc("plan/newtruck").set(body);$("#planSaved").textContent="Saved"}catch(e){$("#planSaved").textContent="Not saved"}}
+
+function baseline(){
+  const cm=today().slice(0,7);
+  let months=[...Array(6)].map((_,i)=>shiftMonth(cm,-6+i)).filter(m=>inMonth(m).length);
+  let partial=false;if(!months.length&&inMonth(cm).length){months=[cm];partial=true}
+  const n=months.length||1,per=months.map(m=>({m,...totals(inMonth(m))}));
+  const inc=per.reduce((a,x)=>a+x.inc,0)/n,exp=per.reduce((a,x)=>a+x.exp,0)/n;
+  const fixed=recurring.filter(r=>r.active!==false).reduce((a,r)=>a+r.amount,0);
+  const list=entries.filter(e=>months.includes(monthOf(e.date)));
+  const rows=truckRows(list).filter(r=>r.name!==NO_TRUCK).map(r=>({...r,mInc:r.inc/n,mExp:r.exp/n,mProfit:(r.inc-r.exp)/n}));
+  const active=rows.filter(r=>r.inc>0);
+  const overhead=truckRows(list).find(r=>r.name===NO_TRUCK);
+  return{months,n:months.length,partial,inc,exp,profit:inc-exp,low:per.length?Math.min(...per.map(x=>x.profit)):0,fixed,spend:Math.max(exp,fixed),rows,
+    avgTruckInc:active.length?active.reduce((a,r)=>a+r.mInc,0)/active.length:0,avgTruckExp:active.length?active.reduce((a,r)=>a+r.mExp,0)/active.length:0,
+    overhead:overhead?(overhead.exp-overhead.inc)/n:0};
+}
+function planCalc(b,p){
+  const price=p.price||0,setup=p.setup||0,loan=p.fin!=="cash";
+  const down=loan?price*(p.down??20)/100:price,principal=loan?price-down:0,term=Math.max(1,p.term||48);
+  const interest=loan?principal*((p.rate??0)/100)*(term/12):0,inst=loan?(principal+interest)/term:0;
+  const upfront=down+setup,inc=p.newInc||0,run=p.newExp||0,stress=(p.stress??20)/100;
+  const net=inc-run-inst,netS=inc*(1-stress)-run-inst;
+  const reserve=(p.resMonths??3)*(b.spend+run+inst),cash=p.cash||0;
+  const need=upfront+reserve,short=Math.max(0,need-cash);
+  let wait=short<=0?0:(b.profit>0?Math.ceil(short/b.profit):null);
+  const payback=netS>0?Math.ceil(upfront/netS):null;
+  return{price,setup,loan,down,principal,interest,inst,term,upfront,inc,run,net,netS,stress,reserve,cash,need,short,wait,payback,after:b.profit+netS};
+}
+function renderPlan(){
+  if(!isManager)return;
+  fillPlanForm();
+  const p={...plan,...readPlanForm()},b=baseline(),c=planCalc(b,p);
+  document.querySelectorAll(".loan").forEach(el=>el.hidden=p.fin==="cash");
+  $("#baseTitle").textContent=b.n?`Your business today (average of ${b.partial?"this month so far":b.n+" month"+(b.n>1?"s":"")})`:"Your business today";
+  $("#baseKpis").innerHTML=[
+    ["Average monthly profit",aed(b.profit),b.n?`Worst month ${aed(b.low)}`:"No records yet",b.profit<0?"neg":"pos"],
+    ["Average monthly income",aed(b.inc),"",""],
+    ["Average monthly spending",aed(b.exp),b.overhead>0?aed(b.overhead)+" not linked to a truck":"",""],
+    ["Fixed costs per month",aed(b.fixed),recurring.filter(r=>r.active!==false).length+" set up in Monthly costs",""]
+  ].map(([l,v,s,cl])=>`<div class="kpi"><div class="l">${l}</div><div class="v ${cl}">${v}</div><div class="s">${esc(s)}</div></div>`).join("");
+  $("#planTrucks").innerHTML=b.rows.length?`<table><thead><tr><th>Truck</th><th class="r">Income / month</th><th class="r">Costs / month</th><th class="r">Profit / month</th><th>Status</th></tr></thead><tbody>${b.rows.map(r=>`<tr><td>${esc(r.name)}</td><td class="r num">${aed(r.mInc)}</td><td class="r num">${aed(r.mExp)}</td><td class="r num ${r.mProfit<0?"neg":"pos"}"><b>${aed(r.mProfit)}</b></td><td><span class="pill ${!r.inc?"ex":r.mProfit<0?"overdue":r.mProfit<b.avgTruckInc*0.15?"soon":"ok"}">${!r.inc?"No income":r.mProfit<0?"Losing money":r.mProfit<b.avgTruckInc*0.15?"Weak":"Profitable"}</span></td></tr>`).join("")}</tbody></table>`:`<p class="note">Add trucks and tag your entries with them to see each truck's profit.</p>`;
+  $("#resNote").textContent=`${p.resMonths??3} months of spending after the purchase (${aed(b.spend)} now + ${aed(c.run+c.inst)} for the new truck each month) = ${aed(c.reserve)} kept aside, never spent on the truck.`;
+  $("#avgHint").innerHTML=b.avgTruckInc?`Your trucks average ${aed(b.avgTruckInc)} income and ${aed(b.avgTruckExp)} costs a month. <button type="button" class="linkbtn" id="useAvg">Use these</button>`:"Tag entries with trucks to get your own averages here.";
+  if($("#useAvg"))$("#useAvg").onclick=()=>{$("#p-inc").value=Math.round(b.avgTruckInc);$("#p-exp").value=Math.round(b.avgTruckExp);$("#planTruck").dispatchEvent(new Event("input",{bubbles:true}))};
+
+  const row=(l,v,cls="",sub="")=>`<tr><td>${l}${sub?`<br><span class="muted">${sub}</span>`:""}</td><td class="r num ${cls}"><b>${v}</b></td></tr>`;
+  $("#planCalc").innerHTML=`<table><tbody>
+    ${row(c.loan?"Down payment":"Truck price",aed(c.down),"",c.loan?`${p.down??20}% of ${aed(c.price)}`:"")}
+    ${row("One-time setup",aed(c.setup))}
+    ${row("Cash needed to buy",aed(c.upfront))}
+    ${row("Emergency reserve to keep",aed(c.reserve))}
+    ${row("Total cash needed",aed(c.need))}
+    ${row("Cash available now",aed(c.cash))}
+    ${row(c.short>0?"Still needed":"Spare after purchase and reserve",aed(c.short>0?c.short:c.cash-c.need),c.short>0?"neg":"pos")}
+    ${c.loan?row("Loan instalment",aed(c.inst)+" / month","",`${aed(c.principal)} over ${c.term} months, ${aed(c.interest)} interest`):""}
+    ${row("New truck profit per month",aed(c.net),c.net<0?"neg":"pos","after running costs"+(c.loan?" and instalment":""))}
+    ${row(`Same, if income is ${Math.round(c.stress*100)}% lower`,aed(c.netS),c.netS<0?"neg":"pos")}
+    ${row("Company profit per month after buying",aed(c.after),c.after<0?"neg":"pos","using the lower income")}
+    ${row("Down payment and setup earned back in",c.payback?c.payback+" months":"Never at these numbers",c.payback?"":"neg")}
+  </tbody></table>`;
+
+  const checks=[];
+  const add=(ok,t,d)=>checks.push([ok,t,d]);
+  add(b.n>=3?"ok":b.n?"soon":"overdue","Enough history",b.n>=3?`${b.n} months of records used.`:`Only ${b.n} month${b.n===1?"":"s"} of records. The estimate gets reliable after 3 months.`);
+  add(b.profit>0?(b.low>=0?"ok":"soon"):"overdue","Company makes a profit",b.profit>0?(b.low>=0?`Average ${aed(b.profit)} a month, no losing months.`:`Average ${aed(b.profit)}, but at least one month lost money.`):"The company is not profitable on average. Fix this before adding a truck.");
+  const weak=b.rows.filter(r=>r.inc>0&&r.mProfit<0);
+  add(!b.rows.length?"ex":weak.length?"overdue":"ok","Current trucks are profitable",!b.rows.length?"No truck data yet.":weak.length?`${weak.map(r=>esc(r.name)).join(", ")} lose money. Get them earning first.`:"Every working truck makes a profit.");
+  add(!c.price?"ex":c.netS>0?"ok":c.net>0?"soon":"overdue","New truck pays for itself",!c.price?"Enter the truck price and expected income.":c.netS>0?`Still ${aed(c.netS)} a month profit with lower income.`:c.net>0?"Profitable only if income comes in as expected. Risky.":"It would lose money every month at these numbers.");
+  add(!c.price?"ex":c.short<=0?"ok":"overdue","Enough cash, reserve kept",!c.price?"":c.short<=0?"You can pay upfront and still keep the full emergency reserve.":`You need ${aed(c.short)} more.`);
+  if(c.loan&&c.price)add(c.inst<=b.profit*0.5?"ok":c.inst<=b.profit?"soon":"overdue","Instalment is safe",c.inst<=b.profit*0.5?"The instalment is under half your current monthly profit.":c.inst<=b.profit?"The instalment uses more than half your current monthly profit.":"Your current profit can't cover the instalment if the new truck has a slow month.");
+  $("#planChecks").innerHTML=checks.map(([s,t,d])=>`<div class="check"><span class="pill ${s}">${{ok:"Yes",soon:"Careful",overdue:"No",ex:"—"}[s]}</span><div><b>${t}</b><p>${d}</p></div></div>`).join("");
+
+  // verdict
+  let cls="wait",head,sub;
+  const blockers=checks.filter(x=>x[0]==="overdue"&&x[1]!=="Enough cash, reserve kept");
+  if(!c.price||!c.inc){cls="info";head="Enter the new truck's details";sub="Fill in the price, cash available and expected income below to get an answer."}
+  else if(blockers.length){cls="no";head="Not a good time yet";sub=blockers.map(x=>x[2]).join(" ")}
+  else if(c.short<=0){cls="yes";head="Buying now looks financially sensible";sub=`You keep ${aed(c.reserve)} in reserve and the new truck adds about ${aed(c.netS)} a month even in a slow case.`}
+  else if(c.wait!=null){const when=shiftMonth(today().slice(0,7),c.wait);cls="wait";head=`Ready in about ${c.wait} month${c.wait>1?"s":""} (${new Date(when+"-01T00:00:00").toLocaleDateString("en-GB",{month:"long",year:"numeric"})})`;sub=`You need ${aed(c.short)} more. At your average profit of ${aed(b.profit)} a month, saving all of it gets you there by then.`}
+  else{cls="no";head="Not a good time yet";sub=`You need ${aed(c.short)} more, and the company isn't saving money each month right now.`}
+  if(cls!=="info"&&checks.some(x=>x[0]==="soon"))sub+=" Check the amber points below.";
+  $("#verdict").className="verdict "+cls;
+  $("#verdict").innerHTML=`<div class="vl">${{yes:"Go ahead",wait:"Save first",no:"Hold",info:"Next truck"}[cls]}</div><div class="vh">${head}</div><p>${sub}</p>`;
+
+  // projection chart
+  const N=24,start=c.cash,buyAt=c.short<=0?0:c.wait;
+  const proj=k=>{const out=[];let cash=start;for(let i=0;i<=N;i++){if(i>0)cash+=b.profit+(k!=null&&i>k?c.netS:0);if(k!=null&&i===k)cash-=c.upfront;out.push(cash)}return out};
+  const sug=c.price?proj(buyAt):null,now=c.price?proj(0):null;
+  if(!c.price){$("#planChart").innerHTML=`<p class="empty">The chart appears once you enter the truck price.</p>`;return}
+  const vals=[...sug,...now,c.reserve,0],lo=Math.min(...vals),hi=Math.max(...vals,1);
+  const W=560,H=220,pl=60,pr=10,pt=10,pb=26,iw=W-pl-pr,ih=H-pt-pb,span=(hi-lo)||1;
+  const x=i=>pl+iw*i/N,y=v=>pt+ih*(1-(v-lo)/span);
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Projected cash balance">`;
+  for(let i=0;i<=4;i++){const v=lo+span*i/4;s+=`<line x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${pl-6}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="var(--muted)">${shortN(v)}</text>`}
+  if(lo<0)s+=`<line x1="${pl}" x2="${W-pr}" y1="${y(0)}" y2="${y(0)}" stroke="var(--muted)"/>`;
+  for(let i=0;i<=N;i+=6)s+=`<text x="${x(i)}" y="${H-8}" text-anchor="middle" font-size="11" fill="var(--muted)">${i?"+"+i+" mo":"Now"}</text>`;
+  s+=`<line x1="${pl}" x2="${W-pr}" y1="${y(c.reserve)}" y2="${y(c.reserve)}" stroke="var(--amber)" stroke-width="2" stroke-dasharray="6 4"/>`;
+  const line=(arr,col,w)=>`<polyline points="${arr.map((v,i)=>x(i)+","+y(v)).join(" ")}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linejoin="round"/>`;
+  if(buyAt!==0)s+=line(now,"var(--bad)",2);
+  if(sug)s+=line(sug,"var(--accent)",2.5);
+  if(buyAt!=null&&buyAt<=N)s+=`<circle cx="${x(buyAt)}" cy="${y(sug[buyAt])}" r="5" fill="var(--accent)" stroke="var(--surface)" stroke-width="1.5"><title>Buy here</title></circle>`;
+  $("#planChart").innerHTML=s+"</svg>";
+}
+
 /* ---------- monthly costs ---------- */
 function renderCosts(){
   const active=recurring.filter(r=>r.active!==false),total=active.reduce((a,r)=>a+r.amount,0);
@@ -579,6 +749,7 @@ render();
   },()=>{clearTimeout(timer);setStatus("Could not load data")});
   db.collection("submissions").onSnapshot(async s=>{pending=s.docs.map(d=>{const x=d.data();return{id:d.id,...x,amount:Number(x.amount)||0,km:Number(x.km)||0,litres:Number(x.litres)||0}});
     const ids=[...new Set(pending.map(e=>e.by).filter(b=>b&&b!==myId&&!names[b]))];if(ids.length&&user?.profiles){try{Object.assign(names,await user.profiles(ids))}catch(e){}}render()},()=>{});
+  db.doc("plan/newtruck").onSnapshot(s=>{if(s.exists){plan=s.data();}planLoaded=true;render()},()=>{});
   db.collection("reminders").onSnapshot(s=>{reminders=s.docs.map(d=>({id:d.id,...d.data()}));render()},()=>{});
   db.collection("recurring").onSnapshot(s=>{recurring=s.docs.map(d=>{const x=d.data();return{id:d.id,...x,amount:Number(x.amount)||0,day:Number(x.day)||1}});if(!s.metadata.fromCache){loaded.recurring=true;runRecurring()}render()},()=>{});
 })();
