@@ -6,9 +6,9 @@
 /* Layout: sticky fleet header with tabs; single column on phone, two-column panels on desktop. */
 :root{
   --bg:#EEF1F5; --surface:#FFFFFF; --ink:#132033; --muted:#5B6878; --line:#D6DCE4;
-  --accent:#1E58B4; --accent-ink:#FFFFFF; --amber:#C98A0B;
+  --accent:#1E58B4; --accent-ink:#FFFFFF; --amber:#B07605;
   --good:#1B7F4B; --good-bg:#E3F3EA; --bad:#B4362B; --bad-bg:#FBE7E4; --warn-bg:#FFF4D9;
-  --head:#132033; --head-ink:#F2F5F9;
+  --head:#132033; --head-ink:#F2F5F9; --stripe:#E0A21C;
   --display:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
   --body:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;
 }
@@ -16,12 +16,12 @@
   --bg:#0E141C; --surface:#17202B; --ink:#E6ECF3; --muted:#93A1B2; --line:#2A3746;
   --accent:#5B93EE; --accent-ink:#0B1420; --amber:#E2A93A;
   --good:#4CC488; --good-bg:#16302A; --bad:#F07467; --bad-bg:#3A1F1E; --warn-bg:#3A3018;
-  --head:#0A1017; --head-ink:#E6ECF3; color-scheme:dark}}
+  --head:#0A1017; --head-ink:#E6ECF3; --stripe:#E2A93A; color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#0E141C; --surface:#17202B; --ink:#E6ECF3; --muted:#93A1B2; --line:#2A3746;
   --accent:#5B93EE; --accent-ink:#0B1420; --amber:#E2A93A;
   --good:#4CC488; --good-bg:#16302A; --bad:#F07467; --bad-bg:#3A1F1E; --warn-bg:#3A3018;
-  --head:#0A1017; --head-ink:#E6ECF3; color-scheme:dark}
+  --head:#0A1017; --head-ink:#E6ECF3; --stripe:#E2A93A; color-scheme:dark}
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.45}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--head)}
@@ -30,16 +30,18 @@ header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var
 .brand{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:12px 6px}
 .brand h1{font-family:var(--display);font-size:22px;letter-spacing:.02em;margin:0;line-height:1.1;text-transform:uppercase}
 .brand small{display:block;font-family:var(--body);font-size:12px;opacity:.7;letter-spacing:.06em;text-transform:uppercase;font-weight:500}
-.stripe{height:4px;background:repeating-linear-gradient(90deg,var(--amber) 0 18px,transparent 18px 26px)}
+.stripe{height:4px;background:repeating-linear-gradient(90deg,var(--stripe) 0 18px,transparent 18px 26px)}
 nav{display:flex;gap:4px;overflow-x:auto;padding-block:6px 8px;scrollbar-width:none}
 nav button{flex:none;background:transparent;border:0;color:var(--head-ink);opacity:.7;font:600 14px var(--body);padding:8px 12px;border-radius:6px;cursor:pointer;letter-spacing:.02em}
 nav button[aria-selected="true"]{opacity:1;background:rgba(255,255,255,.12)}
-nav button:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+nav .badge{display:inline-block;min-width:18px;padding:0 5px;margin-left:6px;border-radius:9px;background:var(--bad);color:#fff;font-size:12px;line-height:18px;text-align:center}
+nav button:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--stripe);outline-offset:2px}
 main{padding-block:18px 48px}
 section[role="tabpanel"]{display:grid;gap:16px}
 h2{font-family:var(--display);font-size:20px;text-transform:uppercase;letter-spacing:.03em;margin:0;text-wrap:balance}
 h3{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 10px;font-weight:600}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.row.start{justify-content:flex-start}
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;min-width:0}
 .grid2{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
 .kpis{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
@@ -47,28 +49,32 @@ h3{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute
 .kpi .l{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600}
 .kpi .v{font-family:var(--display);font-size:28px;font-variant-numeric:tabular-nums;line-height:1.15;margin-top:2px}
 .kpi .s{font-size:13px;color:var(--muted)}
-.pos{color:var(--good)} .neg{color:var(--bad)}
+.pos{color:var(--good)} .neg{color:var(--bad)} .warn{color:var(--amber)}
 .num{font-variant-numeric:tabular-nums;white-space:nowrap}
-select,input,textarea{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:9px 10px;width:100%;min-width:0}
+select,input{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:9px 10px;width:100%;min-width:0}
+input[type=file]{padding:7px}
 label{display:grid;gap:4px;font-size:13px;font-weight:600;color:var(--muted)}
 .form{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
 .form .full{grid-column:1/-1}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
 .seg button{border:0;background:var(--surface);color:var(--ink);font:600 14px var(--body);padding:9px 16px;cursor:pointer}
 .seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
-.btn{border:0;border-radius:8px;background:var(--accent);color:var(--accent-ink);font:600 15px var(--body);padding:10px 18px;cursor:pointer}
+.btn{border:0;border-radius:8px;background:var(--accent);color:var(--accent-ink);font:600 15px var(--body);padding:10px 18px;cursor:pointer;text-decoration:none;display:inline-block}
 .btn.ghost{background:transparent;color:var(--accent);border:1px solid var(--line)}
 .btn.small{padding:6px 10px;font-size:13px}
 .btn.danger{background:var(--bad);color:#fff}
 .btn:disabled{opacity:.5;cursor:default}
+.linkbtn{background:none;border:0;padding:0;color:var(--accent);font:inherit;font-weight:600;cursor:pointer;text-align:left}
 .tablebox{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:14px}
 th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
 td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
 td.r,th.r{text-align:right}
+tfoot td{font-weight:700;border-bottom:0}
 .pill{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;white-space:nowrap}
 .pill.in{background:var(--good-bg);color:var(--good)} .pill.out{background:var(--bad-bg);color:var(--bad)}
-.pill.unpaid{background:var(--warn-bg);color:var(--amber)} .pill.ex{background:var(--line);color:var(--muted)}
+.pill.unpaid,.pill.soon{background:var(--warn-bg);color:var(--amber)} .pill.ex{background:var(--line);color:var(--muted)}
+.pill.overdue{background:var(--bad-bg);color:var(--bad)} .pill.ok{background:var(--good-bg);color:var(--good)}
 .bars{display:grid;gap:8px}
 .bar{display:grid;grid-template-columns:minmax(0,9.5em) 1fr auto;gap:10px;align-items:center;font-size:14px}
 .bar .t{height:10px;background:var(--line);border-radius:5px;overflow:hidden}
@@ -77,13 +83,15 @@ td.r,th.r{text-align:right}
 .legend{display:flex;gap:14px;font-size:13px;color:var(--muted)}
 .legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;background:var(--c)}
 .banner{border-radius:10px;padding:12px 14px;background:var(--warn-bg);display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.banner.bad{background:var(--bad-bg)}
 .empty{color:var(--muted);text-align:center;padding:28px 10px}
-.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-weight:600;z-index:20}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-weight:600;z-index:20;max-width:calc(100% - 32px)}
 .muted{color:var(--muted)}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{border:1px solid var(--line);border-radius:999px;padding:5px 10px;font-size:14px;display:inline-flex;gap:8px;align-items:center;background:var(--surface)}
 .chip button{border:0;background:none;color:var(--bad);cursor:pointer;font-weight:700;padding:0}
-.status{font-size:12px;opacity:.75}
+.status{font-size:12px;opacity:.75;text-align:right}
+.note{font-size:13px;color:var(--muted);margin:0}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 
@@ -94,10 +102,12 @@ td.r,th.r{text-align:right}
       <span class="status" id="status">Connecting…</span>
     </div>
     <nav role="tablist" aria-label="Sections">
-      <button role="tab" data-tab="overview" aria-selected="true">Overview</button>
+      <button role="tab" data-tab="overview" class="mgr" aria-selected="true">Overview</button>
       <button role="tab" data-tab="add" aria-selected="false">+ Add entry</button>
-      <button role="tab" data-tab="records" aria-selected="false">Records</button>
-      <button role="tab" data-tab="fleet" aria-selected="false">Trucks</button>
+      <button role="tab" data-tab="records" aria-selected="false">Records<span class="badge" id="pendBadge" hidden></span></button>
+      <button role="tab" data-tab="customers" class="mgr" aria-selected="false">Customers</button>
+      <button role="tab" data-tab="trucks" class="mgr" aria-selected="false">Trucks<span class="badge" id="remBadge" hidden></span></button>
+      <button role="tab" data-tab="costs" class="mgr" aria-selected="false">Monthly costs</button>
     </nav>
   </div>
   <div class="stripe"></div>
@@ -111,11 +121,10 @@ td.r,th.r{text-align:right}
 
   <!-- OVERVIEW -->
   <section role="tabpanel" id="tab-overview">
+    <div id="remAlert" class="banner bad" hidden></div>
     <div class="row">
       <h2>Month summary</h2>
-      <label style="width:auto">
-        <input type="month" id="month" aria-label="Month">
-      </label>
+      <input type="month" id="month" aria-label="Month" style="width:auto">
     </div>
     <div class="kpis" id="kpis"></div>
     <div class="grid2">
@@ -143,13 +152,18 @@ td.r,th.r{text-align:right}
         <label>Category<select id="f-cat"></select></label>
         <label>Truck<select id="f-truck"></select></label>
         <label class="inc">Customer<input id="f-customer" list="customers" placeholder="Company name"></label>
-        <label class="inc">Route<input id="f-route" placeholder="e.g. Jebel Ali → Abu Dhabi"></label>
-        <label class="inc">Payment<select id="f-paid"><option value="paid">Paid</option><option value="unpaid">Not paid yet</option></select></label>
+        <label class="inc">Route<input id="f-route" placeholder="e.g. Jebel Ali to Abu Dhabi"></label>
+        <label class="inc mgr">Payment<select id="f-paid"><option value="paid">Paid</option><option value="unpaid">Not paid yet</option></select></label>
+        <label class="fuel" hidden>Odometer (km)<input type="number" id="f-km" min="0" inputmode="numeric" placeholder="Reading at the pump"></label>
+        <label class="fuel" hidden>Litres<input type="number" id="f-litres" min="0" step="0.01" inputmode="decimal" placeholder="Optional"></label>
+        <label class="full" id="receiptField">Receipt photo or PDF<input type="file" id="f-receipt" accept="image/*,application/pdf"></label>
         <label class="full">Note<input id="f-note" placeholder="Optional"></label>
       </div>
       <datalist id="customers"></datalist>
       <div class="row" style="margin-top:14px"><span class="muted" id="formMsg"></span><button class="btn" id="saveBtn" type="submit">Save entry</button></div>
     </form>
+    <div class="panel staff" hidden><h3>What you sent from this phone</h3><div id="mySent"></div>
+      <p class="note">The office checks and approves your entries. Ask them if something needs changing.</p></div>
   </section>
 
   <!-- RECORDS -->
@@ -158,23 +172,87 @@ td.r,th.r{text-align:right}
       <div class="row" style="justify-content:flex-end">
         <select id="r-type" style="width:auto" aria-label="Type"><option value="">All</option><option value="income">Money in</option><option value="expense">Money out</option><option value="unpaid">Unpaid invoices</option></select>
         <input type="month" id="r-month" style="width:auto" aria-label="Month filter">
+        <button class="btn ghost small" id="exportBtn">Export to Excel</button>
       </div>
     </div>
+    <div class="panel" id="pendingPanel" hidden><h3>Waiting for your approval</h3><div class="tablebox" id="pendingTable"></div>
+      <p class="note" style="margin-top:10px">Entries sent by drivers and staff. They count in your totals only after you approve them.</p></div>
     <div class="panel"><div class="tablebox" id="recordTable"></div></div>
   </section>
 
-  <!-- FLEET -->
-  <section role="tabpanel" id="tab-fleet" hidden>
+  <!-- CUSTOMERS -->
+  <section role="tabpanel" id="tab-customers" hidden>
+    <div id="custList">
+      <h2 style="margin-bottom:16px">Customers</h2>
+      <div class="panel"><div class="tablebox" id="custTable"></div></div>
+    </div>
+    <div id="stmt" hidden>
+      <div class="row" style="margin-bottom:16px">
+        <button class="linkbtn" id="stmtBack">← All customers</button>
+        <div class="row" style="justify-content:flex-end">
+          <label style="display:flex;align-items:center;gap:6px">From<input type="date" id="s-from" style="width:auto"></label>
+          <label style="display:flex;align-items:center;gap:6px">To<input type="date" id="s-to" style="width:auto"></label>
+        </div>
+      </div>
+      <div class="panel">
+        <h2 id="stmtName"></h2>
+        <p class="muted" id="stmtPeriod" style="margin-top:4px"></p>
+        <div class="kpis" id="stmtKpis" style="margin-block:12px"></div>
+        <div class="tablebox" id="stmtTable"></div>
+        <div class="row" style="margin-top:14px">
+          <span id="stmtPaidArea"></span>
+          <button class="btn" id="pdfBtn">Save statement as PDF</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRUCKS -->
+  <section role="tabpanel" id="tab-trucks" hidden>
     <h2>Trucks & trailers</h2>
+    <div class="panel">
+      <h3>Reminders</h3>
+      <div class="tablebox" id="remTable"></div>
+      <form class="form" id="remForm" style="margin-top:14px">
+        <label>What<input id="m-title" list="remTitles" required placeholder="e.g. RTA registration"></label>
+        <label>Truck or person<select id="m-truck"></select></label>
+        <label>Due by<select id="m-type"><option value="date">Date</option><option value="km">Odometer km</option></select></label>
+        <label id="m-dateL">Due date<input type="date" id="m-due"></label>
+        <label id="m-kmL" hidden>Due at km<input type="number" id="m-km" min="0" inputmode="numeric"></label>
+        <label style="align-self:end"><button class="btn" type="submit">Add reminder</button></label>
+      </form>
+      <datalist id="remTitles"><option value="RTA registration"><option value="Insurance"><option value="Service"><option value="Tyres"><option value="Driver visa"><option value="Emirates ID"><option value="Trade licence"><option value="Curtain straps check"></datalist>
+      <p class="note" style="margin-top:10px">Red means overdue. Amber means due within 30 days or 1,000 km. Km reminders use the latest odometer reading from diesel entries.</p>
+    </div>
+    <div class="panel">
+      <h3>Fuel use per truck (last 90 days)</h3>
+      <div class="tablebox" id="fuelTable"></div>
+      <p class="note" style="margin-top:10px">Enter the odometer reading on every diesel entry. Two or more readings per truck are needed to work out cost per km.</p>
+    </div>
     <div class="panel">
       <h3>Your fleet</h3>
       <div class="chips" id="truckChips"></div>
-      <form class="row" id="truckForm" style="margin-top:14px;justify-content:flex-start">
+      <form class="row start" id="truckForm" style="margin-top:14px">
         <input id="t-name" placeholder="Plate or name, e.g. DXB 12345" style="max-width:280px" required>
         <button class="btn" type="submit">Add truck</button>
       </form>
-      <p class="muted" style="margin-bottom:0">Tag every trip and expense with a truck to see which one earns the most.</p>
     </div>
+  </section>
+
+  <!-- MONTHLY COSTS -->
+  <section role="tabpanel" id="tab-costs" hidden>
+    <h2>Monthly fixed costs</h2>
+    <p class="muted" style="margin:0">These are added to your records automatically each month on the day you choose. Deleting one month's entry skips only that month.</p>
+    <div class="kpis" id="costKpis"></div>
+    <div class="panel"><div class="tablebox" id="costTable"></div></div>
+    <form class="panel form" id="costForm">
+      <label>Name<input id="c-name" required placeholder="e.g. Truck 1 loan"></label>
+      <label>Category<select id="c-cat"></select></label>
+      <label>Amount (AED)<input type="number" id="c-amount" min="0" step="0.01" inputmode="decimal" required></label>
+      <label>Truck<select id="c-truck"></select></label>
+      <label>Day of month<input type="number" id="c-day" min="1" max="28" value="1" required></label>
+      <label style="align-self:end"><button class="btn" type="submit">Add monthly cost</button></label>
+    </form>
   </section>
 </main>
 <div class="toast" id="toast" hidden></div>
@@ -182,31 +260,49 @@ td.r,th.r{text-align:right}
 <script>
 const INCOME_CATS=["Trip / freight","Trailer rental","Other income"];
 const EXPENSE_CATS=["Diesel","Salik & tolls","Driver salary","Maintenance & tyres","Curtain & trailer repair","Insurance","RTA registration & permits","Visa & labour","Truck loan / lease","Fines","Office & rent","Phone & other"];
+const NO_TRUCK="General / no truck";
 const $=s=>document.querySelector(s);
 const fmt=new Intl.NumberFormat("en-AE",{maximumFractionDigits:0});
+const fmt2=new Intl.NumberFormat("en-AE",{minimumFractionDigits:2,maximumFractionDigits:2});
 const aed=n=>"AED "+fmt.format(Math.round(n||0));
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const ymd=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const today=()=>ymd(new Date());
+const daysAgo=n=>ymd(new Date(Date.now()-n*864e5));
+const daysUntil=d=>Math.round((new Date(d+"T00:00:00")-new Date(today()+"T00:00:00"))/864e5);
 const monthOf=d=>(d||"").slice(0,7);
 const shiftMonth=(m,k)=>{let[y,mm]=m.split("-").map(Number);mm+=k;while(mm<1){mm+=12;y--}while(mm>12){mm-=12;y++}return y+"-"+String(mm).padStart(2,"0")};
 const monthName=m=>new Date(m+"-01T00:00:00").toLocaleDateString("en-GB",{month:"short",year:"2-digit"});
+const niceDate=d=>d?new Date(d+"T00:00:00").toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}):"";
+function safeLS(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||"null");localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
 
-let db=null, entries=[], trucks=[], entryType="income", canWrite=true;
-const state={month:today().slice(0,7)};
+let db=null,user=null,assets=null,downloads=null,myId=null;
+let entries=[],trucks=[],reminders=[],recurring=[],pending=[],names={};
+let entryType="income",isManager=true,loaded={entries:false,recurring:false};
+const state={month:today().slice(0,7),customer:null};
 
-function toast(msg){const t=$("#toast");t.textContent=msg;t.hidden=false;clearTimeout(t._h);t._h=setTimeout(()=>t.hidden=true,2400)}
+function toast(msg){const t=$("#toast");t.textContent=msg;t.hidden=false;clearTimeout(t._h);t._h=setTimeout(()=>t.hidden=true,2800)}
 function setStatus(s){$("#status").textContent=s}
 
-/* ---------- tabs ---------- */
-const TABS=["overview","add","records","fleet"];
+/* ---------- tabs & roles ---------- */
+const TABS=["overview","add","records","customers","trucks","costs"];
+const STAFF_TABS=["add"];
 function showTab(name){
-  if(!TABS.includes(name))name="overview";
+  const allowed=isManager?TABS:STAFF_TABS;
+  if(!allowed.includes(name))name=allowed[0];
   document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.tab===name)));
   TABS.forEach(t=>$("#tab-"+t).hidden=t!==name);
   if(location.hash.slice(1)!==name)history.replaceState(null,"","#"+name);
 }
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
 addEventListener("hashchange",()=>showTab(location.hash.slice(1)));
+function applyRole(){
+  document.querySelectorAll(".mgr").forEach(el=>el.hidden=!isManager);
+  document.querySelectorAll("nav button").forEach(b=>b.hidden=!isManager&&!STAFF_TABS.includes(b.dataset.tab));
+  document.querySelectorAll(".staff").forEach(el=>el.hidden=isManager);
+  syncTypeFields();
+  showTab(location.hash.slice(1));
+}
 
 /* ---------- calculations ---------- */
 function inMonth(m){return entries.filter(e=>monthOf(e.date)===m)}
@@ -216,16 +312,34 @@ function totals(list){
   return{inc,exp,profit:inc-exp,unpaid,trips,margin:inc?((inc-exp)/inc*100):null};
 }
 function byKey(list,key,type){const m={};for(const e of list){if(type&&e.type!==type)continue;const k=e[key]||"Not set";m[k]=(m[k]||0)+e.amount}return Object.entries(m).sort((a,b)=>b[1]-a[1])}
+function truckRows(list){
+  const m={};for(const t of trucks)m[t]={name:t,inc:0,exp:0,trips:0};
+  for(const e of list){const k=e.truck||NO_TRUCK;m[k]=m[k]||{name:k,inc:0,exp:0,trips:0};if(e.type==="income"){m[k].inc+=e.amount;if(e.category==="Trip / freight")m[k].trips++}else m[k].exp+=e.amount}
+  return Object.values(m).filter(r=>r.inc||r.exp||trucks.includes(r.name)).sort((a,b)=>(b.inc-b.exp)-(a.inc-a.exp));
+}
+function latestKm(truck){let k=0;for(const e of entries)if(e.truck===truck&&e.km>k)k=e.km;return k}
+function fuelStats(truck,since){
+  const fills=entries.filter(e=>e.truck===truck&&e.category==="Diesel"&&e.date>=since).sort((a,b)=>(a.km||0)-(b.km||0)||a.date.localeCompare(b.date));
+  const cost=fills.reduce((a,e)=>a+e.amount,0), withKm=fills.filter(e=>e.km>0);
+  const r={fills:fills.length,cost,dist:0,perKm:null,kmPerL:null};
+  if(withKm.length>=2){r.dist=withKm[withKm.length-1].km-withKm[0].km;const after=withKm.slice(1);
+    if(r.dist>0){r.perKm=after.reduce((a,e)=>a+e.amount,0)/r.dist;const lit=after.reduce((a,e)=>a+(e.litres||0),0);if(lit&&after.every(e=>e.litres>0))r.kmPerL=r.dist/lit}}
+  return r;
+}
+function remStatus(r){
+  if(r.type==="km"){const cur=latestKm(r.truck),left=(r.dueKm||0)-cur;return{left,label:cur?(left<0?fmt.format(-left)+" km over":fmt.format(left)+" km left"):"No odometer yet",cls:!cur?"ex":left<0?"overdue":left<=1000?"soon":"ok"}}
+  const d=daysUntil(r.due);return{left:d,label:d<0?Math.abs(d)+" days overdue":d===0?"Due today":d+" days left",cls:d<0?"overdue":d<=30?"soon":"ok"};
+}
 
 /* ---------- render ---------- */
 function render(){
-  $("#exampleBanner").hidden=!entries.some(e=>e.example);
-  renderOverview();renderRecords();renderFleet();fillSelects();
+  if(!isManager){renderMySent();fillSelects();return}
+  $("#exampleBanner").hidden=!(entries.some(e=>e.example)||recurring.some(r=>r.example)||reminders.some(r=>r.example));
+  renderOverview();renderPending();renderRecords();renderCustomers();renderTrucks();renderCosts();fillSelects();
 }
 function renderOverview(){
-  const m=state.month, cur=totals(inMonth(m)), prev=totals(inMonth(shiftMonth(m,-1)));
-  const change=(a,b)=>b?Math.round((a-b)/Math.abs(b)*100):null;
-  const ch=change(cur.inc,prev.inc);
+  const m=state.month,cur=totals(inMonth(m)),prev=totals(inMonth(shiftMonth(m,-1)));
+  const ch=prev.inc?Math.round((cur.inc-prev.inc)/prev.inc*100):null;
   $("#kpis").innerHTML=[
     ["Money in",aed(cur.inc),ch===null?"No data last month":(ch>=0?"▲ ":"▼ ")+Math.abs(ch)+"% vs last month",ch!==null&&ch<0?"neg":"pos"],
     ["Money out",aed(cur.exp),cur.inc?Math.round(cur.exp/cur.inc*100)+"% of income":"",""],
@@ -234,11 +348,10 @@ function renderOverview(){
     ["Unpaid invoices",aed(cur.unpaid),cur.unpaid?"Waiting for payment":"All collected",cur.unpaid?"neg":"pos"]
   ].map(([l,v,s,c])=>`<div class="kpi"><div class="l">${l}</div><div class="v ${l==="Profit"?c:""}">${v}</div><div class="s ${c}">${esc(s)}</div></div>`).join("");
 
-  // chart
-  const months=[...Array(6)].map((_,i)=>shiftMonth(m,i-5)), data=months.map(x=>totals(inMonth(x)));
-  const W=560,H=240,pl=56,pr=10,pt=12,pb=28, max=Math.max(1000,...data.map(d=>Math.max(d.inc,d.exp)));
-  const minP=Math.min(0,...data.map(d=>d.profit)); const lo=minP, hi=niceMax(max), ih=H-pt-pb, iw=W-pl-pr;
-  const y=v=>pt+ih*(1-(v-lo)/(hi-lo)); const gw=iw/6, bw=Math.min(22,gw/3);
+  const months=[...Array(6)].map((_,i)=>shiftMonth(m,i-5)),data=months.map(x=>totals(inMonth(x)));
+  const W=560,H=240,pl=56,pr=10,pt=12,pb=28,max=Math.max(1000,...data.map(d=>Math.max(d.inc,d.exp)));
+  const lo=Math.min(0,...data.map(d=>d.profit)),hi=niceMax(max),ih=H-pt-pb,iw=W-pl-pr;
+  const y=v=>pt+ih*(1-(v-lo)/(hi-lo)),gw=iw/6,bw=Math.min(22,gw/3);
   let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Income, expenses and profit for the last six months">`;
   for(let i=0;i<=4;i++){const v=lo+(hi-lo)*i/4;s+=`<line x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${pl-6}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="var(--muted)">${shortN(v)}</text>`}
   s+=`<line x1="${pl}" x2="${W-pr}" y1="${y(0)}" y2="${y(0)}" stroke="var(--muted)"/>`;
@@ -247,102 +360,313 @@ function renderOverview(){
     s+=`<rect x="${cx-bw-1}" y="${y(d.inc)}" width="${bw}" height="${y(0)-y(d.inc)}" fill="var(--good)" rx="2"><title>${monthName(months[i])} income ${aed(d.inc)}</title></rect>`;
     s+=`<rect x="${cx+1}" y="${y(d.exp)}" width="${bw}" height="${y(0)-y(d.exp)}" fill="var(--bad)" rx="2"><title>${monthName(months[i])} expenses ${aed(d.exp)}</title></rect>`;
     s+=`<text x="${cx}" y="${H-8}" text-anchor="middle" font-size="11" fill="${months[i]===m?"var(--ink)":"var(--muted)"}" font-weight="${months[i]===m?700:400}">${monthName(months[i])}</text>`;
-    pts.push([cx,y(d.profit)]);});
+    pts.push([cx,y(d.profit)])});
   s+=`<polyline points="${pts.map(p=>p.join(",")).join(" ")}" fill="none" stroke="var(--accent)" stroke-width="2.5"/>`;
   pts.forEach((p,i)=>s+=`<circle cx="${p[0]}" cy="${p[1]}" r="${i===5?5:3.5}" fill="var(--accent)" stroke="var(--surface)" stroke-width="1.5"><title>Profit ${aed(data[i].profit)}</title></circle>`);
   $("#chart").innerHTML=s+"</svg>";
 
-  const cats=byKey(inMonth(m),"category","expense"), cmax=cats[0]?.[1]||1;
+  const cats=byKey(inMonth(m),"category","expense"),cmax=cats[0]?.[1]||1;
   $("#catBars").innerHTML=cats.length?cats.map(([k,v])=>`<div class="bar"><span>${esc(k)}</span><span class="t"><i style="width:${v/cmax*100}%"></i></span><span class="num">${aed(v)}</span></div>`).join(""):`<p class="empty">No expenses recorded for ${monthName(m)}.</p>`;
 
   const rows=truckRows(inMonth(m));
   $("#truckTable").innerHTML=rows.length?`<table><thead><tr><th>Truck</th><th class="r">Trips</th><th class="r">Income</th><th class="r">Expenses</th><th class="r">Profit</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.name)}</td><td class="r num">${r.trips}</td><td class="r num">${aed(r.inc)}</td><td class="r num">${aed(r.exp)}</td><td class="r num ${r.inc-r.exp<0?"neg":"pos"}"><b>${aed(r.inc-r.exp)}</b></td></tr>`).join("")}</tbody></table>`:`<p class="empty">Add trucks on the Trucks tab, then tag entries with them.</p>`;
-}
-function truckRows(list){
-  const m={};for(const t of trucks)m[t]={name:t,inc:0,exp:0,trips:0};
-  for(const e of list){const k=e.truck||"General / no truck";m[k]=m[k]||{name:k,inc:0,exp:0,trips:0};if(e.type==="income"){m[k].inc+=e.amount;if(e.category==="Trip / freight")m[k].trips++}else m[k].exp+=e.amount}
-  return Object.values(m).filter(r=>r.inc||r.exp||trucks.includes(r.name)).sort((a,b)=>(b.inc-b.exp)-(a.inc-a.exp));
+
+  const urgent=reminders.map(r=>({r,s:remStatus(r)})).filter(x=>x.s.cls==="overdue"||x.s.cls==="soon");
+  const over=urgent.filter(x=>x.s.cls==="overdue").length;
+  $("#remBadge").hidden=!urgent.length;$("#remBadge").textContent=urgent.length;
+  $("#remAlert").hidden=!urgent.length;
+  $("#remAlert").innerHTML=urgent.length?`<span><b>${urgent.length} reminder${urgent.length>1?"s":""} need attention${over?` (${over} overdue)`:""}:</b> ${urgent.slice(0,3).map(x=>esc(x.r.title)+" · "+esc(x.r.truck||"")).join(", ")}${urgent.length>3?"…":""}</span><button class="btn small" onclick="showTab('trucks')">View</button>`:"";
 }
 function niceMax(v){const p=Math.pow(10,Math.floor(Math.log10(v)));for(const k of[1,2,2.5,5,10])if(k*p>=v)return k*p;return v}
 function shortN(v){const a=Math.abs(v);return(v<0?"-":"")+(a>=1e6?(a/1e6).toFixed(1)+"M":a>=1e3?Math.round(a/1e3)+"k":Math.round(a))}
 
-function renderRecords(){
-  const t=$("#r-type").value, m=$("#r-month").value;
+/* ---------- records ---------- */
+function filteredRecords(){
+  const t=$("#r-type").value,m=$("#r-month").value;
   let list=entries.slice().sort((a,b)=>(b.date||"").localeCompare(a.date||"")||(b.createdAt||0)-(a.createdAt||0));
   if(m)list=list.filter(e=>monthOf(e.date)===m);
   if(t==="unpaid")list=list.filter(e=>e.type==="income"&&e.paid==="unpaid");else if(t)list=list.filter(e=>e.type===t);
+  return list;
+}
+function receiptLink(e){return e.receipt?.url?` · <a href="${esc(e.receipt.url)}" target="_blank" rel="noopener">Receipt</a>`:""}
+function byName(e){if(!e.by||e.by===myId)return"";const n=names[e.by]?.name;return`<br><span class="muted">Added by ${esc(n||"a team member")}</span>`}
+function renderRecords(){
+  const list=filteredRecords();
   if(!list.length){$("#recordTable").innerHTML=`<p class="empty">${entries.length?"No records match this filter.":"No records yet. Use <b>+ Add entry</b> to record your first trip or expense."}</p>`;return}
   $("#recordTable").innerHTML=`<table><thead><tr><th>Date</th><th>Type</th><th>Details</th><th>Truck</th><th class="r">Amount</th><th></th></tr></thead><tbody>${list.slice(0,300).map(e=>`<tr>
     <td class="num">${esc(e.date)}</td>
-    <td><span class="pill ${e.type==="income"?"in":"out"}">${e.type==="income"?"In":"Out"}</span>${e.example?' <span class="pill ex">Example</span>':""}</td>
-    <td><b>${esc(e.category)}</b>${e.customer?" · "+esc(e.customer):""}${e.route?`<br><span class="muted">${esc(e.route)}</span>`:""}${e.note?`<br><span class="muted">${esc(e.note)}</span>`:""}</td>
+    <td><span class="pill ${e.type==="income"?"in":"out"}">${e.type==="income"?"In":"Out"}</span>${e.example?' <span class="pill ex">Example</span>':""}${e.recurringId?' <span class="pill ex">Monthly</span>':""}</td>
+    <td><b>${esc(e.category)}</b>${e.customer?" · "+esc(e.customer):""}${e.route?`<br><span class="muted">${esc(e.route)}</span>`:""}${e.km?`<br><span class="muted">${fmt.format(e.km)} km${e.litres?" · "+fmt2.format(e.litres)+" L":""}</span>`:""}${e.note||e.receipt?`<br><span class="muted">${esc(e.note||"")}${receiptLink(e)}</span>`:""}${byName(e)}</td>
     <td>${esc(e.truck||"—")}</td>
     <td class="r num"><b>${aed(e.amount)}</b>${e.type==="income"&&e.paid==="unpaid"?'<br><span class="pill unpaid">Unpaid</span>':""}</td>
     <td class="r" style="white-space:nowrap" data-id="${esc(e.id)}">${e.type==="income"&&e.paid==="unpaid"?'<button class="btn small ghost" data-act="paid">Mark paid</button> ':""}<button class="btn small ghost" data-act="del">Delete</button></td></tr>`).join("")}</tbody></table>${list.length>300?'<p class="muted">Showing the latest 300. Pick a month to see older records.</p>':""}`;
 }
 $("#recordTable").addEventListener("click",async ev=>{
   const b=ev.target.closest("button");if(!b)return;const cell=b.parentElement,id=cell.dataset.id;
-  if(b.dataset.act==="paid"){await write(()=>db.doc("entries/"+id).update({paid:"paid"}),"Marked as paid")}
-  else if(b.dataset.act==="del"){cell.innerHTML=`<span class="muted">Delete?</span> <button class="btn small danger" data-act="yes">Yes</button> <button class="btn small ghost" data-act="no">No</button>`}
-  else if(b.dataset.act==="yes"){await write(()=>db.doc("entries/"+id).delete(),"Deleted")}
-  else if(b.dataset.act==="no"){renderRecords()}
+  if(b.dataset.act==="paid")await write(()=>db.doc("entries/"+id).update({paid:"paid"}),"Marked as paid");
+  else if(b.dataset.act==="del")cell.innerHTML=`<span class="muted">Delete?</span> <button class="btn small danger" data-act="yes">Yes</button> <button class="btn small ghost" data-act="no">No</button>`;
+  else if(b.dataset.act==="yes")await deleteEntry(id);
+  else if(b.dataset.act==="no")renderRecords();
+});
+async function deleteEntry(id){
+  const e=entries.find(x=>x.id===id);
+  if(e?.recurringId){const r=recurring.find(x=>x.id===e.recurringId);if(r){const sk=new Set(r.skipped||[]);sk.add(monthOf(e.date));await write(()=>db.doc("recurring/"+r.id).update({skipped:[...sk]}))}}
+  if(e?.receipt?.id&&assets){try{await assets.delete(e.receipt.id)}catch(err){}}
+  return write(()=>db.doc("entries/"+id).delete(),"Deleted");
+}
+$("#r-type").onchange=renderRecords;$("#r-month").onchange=renderRecords;
+
+function renderPending(){
+  $("#pendBadge").hidden=!pending.length;$("#pendBadge").textContent=pending.length;
+  $("#pendingPanel").hidden=!pending.length;
+  $("#pendingTable").innerHTML=pending.length?`<table><thead><tr><th>Date</th><th>Details</th><th>Truck</th><th class="r">Amount</th><th></th></tr></thead><tbody>${pending.slice().sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)).map(e=>`<tr>
+    <td class="num">${esc(e.date)}</td><td><span class="pill ${e.type==="income"?"in":"out"}">${e.type==="income"?"In":"Out"}</span> <b>${esc(e.category)}</b>${e.customer?" · "+esc(e.customer):""}${e.route?`<br><span class="muted">${esc(e.route)}</span>`:""}${e.km?`<br><span class="muted">${fmt.format(e.km)} km${e.litres?" · "+fmt2.format(e.litres)+" L":""}</span>`:""}${e.note||e.receipt?`<br><span class="muted">${esc(e.note||"")}${receiptLink(e)}</span>`:""}${byName(e)}</td>
+    <td>${esc(e.truck||"—")}</td><td class="r num"><b>${aed(e.amount)}</b></td>
+    <td class="r" style="white-space:nowrap" data-id="${esc(e.id)}"><button class="btn small" data-act="ok">Approve</button> <button class="btn small ghost" data-act="no">Reject</button></td></tr>`).join("")}</tbody></table>`:"";
+}
+$("#pendingTable").addEventListener("click",async ev=>{
+  const b=ev.target.closest("button");if(!b)return;const id=b.parentElement.dataset.id,e=pending.find(x=>x.id===id);if(!e)return;
+  const{id:_,...body}=e;
+  if(b.dataset.act==="ok"){if(await write(()=>db.doc("entries/"+id).set(body)))await write(()=>db.doc("submissions/"+id).delete(),"Approved")}
+  else{if(e.receipt?.id&&assets){try{await assets.delete(e.receipt.id)}catch(err){}}await write(()=>db.doc("submissions/"+id).delete(),"Rejected")}
 });
 
-function renderFleet(){
+/* ---------- excel export ---------- */
+const libs={};
+function loadScript(src){return libs[src]||(libs[src]=new Promise((ok,no)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=()=>{delete libs[src];no(new Error("load"))};document.head.appendChild(s)}))}
+async function saveFile(filename,data){
+  if(!downloads){toast("Saving files isn't available here. Open the page on claude.ai while signed in.");return}
+  try{await downloads.save({filename,data});toast("Saved "+filename)}catch(err){if(err?.code!=="declined")toast("Could not save the file. Try again.")}
+}
+$("#exportBtn").onclick=async()=>{
+  const btn=$("#exportBtn");btn.disabled=true;
+  try{
+    await loadScript("https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js");
+    const rows=entries.slice().sort((a,b)=>(a.date||"").localeCompare(b.date||"")).map(e=>({Date:e.date,Type:e.type==="income"?"Money in":"Money out",Category:e.category,"Amount (AED)":e.amount,Truck:e.truck||"",Customer:e.customer||"",Route:e.route||"",Payment:e.type==="income"?(e.paid==="unpaid"?"Unpaid":"Paid"):"","Odometer (km)":e.km||"",Litres:e.litres||"",Note:e.note||"",Receipt:e.receipt?.url?new URL(e.receipt.url,location.href).href:"",Example:e.example?"Yes":""}));
+    const ms=[...new Set(entries.map(e=>monthOf(e.date)))].filter(Boolean).sort();
+    const monthly=ms.map(m=>{const t=totals(inMonth(m));return{Month:m,"Income (AED)":t.inc,"Expenses (AED)":t.exp,"Profit (AED)":t.profit,Trips:t.trips,"Unpaid (AED)":t.unpaid}});
+    const wb=XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(rows),"Records");
+    XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(monthly),"Monthly summary");
+    XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(truckRows(entries).map(r=>({Truck:r.name,Trips:r.trips,"Income (AED)":r.inc,"Expenses (AED)":r.exp,"Profit (AED)":r.inc-r.exp}))),"Trucks");
+    const buf=XLSX.write(wb,{type:"array",bookType:"xlsx"});
+    await saveFile(`KFT-records-${today()}.xlsx`,new Blob([buf],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}));
+  }catch(err){toast("Could not build the Excel file. Check your connection.")}
+  btn.disabled=false;
+};
+
+/* ---------- customers & statements ---------- */
+function customerRows(){
+  const m={};
+  for(const e of entries){if(e.type!=="income"||!e.customer)continue;const c=m[e.customer]||(m[e.customer]={name:e.customer,billed:0,owed:0,trips:0,last:"",oldest:""});
+    c.billed+=e.amount;c.trips++;if(e.date>c.last)c.last=e.date;if(e.paid==="unpaid"){c.owed+=e.amount;if(!c.oldest||e.date<c.oldest)c.oldest=e.date}}
+  return Object.values(m).sort((a,b)=>b.owed-a.owed||b.billed-a.billed);
+}
+function renderCustomers(){
+  const rows=customerRows();
+  $("#custTable").innerHTML=rows.length?`<table><thead><tr><th>Customer</th><th class="r">Trips</th><th class="r">Billed</th><th class="r">Owes you</th><th>Last trip</th></tr></thead><tbody>${rows.map(c=>{const age=c.oldest?-daysUntil(c.oldest):0;return`<tr>
+    <td><button class="linkbtn" data-c="${esc(c.name)}">${esc(c.name)}</button></td><td class="r num">${c.trips}</td><td class="r num">${aed(c.billed)}</td>
+    <td class="r num ${c.owed?(age>30?"neg":"warn"):"pos"}"><b>${aed(c.owed)}</b>${c.owed?`<br><span class="muted" style="font-weight:400">oldest ${age} days</span>`:""}</td><td class="num">${niceDate(c.last)}</td></tr>`}).join("")}</tbody></table>`:`<p class="empty">Customers appear here once you add a trip with a customer name.</p>`;
+  if(state.customer)renderStatement();
+}
+$("#custTable").addEventListener("click",ev=>{const b=ev.target.closest("[data-c]");if(!b)return;state.customer=b.dataset.c;
+  $("#s-from").value=daysAgo(90);$("#s-to").value=today();$("#custList").hidden=true;$("#stmt").hidden=false;renderStatement()});
+$("#stmtBack").onclick=()=>{state.customer=null;$("#custList").hidden=false;$("#stmt").hidden=true};
+$("#s-from").onchange=renderStatement;$("#s-to").onchange=renderStatement;
+function stmtData(){
+  const from=$("#s-from").value||"0000",to=$("#s-to").value||"9999";
+  const list=entries.filter(e=>e.type==="income"&&e.customer===state.customer&&e.date>=from&&e.date<=to).sort((a,b)=>a.date.localeCompare(b.date));
+  const billed=list.reduce((a,e)=>a+e.amount,0),owed=list.filter(e=>e.paid==="unpaid").reduce((a,e)=>a+e.amount,0);
+  return{list,billed,owed,paid:billed-owed,from,to};
+}
+function renderStatement(){
+  const s=stmtData();
+  $("#stmtName").textContent=state.customer;
+  $("#stmtPeriod").textContent=`Statement ${niceDate(s.from)} to ${niceDate(s.to)}`;
+  $("#stmtKpis").innerHTML=[["Trips",String(s.list.length)],["Billed",aed(s.billed)],["Paid",aed(s.paid)],["Balance due",aed(s.owed)]].map(([l,v])=>`<div class="kpi"><div class="l">${l}</div><div class="v ${l==="Balance due"&&s.owed?"neg":""}">${v}</div></div>`).join("");
+  $("#stmtTable").innerHTML=s.list.length?`<table><thead><tr><th>Date</th><th>Route</th><th>Truck</th><th class="r">Amount</th><th>Status</th></tr></thead><tbody>${s.list.map(e=>`<tr><td class="num">${esc(e.date)}</td><td>${esc(e.route||e.category)}</td><td>${esc(e.truck||"—")}</td><td class="r num">${fmt2.format(e.amount)}</td><td><span class="pill ${e.paid==="unpaid"?"unpaid":"in"}">${e.paid==="unpaid"?"Unpaid":"Paid"}</span></td></tr>`).join("")}</tbody><tfoot><tr><td colspan="3">Balance due</td><td class="r num">${fmt2.format(s.owed)}</td><td></td></tr></tfoot></table>`:`<p class="empty">No trips for this customer in these dates.</p>`;
+  $("#stmtPaidArea").innerHTML=s.owed?`<button class="btn ghost" id="payAll">Mark all ${s.list.filter(e=>e.paid==="unpaid").length} unpaid as paid</button>`:"";
+  if(s.owed)$("#payAll").onclick=()=>{$("#stmtPaidArea").innerHTML=`<span class="muted">Mark ${aed(s.owed)} as received?</span> <button class="btn small" id="payYes">Yes</button> <button class="btn small ghost" id="payNo">No</button>`;
+    $("#payNo").onclick=renderStatement;
+    $("#payYes").onclick=async()=>{for(const e of s.list.filter(e=>e.paid==="unpaid"))await write(()=>db.doc("entries/"+e.id).update({paid:"paid"}));toast("Payments recorded")}};
+}
+$("#pdfBtn").onclick=async()=>{
+  const btn=$("#pdfBtn");btn.disabled=true;
+  try{
+    await loadScript("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js");
+    await loadScript("https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js");
+    const s=stmtData(),{jsPDF}=window.jspdf,doc=new jsPDF({unit:"pt",format:"a4"}),W=doc.internal.pageSize.getWidth();
+    const ascii=t=>String(t||"").replace(/→/g,"->").replace(/[^\x20-\x7E]/g,"");
+    doc.setFillColor(19,32,51);doc.rect(0,0,W,70,"F");
+    doc.setTextColor(255);doc.setFont("helvetica","bold");doc.setFontSize(18);doc.text("KHIZAR FIAZ TRANSPORTS L.L.C",40,38);
+    doc.setFont("helvetica","normal");doc.setFontSize(10);doc.text("Side-curtain trailer transport  |  United Arab Emirates",40,55);
+    doc.setTextColor(19,32,51);doc.setFont("helvetica","bold");doc.setFontSize(14);doc.text("Customer Statement",40,105);
+    doc.setFont("helvetica","normal");doc.setFontSize(11);
+    doc.text("Customer: "+ascii(state.customer),40,125);doc.text(`Period: ${niceDate(s.from)} to ${niceDate(s.to)}`,40,141);doc.text("Date issued: "+niceDate(today()),40,157);
+    doc.autoTable({startY:175,head:[["Date","Route / service","Truck","Amount (AED)","Status"]],
+      body:s.list.map(e=>[e.date,ascii(e.route||e.category),ascii(e.truck||"-"),fmt2.format(e.amount),e.paid==="unpaid"?"Unpaid":"Paid"]),
+      foot:[["","","Total billed",fmt2.format(s.billed),""],["","","Paid",fmt2.format(s.paid),""],["","","Balance due",fmt2.format(s.owed),""]],
+      styles:{fontSize:10},headStyles:{fillColor:[30,88,180]},footStyles:{fillColor:[238,241,245],textColor:[19,32,51]},columnStyles:{3:{halign:"right"}},margin:{left:40,right:40}});
+    const y=doc.lastAutoTable.finalY+30;doc.setFontSize(10);doc.setTextColor(91,104,120);
+    doc.text(s.owed?"Please settle the balance due at your earliest convenience. Thank you for your business.":"Thank you. Your account is fully paid.",40,y);
+    const name=`Statement-${ascii(state.customer).replace(/[^A-Za-z0-9]+/g,"-")}-${today()}.pdf`;
+    await saveFile(name,doc.output("blob"));
+  }catch(err){toast("Could not build the PDF. Check your connection.")}
+  btn.disabled=false;
+};
+
+/* ---------- trucks, reminders, fuel ---------- */
+function renderTrucks(){
   $("#truckChips").innerHTML=trucks.length?trucks.map(t=>`<span class="chip">${esc(t)}<button aria-label="Remove ${esc(t)}" data-t="${esc(t)}">×</button></span>`).join(""):`<span class="muted">No trucks added yet.</span>`;
+  const rs=reminders.map(r=>({r,s:remStatus(r)})).sort((a,b)=>{const o={overdue:0,soon:1,ex:2,ok:3};return o[a.s.cls]-o[b.s.cls]||(a.r.type==="km"?a.s.left/100:a.s.left)-(b.r.type==="km"?b.s.left/100:b.s.left)});
+  $("#remTable").innerHTML=rs.length?`<table><thead><tr><th>What</th><th>Truck / person</th><th>Due</th><th>Status</th><th></th></tr></thead><tbody>${rs.map(({r,s})=>`<tr>
+    <td><b>${esc(r.title)}</b>${r.example?' <span class="pill ex">Example</span>':""}</td><td>${esc(r.truck||"—")}</td>
+    <td class="num">${r.type==="km"?fmt.format(r.dueKm||0)+" km":niceDate(r.due)}</td><td><span class="pill ${s.cls}">${s.label}</span></td>
+    <td class="r" style="white-space:nowrap" data-id="${esc(r.id)}"><button class="btn small ghost" data-act="renew">Renewed</button> <button class="btn small ghost" data-act="del">Delete</button></td></tr>`).join("")}</tbody></table>`:`<p class="empty">No reminders yet. Add RTA registration, insurance and service dates below.</p>`;
+  const since=daysAgo(90),fr=trucks.map(t=>({t,f:fuelStats(t,since),km:latestKm(t)}));
+  $("#fuelTable").innerHTML=fr.length?`<table><thead><tr><th>Truck</th><th class="r">Fill-ups</th><th class="r">Diesel cost</th><th class="r">Km driven</th><th class="r">Cost per km</th><th class="r">Km per litre</th><th class="r">Odometer</th></tr></thead><tbody>${fr.map(({t,f,km})=>`<tr><td>${esc(t)}</td><td class="r num">${f.fills}</td><td class="r num">${aed(f.cost)}</td><td class="r num">${f.dist?fmt.format(f.dist):"—"}</td><td class="r num"><b>${f.perKm!=null?"AED "+fmt2.format(f.perKm):"—"}</b></td><td class="r num">${f.kmPerL!=null?fmt2.format(f.kmPerL):"—"}</td><td class="r num">${km?fmt.format(km):"—"}</td></tr>`).join("")}</tbody></table>`:`<p class="empty">Add trucks below to see fuel use.</p>`;
 }
 $("#truckChips").addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b)return;saveTrucks(trucks.filter(t=>t!==b.dataset.t),"Truck removed")});
 $("#truckForm").addEventListener("submit",ev=>{ev.preventDefault();const v=$("#t-name").value.trim().toUpperCase();if(!v||trucks.includes(v))return;$("#t-name").value="";saveTrucks([...trucks,v],"Truck added")});
 function saveTrucks(list,msg){return write(()=>db.doc("settings/fleet").set({trucks:list}),msg)}
+$("#m-type").onchange=()=>{const km=$("#m-type").value==="km";$("#m-kmL").hidden=!km;$("#m-dateL").hidden=km};
+$("#remForm").addEventListener("submit",async ev=>{ev.preventDefault();
+  const type=$("#m-type").value,r={title:$("#m-title").value.trim(),truck:$("#m-truck").value,type,createdAt:Date.now()};
+  if(type==="km"){r.dueKm=Number($("#m-km").value);if(!(r.dueKm>0))return toast("Enter the km reading when it is due.")}else{r.due=$("#m-due").value;if(!r.due)return toast("Pick the due date.")}
+  if(await write(()=>db.collection("reminders").add(r),"Reminder added")){$("#m-title").value="";$("#m-due").value="";$("#m-km").value=""}});
+$("#remTable").addEventListener("click",async ev=>{
+  const b=ev.target.closest("button");if(!b)return;const cell=b.parentElement,id=cell.dataset.id,r=reminders.find(x=>x.id===id);if(!r)return;
+  if(b.dataset.act==="del")cell.innerHTML=`<span class="muted">Delete?</span> <button class="btn small danger" data-act="yes">Yes</button> <button class="btn small ghost" data-act="no">No</button>`;
+  else if(b.dataset.act==="yes")await write(()=>db.doc("reminders/"+id).delete(),"Reminder deleted");
+  else if(b.dataset.act==="no")renderTrucks();
+  else if(b.dataset.act==="renew"){
+    const next=r.type==="km"?`<input type="number" id="rn-${id}" value="${(r.dueKm||0)+10000}" style="width:110px" aria-label="Next due km">`:`<input type="date" id="rn-${id}" value="${ymd(new Date(new Date(r.due+"T00:00:00").setFullYear(new Date(r.due+"T00:00:00").getFullYear()+1)))}" style="width:auto" aria-label="Next due date">`;
+    cell.innerHTML=`<span class="muted">Next due</span> ${next} <button class="btn small" data-act="save">Save</button> <button class="btn small ghost" data-act="no">Cancel</button>`}
+  else if(b.dataset.act==="save"){const v=$("#rn-"+CSS.escape(id)).value;await write(()=>db.doc("reminders/"+id).update(r.type==="km"?{dueKm:Number(v)}:{due:v}),"Reminder updated")}
+});
 
-function fillSelects(){
-  const cats=entryType==="income"?INCOME_CATS:EXPENSE_CATS, cs=$("#f-cat"), cur=cs.value;
-  cs.innerHTML=cats.map(c=>`<option>${c}</option>`).join("");if(cats.includes(cur))cs.value=cur;
-  const ts=$("#f-truck"), tv=ts.value;
-  ts.innerHTML=`<option value="">General / no truck</option>`+trucks.map(t=>`<option>${esc(t)}</option>`).join("");if(trucks.includes(tv))ts.value=tv;
-  $("#customers").innerHTML=[...new Set(entries.map(e=>e.customer).filter(Boolean))].map(c=>`<option value="${esc(c)}">`).join("");
+/* ---------- monthly costs ---------- */
+function renderCosts(){
+  const active=recurring.filter(r=>r.active!==false),total=active.reduce((a,r)=>a+r.amount,0);
+  const last=totals(entries.filter(e=>e.date>=daysAgo(90))),perTrip=last.trips?last.inc/last.trips:0;
+  $("#costKpis").innerHTML=[["Fixed costs per month",aed(total),active.length+" active"],["Trips needed to cover them",perTrip?String(Math.ceil(total/perTrip)):"—",perTrip?"at your average "+aed(perTrip)+" per trip":"Add trips to see this"]].map(([l,v,s])=>`<div class="kpi"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join("");
+  $("#costTable").innerHTML=recurring.length?`<table><thead><tr><th>Name</th><th>Category</th><th>Truck</th><th class="r">Amount</th><th class="r">Day</th><th></th></tr></thead><tbody>${recurring.slice().sort((a,b)=>b.amount-a.amount).map(r=>`<tr>
+    <td><b>${esc(r.name)}</b>${r.example?' <span class="pill ex">Example</span>':""}${r.active===false?' <span class="pill ex">Paused</span>':""}</td><td>${esc(r.category)}</td><td>${esc(r.truck||"—")}</td>
+    <td class="r num">${aed(r.amount)}</td><td class="r num">${r.day}</td>
+    <td class="r" style="white-space:nowrap" data-id="${esc(r.id)}"><button class="btn small ghost" data-act="toggle">${r.active===false?"Resume":"Pause"}</button> <button class="btn small ghost" data-act="del">Delete</button></td></tr>`).join("")}</tbody></table>`:`<p class="empty">No monthly costs yet. Add truck loans, salaries, rent and insurance below.</p>`;
+}
+$("#costTable").addEventListener("click",async ev=>{
+  const b=ev.target.closest("button");if(!b)return;const cell=b.parentElement,id=cell.dataset.id,r=recurring.find(x=>x.id===id);if(!r)return;
+  if(b.dataset.act==="toggle")await write(()=>db.doc("recurring/"+id).update(r.active===false?{active:true,start:today().slice(0,7)}:{active:false}),r.active===false?"Resumed":"Paused");
+  else if(b.dataset.act==="del")cell.innerHTML=`<span class="muted">Delete? Past entries stay.</span> <button class="btn small danger" data-act="yes">Yes</button> <button class="btn small ghost" data-act="no">No</button>`;
+  else if(b.dataset.act==="yes")await write(()=>db.doc("recurring/"+id).delete(),"Monthly cost deleted");
+  else if(b.dataset.act==="no")renderCosts();
+});
+$("#costForm").addEventListener("submit",async ev=>{ev.preventDefault();
+  const r={name:$("#c-name").value.trim(),category:$("#c-cat").value,amount:Number($("#c-amount").value),truck:$("#c-truck").value,day:Math.min(28,Math.max(1,Number($("#c-day").value)||1)),start:today().slice(0,7),active:true,skipped:[],createdAt:Date.now()};
+  if(!(r.amount>0))return toast("Enter an amount above zero.");
+  if(await write(()=>db.collection("recurring").add(r),"Monthly cost added")){$("#c-name").value="";$("#c-amount").value="";runRecurring()}});
+let recBusy=false;
+async function runRecurring(){
+  if(!isManager||!db||recBusy||!loaded.entries||!loaded.recurring)return;recBusy=true;
+  try{
+    const ids=new Set(entries.map(e=>e.id)),cm=today().slice(0,7),dnum=new Date().getDate();
+    for(const r of recurring){if(r.active===false||!r.start)continue;
+      let m=r.start<shiftMonth(cm,-12)?shiftMonth(cm,-12):r.start;
+      while(m<=cm){if(m===cm&&r.day>dnum)break;const id=`rec_${r.id}_${m}`;
+        if(!ids.has(id)&&!(r.skipped||[]).includes(m)){const e={type:"expense",date:`${m}-${String(r.day).padStart(2,"0")}`,amount:r.amount,category:r.category,truck:r.truck||"",note:r.name,recurringId:r.id,createdAt:Date.now()};if(r.example)e.example=true;
+          try{await db.doc("entries/"+id).set(e);ids.add(id)}catch(err){}}
+        m=shiftMonth(m,1)}}
+  }finally{recBusy=false}
 }
 
-/* ---------- form ---------- */
-document.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>{entryType=b.dataset.type;document.querySelectorAll(".seg button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));document.querySelectorAll(".inc").forEach(el=>el.hidden=entryType!=="income");$("#f-cat").value="";fillSelects()});
+/* ---------- selects ---------- */
+function fillSelects(){
+  const set=(sel,opts,first)=>{const el=$(sel),v=el.value;el.innerHTML=(first?`<option value="">${first}</option>`:"")+opts.map(o=>`<option>${esc(o)}</option>`).join("");if([...el.options].some(o=>o.value===v))el.value=v};
+  set("#f-cat",entryType==="income"?INCOME_CATS:EXPENSE_CATS);
+  set("#f-truck",trucks,NO_TRUCK);set("#c-truck",trucks,NO_TRUCK);set("#m-truck",trucks,"Not a truck");
+  if(!$("#c-cat").options.length)set("#c-cat",EXPENSE_CATS);
+  $("#customers").innerHTML=[...new Set(entries.map(e=>e.customer).filter(Boolean))].map(c=>`<option value="${esc(c)}">`).join("");
+  toggleFuel();
+}
+
+/* ---------- add form ---------- */
+function toggleFuel(){const f=entryType==="expense"&&$("#f-cat").value==="Diesel";document.querySelectorAll(".fuel").forEach(el=>el.hidden=!f)}
+$("#f-cat").onchange=toggleFuel;
+function syncTypeFields(){document.querySelectorAll(".inc").forEach(el=>el.hidden=entryType!=="income"||(!isManager&&el.classList.contains("mgr")));toggleFuel()}
+document.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>{entryType=b.dataset.type;document.querySelectorAll(".seg button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));
+  $("#f-cat").value="";fillSelects();syncTypeFields()});
 $("#f-date").value=today();
 $("#entryForm").addEventListener("submit",async ev=>{
   ev.preventDefault();
   const amount=parseFloat($("#f-amount").value);
   if(!(amount>0)){$("#formMsg").textContent="Enter an amount above zero.";return}
   const e={type:entryType,date:$("#f-date").value||today(),amount,category:$("#f-cat").value,truck:$("#f-truck").value,note:$("#f-note").value.trim(),createdAt:Date.now()};
-  if(entryType==="income"){e.customer=$("#f-customer").value.trim();e.route=$("#f-route").value.trim();e.paid=$("#f-paid").value}
+  if(myId)e.by=myId;
+  if(entryType==="income"){e.customer=$("#f-customer").value.trim();e.route=$("#f-route").value.trim();e.paid=isManager?$("#f-paid").value:"unpaid"}
+  if(e.category==="Diesel"){const km=Number($("#f-km").value),l=Number($("#f-litres").value);if(km>0)e.km=km;if(l>0)e.litres=l}
   $("#saveBtn").disabled=true;
-  const ok=await write(()=>db.collection("entries").add(e),(entryType==="income"?"Income":"Expense")+" saved");
+  const file=$("#f-receipt").files[0];
+  if(file){
+    if(!assets){$("#formMsg").textContent="Receipt upload isn't available here. Saving without it.";}
+    else{$("#formMsg").textContent="Uploading receipt…";
+      try{const up=await assets.upload(file);e.receipt={id:up.id,url:up.url}}
+      catch(err){$("#saveBtn").disabled=false;$("#formMsg").textContent=err?.code==="too_large"?"That file is too big. Use a photo under 20 MB.":err?.code==="unsupported_type"?"Use a photo or PDF for the receipt.":"Could not upload the receipt. Try again.";return}}
+  }
+  const ok=await write(()=>db.collection(isManager?"entries":"submissions").add(e),isManager?(entryType==="income"?"Income":"Expense")+" saved":"Sent to the office");
   $("#saveBtn").disabled=false;
-  if(ok){$("#f-amount").value="";$("#f-note").value="";$("#f-route").value="";$("#formMsg").textContent="Saved "+aed(amount)+" · "+e.category;$("#f-amount").focus()}
+  if(ok){
+    ["#f-amount","#f-note","#f-route","#f-km","#f-litres","#f-receipt"].forEach(s=>$(s).value="");
+    $("#formMsg").textContent="Saved "+aed(amount)+" · "+e.category;
+    if(!isManager){const mine=safeLS("kft-sent")||[];mine.unshift({date:e.date,category:e.category,amount,truck:e.truck,at:Date.now()});safeLS("kft-sent",mine.slice(0,30));renderMySent()}
+    $("#f-amount").focus();
+  }
 });
+function renderMySent(){const mine=safeLS("kft-sent")||[];
+  $("#mySent").innerHTML=mine.length?`<table><tbody>${mine.map(m=>`<tr><td class="num">${esc(m.date)}</td><td>${esc(m.category)}</td><td>${esc(m.truck||"")}</td><td class="r num">${aed(m.amount)}</td></tr>`).join("")}</tbody></table>`:`<p class="empty">Nothing sent yet.</p>`}
 
 async function write(fn,msg){
   if(!db){toast("Not connected. Open this page while signed in to save.");return false}
-  try{await fn();if(msg)toast(msg);return true}catch(err){toast(err?.code==="permission_denied"||err?.code==="not_granted"?"You have view-only access to this page.":"Could not save. Check your connection and try again.");return false}
+  try{await fn();if(msg)toast(msg);return true}catch(err){toast(["permission_denied","not_granted","not_writer"].includes(err?.code)?"You don't have permission to change this.":err?.code==="quota_exceeded"?"Storage is full. Export to Excel and delete old records.":"Could not save. Check your connection and try again.");return false}
 }
 
+/* ---------- examples ---------- */
 function askClear(){$("#exampleActions").innerHTML=`Delete all example records? <button class="btn small danger" id="exYes">Yes, clear</button> <button class="btn small ghost" id="exNo">Cancel</button>`;
-  $("#exYes").onclick=async()=>{const allEx=entries.every(x=>x.example);for(const e of entries.filter(x=>x.example))await write(()=>db.doc("entries/"+e.id).delete());if(allEx&&trucks.length)await saveTrucks([]);toast("Examples cleared");resetEx()};
+  $("#exYes").onclick=async()=>{
+    for(const r of recurring.filter(x=>x.example))await write(()=>db.doc("recurring/"+r.id).delete());
+    for(const r of reminders.filter(x=>x.example))await write(()=>db.doc("reminders/"+r.id).delete());
+    const allEx=entries.every(x=>x.example);
+    for(const e of entries.filter(x=>x.example))await write(()=>db.doc("entries/"+e.id).delete());
+    if(allEx&&trucks.every(t=>t.startsWith("EXAMPLE")))await saveTrucks([]);
+    toast("Examples cleared");resetEx()};
   $("#exNo").onclick=resetEx}
 function resetEx(){$("#exampleActions").innerHTML=`<button class="btn small" id="clearEx">Clear examples</button>`;$("#clearEx").onclick=askClear}
 $("#clearEx").onclick=askClear;
 $("#month").value=state.month;$("#month").onchange=e=>{state.month=e.target.value||today().slice(0,7);renderOverview()};
-$("#r-type").onchange=renderRecords;$("#r-month").onchange=renderRecords;
 
-/* ---------- data ---------- */
+/* ---------- start ---------- */
 showTab(location.hash.slice(1)||"overview");
 render();
 (async()=>{
   const timer=setTimeout(()=>setStatus("Can't reach saved data yet"),10000);
-  db=await claude?.use?.("db");
+  const cl=window.claude;
+  [db,user,assets,downloads]=await Promise.all(["db","user","assets","downloads"].map(n=>cl?.use?.(n)??null));
+  $("#receiptField").hidden=!assets;$("#exportBtn").hidden=!downloads;$("#pdfBtn").hidden=!downloads;
+  if(user){isManager=await user.canEdit();myId=await user.id?.()}
+  applyRole();
   if(!db){clearTimeout(timer);setStatus("Offline · sign in to save");return}
-  db.collection("entries").onSnapshot(snap=>{
-    entries=snap.docs.map(d=>({id:d.id,...d.data(),amount:Number(d.data().amount)||0}));
-    if(!snap.metadata.fromCache){clearTimeout(timer);setStatus("Saved · synced")}
+  db.doc("settings/fleet").onSnapshot(s=>{trucks=(s.exists&&Array.isArray(s.data().trucks))?s.data().trucks.slice():[];render()},()=>{});
+  if(!isManager){clearTimeout(timer);setStatus("Team member · add entries");render();return}
+  db.collection("entries").onSnapshot(async snap=>{
+    entries=snap.docs.map(d=>{const x=d.data();return{id:d.id,...x,amount:Number(x.amount)||0,km:Number(x.km)||0,litres:Number(x.litres)||0}});
+    if(!snap.metadata.fromCache){clearTimeout(timer);setStatus("Saved · synced");loaded.entries=true;runRecurring()}
+    const ids=[...new Set(entries.map(e=>e.by).filter(b=>b&&b!==myId&&!names[b]))];
+    if(ids.length&&user?.profiles){try{Object.assign(names,await user.profiles(ids))}catch(e){}}
     render();
   },()=>{clearTimeout(timer);setStatus("Could not load data")});
-  db.doc("settings/fleet").onSnapshot(s=>{trucks=(s.exists&&Array.isArray(s.data().trucks))?s.data().trucks.slice():[];render()},()=>{});
+  db.collection("submissions").onSnapshot(async s=>{pending=s.docs.map(d=>{const x=d.data();return{id:d.id,...x,amount:Number(x.amount)||0,km:Number(x.km)||0,litres:Number(x.litres)||0}});
+    const ids=[...new Set(pending.map(e=>e.by).filter(b=>b&&b!==myId&&!names[b]))];if(ids.length&&user?.profiles){try{Object.assign(names,await user.profiles(ids))}catch(e){}}render()},()=>{});
+  db.collection("reminders").onSnapshot(s=>{reminders=s.docs.map(d=>({id:d.id,...d.data()}));render()},()=>{});
+  db.collection("recurring").onSnapshot(s=>{recurring=s.docs.map(d=>{const x=d.data();return{id:d.id,...x,amount:Number(x.amount)||0,day:Number(x.day)||1}});if(!s.metadata.fromCache){loaded.recurring=true;runRecurring()}render()},()=>{});
 })();
 </script>
