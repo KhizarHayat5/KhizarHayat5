@@ -290,7 +290,7 @@ tfoot td{font-weight:700;border-bottom:0}
   <!-- MONTHLY COSTS -->
   <section role="tabpanel" id="tab-costs" hidden>
     <h2>Monthly fixed costs</h2>
-    <p class="muted" style="margin:0">These are added to your records automatically each month on the day you choose. Deleting one month's entry skips only that month.</p>
+    <p class="muted" style="margin:0">Paid every month. These are added to your records automatically each month on the day you choose. Deleting one month's entry skips only that month.</p>
     <div class="kpis" id="costKpis"></div>
     <div class="panel"><div class="tablebox" id="costTable"></div></div>
     <form class="panel form" id="costForm">
@@ -301,6 +301,20 @@ tfoot td{font-weight:700;border-bottom:0}
       <label>Day of month<input type="number" id="c-day" min="1" max="28" value="1" required></label>
       <label style="align-self:end"><button class="btn" type="submit">Add monthly cost</button></label>
     </form>
+
+    <h2 style="margin-top:12px">Yearly costs</h2>
+    <p class="muted" style="margin:0">Paid once a year, like insurance, RTA registration, trade licence or visas. Each one is split into 12 and added to your monthly fixed costs, so you can see what it really costs per month. On the payment date the full amount is added to your records, then it repeats the next year.</p>
+    <div class="panel"><div class="tablebox" id="yearTable"></div></div>
+    <form class="panel form" id="yearForm">
+      <label>Name<input id="y-name" required placeholder="e.g. Truck 1 insurance" list="yearNames"></label>
+      <label>Category<select id="y-cat"></select></label>
+      <label>Amount per year (AED)<input type="number" id="y-amount" min="0" step="0.01" inputmode="decimal" required></label>
+      <label>Truck<select id="y-truck"></select></label>
+      <label>Next payment date<input type="date" id="y-date" required></label>
+      <label style="align-self:end"><button class="btn" type="submit">Add yearly cost</button></label>
+      <p class="note full" id="yearSplitNote"></p>
+    </form>
+    <datalist id="yearNames"><option value="Insurance"><option value="RTA registration"><option value="Trade licence"><option value="Visa renewal"><option value="Emirates ID"><option value="Labour card"><option value="Office rent"><option value="Permits"></datalist>
   </section>
 </main>
 <div class="toast" id="toast" hidden></div>
@@ -326,8 +340,8 @@ const niceDate=d=>d?new Date(d+"T00:00:00").toLocaleDateString("en-GB",{day:"num
 function safeLS(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||"null");localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
 
 let db=null,user=null,assets=null,downloads=null,myId=null;
-let entries=[],trucks=[],reminders=[],recurring=[],pending=[],names={};
-let entryType="income",isManager=true,loaded={entries:false,recurring:false};
+let entries=[],trucks=[],reminders=[],recurring=[],yearly=[],pending=[],names={};
+let entryType="income",isManager=true,loaded={entries:false,recurring:false,yearly:false};
 const state={month:today().slice(0,7),customer:null,period:"month"};
 let cashDoc=null;
 
@@ -394,7 +408,7 @@ function renderOverview(){
   const prevList=P==="month"?inMonth(shiftMonth(m,-1)):P==="year"?entries.filter(e=>(e.date||"").startsWith(String(yr-1))):null;
   const cur=totals(inPeriod),prev=prevList?totals(prevList):null,pLabel=P==="month"?monthName(m):P==="year"?yr:"all time";
   const ch=prev&&prev.inc?Math.round((cur.inc-prev.inc)/prev.inc*100):null,vsTxt=P==="month"?"last month":"last year";
-  const ci=cashInfo(),fixed=recurring.filter(r=>r.active!==false),fixedT=fixed.reduce((a,r)=>a+r.amount,0);
+  const ci=cashInfo(),FC=fixedCosts(),fixedT=FC.total;
   const up=upcomingPayments(),upT=up.reduce((a,u)=>a+(u.amount||0),0),upOver=up.filter(u=>u.days<0).length;
   const earning=new Set(inMonth(today().slice(0,7)).filter(e=>e.type==="income"&&e.truck).map(e=>e.truck));
   const A=planAnalysis(),rLabel={yes:"Ready now",wait:A.c.wait!=null?"In ~"+A.c.wait+" months":"Save first",no:"Not yet",info:"Not set up"}[A.cls];
@@ -404,7 +418,7 @@ function renderOverview(){
     tile("Total expenses · "+esc(pLabel),aed(cur.exp),cur.inc?Math.round(cur.exp/cur.inc*100)+"% of income":""),
     tile("Net profit · "+esc(pLabel),aed(cur.profit),cur.margin===null?"":"Margin "+Math.round(cur.margin)+"%","","",cur.profit<0?"neg":"pos"),
     tile("Available cash",ci.set?aed(ci.balance):"Not set",ci.set?"Set "+niceDate(ci.asOf)+(ci.change?`, ${ci.change>0?"+":"−"}${aed(Math.abs(ci.change))} since`:""):"Enter today's balance once","",`<button class="linkbtn" id="cashBtn">${ci.set?"Update balance":"Set balance"}</button>`,ci.set&&ci.balance<0?"neg":""),
-    tile("Monthly fixed expenses",aed(fixedT),fixed.length?fixed.length+" regular payment"+(fixed.length>1?"s":""):"Add them in Monthly costs"),
+    tile("Monthly fixed expenses",aed(fixedT),FC.mCount||FC.yCount?`${aed(FC.monthly)} monthly + ${aed(FC.yearShare)} from yearly costs`:"Add them in Monthly costs"),
     tile("Upcoming payments",aed(upT),up.length?`${up.length} in next 30 days${upOver?` · <span class="neg">${upOver} overdue</span>`:""}`:"Nothing due in 30 days"),
     tile("Trucks",String(trucks.length),trucks.length?earning.size+" earning this month":"Add trucks on the Trucks tab"),
     tile("Fleet expansion",rLabel,`<button class="linkbtn" onclick="showTab('plan')">See the plan</button>`,"ready "+A.cls,"","small")
@@ -459,7 +473,7 @@ function renderRecords(){
   if(!list.length){$("#recordTable").innerHTML=`<p class="empty">${entries.length?"No records match this filter.":"No records yet. Use <b>+ Add entry</b> to record your first trip or expense."}</p>`;return}
   $("#recordTable").innerHTML=`<table><thead><tr><th>Date</th><th>Type</th><th>Details</th><th>Truck</th><th class="r">Amount</th><th></th></tr></thead><tbody>${list.slice(0,300).map(e=>`<tr>
     <td class="num">${esc(e.date)}</td>
-    <td><span class="pill ${e.type==="income"?"in":"out"}">${e.type==="income"?"In":"Out"}</span>${e.example?' <span class="pill ex">Example</span>':""}${e.recurringId?' <span class="pill ex">Monthly</span>':""}</td>
+    <td><span class="pill ${e.type==="income"?"in":"out"}">${e.type==="income"?"In":"Out"}</span>${e.example?' <span class="pill ex">Example</span>':""}${e.recurringId?' <span class="pill ex">Monthly</span>':""}${e.yearlyId?' <span class="pill ex">Yearly</span>':""}</td>
     <td><b>${esc(e.category)}</b>${e.customer?" · "+esc(e.customer):""}${e.method?`<br><span class="muted">${esc(e.method)}</span>`:""}${e.km?`<br><span class="muted">${fmt.format(e.km)} km${e.litres?" · "+fmt2.format(e.litres)+" L":""}</span>`:""}${e.note||e.receipt?`<br><span class="muted">${esc(e.note||"")}${receiptLink(e)}</span>`:""}${byName(e)}</td>
     <td>${esc(e.truck||"—")}</td>
     <td class="r num"><b>${aed(e.amount)}</b></td>
@@ -473,6 +487,7 @@ $("#recordTable").addEventListener("click",async ev=>{
 });
 async function deleteEntry(id){
   const e=entries.find(x=>x.id===id);
+  if(e?.yearlyId){const r=yearly.find(x=>x.id===e.yearlyId);if(r){const sk=new Set(r.skipped||[]);sk.add(e.date.slice(0,4));await write(()=>db.doc("yearly/"+r.id).update({skipped:[...sk]}))}}
   if(e?.recurringId){const r=recurring.find(x=>x.id===e.recurringId);if(r){const sk=new Set(r.skipped||[]);sk.add(monthOf(e.date));await write(()=>db.doc("recurring/"+r.id).update({skipped:[...sk]}))}}
   if(e?.receipt?.id&&assets){try{await assets.delete(e.receipt.id)}catch(err){}}
   return write(()=>db.doc("entries/"+id).delete(),"Deleted");
@@ -506,6 +521,7 @@ function upcomingPayments(){
     let m=cm,d=`${m}-${String(r.day).padStart(2,"0")}`;
     if(d<t||ids.has(`rec_${r.id}_${m}`)||(r.skipped||[]).includes(m)){m=shiftMonth(cm,1);d=`${m}-${String(r.day).padStart(2,"0")}`}
     const days=daysUntil(d);if(days<=30)out.push({date:d,days,name:r.name,truck:r.truck,amount:r.amount})}
+  for(const r of yearly){if(r.active===false||!r.date)continue;const d=yearlyNext(r),days=daysUntil(d);if(days<=30)out.push({date:d,days,name:r.name+" (yearly)",truck:r.truck,amount:r.amount})}
   for(const r of reminders){
     if(r.type==="km"){const st=remStatus(r);if(st.cls==="overdue"||st.cls==="soon")out.push({when:st.label,days:st.cls==="overdue"?-1:null,name:r.title,truck:r.truck,amount:r.cost||0});continue}
     const days=daysUntil(r.due);if(days<=30)out.push({date:r.due,days,name:r.title,truck:r.truck,amount:r.cost||0})}
@@ -588,7 +604,7 @@ function baseline(){
   let partial=false;if(!months.length&&inMonth(cm).length){months=[cm];partial=true}
   const n=months.length||1,per=months.map(m=>({m,...totals(inMonth(m))}));
   const inc=per.reduce((a,x)=>a+x.inc,0)/n,exp=per.reduce((a,x)=>a+x.exp,0)/n;
-  const fixed=recurring.filter(r=>r.active!==false).reduce((a,r)=>a+r.amount,0);
+  const fixed=fixedCosts().total;
   const list=entries.filter(e=>months.includes(monthOf(e.date)));
   const rows=truckRows(list).filter(r=>r.name!==NO_TRUCK).map(r=>({...r,mInc:r.inc/n,mExp:r.exp/n,mProfit:(r.inc-r.exp)/n}));
   const active=rows.filter(r=>r.inc>0);
@@ -642,7 +658,7 @@ function renderPlan(){
     ["Average monthly profit",aed(b.profit),b.n?`Worst month ${aed(b.low)}`:"No records yet",b.profit<0?"neg":"pos"],
     ["Average monthly income",aed(b.inc),"",""],
     ["Average monthly spending",aed(b.exp),b.overhead>0?aed(b.overhead)+" not linked to a truck":"",""],
-    ["Fixed costs per month",aed(b.fixed),recurring.filter(r=>r.active!==false).length+" set up in Monthly costs",""]
+    ["Fixed costs per month",aed(b.fixed),"Monthly costs plus yearly costs ÷ 12",""]
   ].map(([l,v,s,cl])=>`<div class="kpi"><div class="l">${l}</div><div class="v ${cl}">${v}</div><div class="s">${esc(s)}</div></div>`).join("");
   $("#planTrucks").innerHTML=b.rows.length?`<table><thead><tr><th>Truck</th><th class="r">Income / month</th><th class="r">Costs / month</th><th class="r">Profit / month</th><th>Status</th></tr></thead><tbody>${b.rows.map(r=>`<tr><td>${esc(r.name)}</td><td class="r num">${aed(r.mInc)}</td><td class="r num">${aed(r.mExp)}</td><td class="r num ${r.mProfit<0?"neg":"pos"}"><b>${aed(r.mProfit)}</b></td><td><span class="pill ${!r.inc?"ex":r.mProfit<0?"overdue":r.mProfit<b.avgTruckInc*0.15?"soon":"ok"}">${!r.inc?"No income":r.mProfit<0?"Losing money":r.mProfit<b.avgTruckInc*0.15?"Weak":"Profitable"}</span></td></tr>`).join("")}</tbody></table>`:`<p class="note">Add trucks and tag your entries with them to see each truck's profit.</p>`;
   $("#resNote").textContent=`${p.resMonths??3} months of spending after the purchase (${aed(b.spend)} now + ${aed(c.run+c.inst)} for the new truck each month) = ${aed(c.reserve)} kept aside, never spent on the truck.`;
@@ -690,16 +706,45 @@ function renderPlan(){
   $("#planChart").innerHTML=s+"</svg>";
 }
 
+/* ---------- fixed costs (monthly + yearly split) ---------- */
+function fixedCosts(){
+  const m=recurring.filter(r=>r.active!==false),y=yearly.filter(r=>r.active!==false);
+  const monthly=m.reduce((a,r)=>a+r.amount,0),yearTotal=y.reduce((a,r)=>a+r.amount,0);
+  return{monthly,yearTotal,yearShare:yearTotal/12,total:monthly+yearTotal/12,mCount:m.length,yCount:y.length};
+}
+function yearlyNext(r){
+  const t=today(),md=r.date.slice(5),done=new Set(entries.filter(e=>e.yearlyId===r.id).map(e=>e.date.slice(0,4)));
+  for(let y=Number(r.date.slice(0,4));y<=Number(t.slice(0,4))+2;y++){const d=`${y}-${md}`;if(d<r.date)continue;if(done.has(String(y))||(r.skipped||[]).includes(String(y)))continue;if(d>=t)return d}
+  return `${Number(t.slice(0,4))+1}-${md}`;
+}
+
 /* ---------- monthly costs ---------- */
 function renderCosts(){
-  const active=recurring.filter(r=>r.active!==false),total=active.reduce((a,r)=>a+r.amount,0);
+  const FC=fixedCosts(),total=FC.total;
   const last=totals(entries.filter(e=>e.date>=daysAgo(90))),avgInc=last.inc/3;
-  $("#costKpis").innerHTML=[["Fixed costs per month",aed(total),active.length+" active"],["Share of monthly income",avgInc?Math.round(total/avgInc*100)+"%":"—",avgInc?"of your average "+aed(avgInc)+" a month (last 90 days)":"Add money in to see this"]].map(([l,v,s])=>`<div class="kpi"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join("");
+  $("#costKpis").innerHTML=[["Monthly payments",aed(FC.monthly),FC.mCount+" active"],["Yearly costs ÷ 12",aed(FC.yearShare),aed(FC.yearTotal)+" a year · "+FC.yCount+" active"],["Total fixed costs per month",aed(total),"Used on the dashboard and Next truck plan"],["Share of monthly income",avgInc?Math.round(total/avgInc*100)+"%":"—",avgInc?"of your average "+aed(avgInc)+" a month (last 90 days)":"Add money in to see this"]].map(([l,v,s])=>`<div class="kpi"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join("");
   $("#costTable").innerHTML=recurring.length?`<table><thead><tr><th>Name</th><th>Category</th><th>Truck</th><th class="r">Amount</th><th class="r">Day</th><th></th></tr></thead><tbody>${recurring.slice().sort((a,b)=>b.amount-a.amount).map(r=>`<tr>
     <td><b>${esc(r.name)}</b>${r.example?' <span class="pill ex">Example</span>':""}${r.active===false?' <span class="pill ex">Paused</span>':""}</td><td>${esc(r.category)}</td><td>${esc(r.truck||"—")}</td>
     <td class="r num">${aed(r.amount)}</td><td class="r num">${r.day}</td>
-    <td class="r" style="white-space:nowrap" data-id="${esc(r.id)}"><button class="btn small ghost" data-act="toggle">${r.active===false?"Resume":"Pause"}</button> <button class="btn small ghost" data-act="del">Delete</button></td></tr>`).join("")}</tbody></table>`:`<p class="empty">No monthly costs yet. Add truck loans, salaries, rent and insurance below.</p>`;
+    <td class="r" style="white-space:nowrap" data-id="${esc(r.id)}"><button class="btn small ghost" data-act="toggle">${r.active===false?"Resume":"Pause"}</button> <button class="btn small ghost" data-act="del">Delete</button></td></tr>`).join("")}</tbody></table>`:`<p class="empty">No monthly costs yet. Add truck loans, salaries and rent below.</p>`;
+  $("#yearTable").innerHTML=yearly.length?`<table><thead><tr><th>Name</th><th>Category</th><th>Truck</th><th class="r">Per year</th><th class="r">Per month</th><th>Next payment</th><th></th></tr></thead><tbody>${yearly.slice().sort((a,b)=>b.amount-a.amount).map(r=>{const nx=yearlyNext(r),dd=daysUntil(nx);return`<tr>
+    <td><b>${esc(r.name)}</b>${r.active===false?' <span class="pill ex">Paused</span>':""}</td><td>${esc(r.category)}</td><td>${esc(r.truck||"—")}</td>
+    <td class="r num">${aed(r.amount)}</td><td class="r num"><b>${aed(r.amount/12)}</b></td><td class="num">${niceDate(nx)}<br><span class="pill ${dd<=30?"soon":"ok"}">${dd===0?"Today":"In "+dd+" days"}</span></td>
+    <td class="r" style="white-space:nowrap" data-id="${esc(r.id)}"><button class="btn small ghost" data-act="toggle">${r.active===false?"Resume":"Pause"}</button> <button class="btn small ghost" data-act="del">Delete</button></td></tr>`}).join("")}</tbody><tfoot><tr><td colspan="3">Total</td><td class="r num">${aed(FC.yearTotal)}</td><td class="r num">${aed(FC.yearShare)}</td><td colspan="2"></td></tr></tfoot></table>`:`<p class="empty">No yearly costs yet. Add insurance, RTA registration and licences below.</p>`;
 }
+$("#yearTable").addEventListener("click",async ev=>{
+  const b=ev.target.closest("button");if(!b)return;const cell=b.parentElement,id=cell.dataset.id,r=yearly.find(x=>x.id===id);if(!r)return;
+  if(b.dataset.act==="toggle")await write(()=>db.doc("yearly/"+id).update({active:r.active===false}),r.active===false?"Resumed":"Paused");
+  else if(b.dataset.act==="del")cell.innerHTML=`<span class="muted">Delete? Past entries stay.</span> <button class="btn small danger" data-act="yes">Yes</button> <button class="btn small ghost" data-act="no">No</button>`;
+  else if(b.dataset.act==="yes")await write(()=>db.doc("yearly/"+id).delete(),"Yearly cost deleted");
+  else if(b.dataset.act==="no")renderCosts();
+});
+$("#y-amount").addEventListener("input",()=>{const v=Number($("#y-amount").value);$("#yearSplitNote").textContent=v>0?`Adds ${aed(v/12)} to your monthly fixed costs.`:""});
+$("#yearForm").addEventListener("submit",async ev=>{ev.preventDefault();
+  const r={name:$("#y-name").value.trim(),category:$("#y-cat").value,amount:Number($("#y-amount").value),truck:$("#y-truck").value,date:$("#y-date").value,active:true,skipped:[],createdAt:Date.now()};
+  if(!(r.amount>0))return toast("Enter an amount above zero.");
+  if(!r.date)return toast("Pick the next payment date.");
+  if(await write(()=>db.collection("yearly").add(r),"Yearly cost added")){["#y-name","#y-amount","#y-date"].forEach(x=>$(x).value="");$("#yearSplitNote").textContent="";runRecurring()}});
 $("#costTable").addEventListener("click",async ev=>{
   const b=ev.target.closest("button");if(!b)return;const cell=b.parentElement,id=cell.dataset.id,r=recurring.find(x=>x.id===id);if(!r)return;
   if(b.dataset.act==="toggle")await write(()=>db.doc("recurring/"+id).update(r.active===false?{active:true,start:today().slice(0,7)}:{active:false}),r.active===false?"Resumed":"Paused");
@@ -722,6 +767,11 @@ async function runRecurring(){
         if(!ids.has(id)&&!(r.skipped||[]).includes(m)){const e={type:"expense",date:`${m}-${String(r.day).padStart(2,"0")}`,amount:r.amount,category:r.category,truck:r.truck||"",note:r.name,recurringId:r.id,createdAt:Date.now()};if(r.example)e.example=true;
           try{await db.doc("entries/"+id).set(e);ids.add(id)}catch(err){}}
         m=shiftMonth(m,1)}}
+    if(loaded.yearly){const t=today();
+      for(const r of yearly){if(r.active===false||!r.date)continue;const md=r.date.slice(5);
+        for(let y=Number(r.date.slice(0,4));y<=Number(t.slice(0,4));y++){const d=`${y}-${md}`,id=`yr_${r.id}_${y}`;
+          if(d<r.date||d>t||ids.has(id)||(r.skipped||[]).includes(String(y)))continue;
+          try{await db.doc("entries/"+id).set({type:"expense",date:d,amount:r.amount,category:r.category,truck:r.truck||"",note:r.name+" (yearly)",yearlyId:r.id,createdAt:Date.now()});ids.add(id)}catch(err){}}}}
   }finally{recBusy=false}
 }
 
@@ -731,6 +781,8 @@ function fillSelects(){
   set("#f-cat",entryType==="income"?INCOME_CATS:EXPENSE_CATS);
   set("#f-truck",trucks,NO_TRUCK);if(!$("#f-method").options.length)set("#f-method",METHODS);set("#c-truck",trucks,NO_TRUCK);set("#m-truck",trucks,"Not a truck");
   if(!$("#c-cat").options.length)set("#c-cat",EXPENSE_CATS);
+  if(!$("#y-cat").options.length){set("#y-cat",EXPENSE_CATS);$("#y-cat").value="Insurance"}
+  set("#y-truck",trucks,NO_TRUCK);
   $("#customers").innerHTML=[...new Set(entries.map(e=>e.customer).filter(Boolean))].map(c=>`<option value="${esc(c)}">`).join("");
   toggleFuel();
 }
@@ -815,6 +867,7 @@ render();
   db.doc("plan/cash").onSnapshot(s=>{cashDoc=s.exists?s.data():null;render()},()=>{});
   db.doc("plan/newtruck").onSnapshot(s=>{if(s.exists){plan=s.data();}planLoaded=true;render()},()=>{});
   db.collection("reminders").onSnapshot(s=>{reminders=s.docs.map(d=>({id:d.id,...d.data()}));render()},()=>{});
+  db.collection("yearly").onSnapshot(s=>{yearly=s.docs.map(d=>{const x=d.data();return{id:d.id,...x,amount:Number(x.amount)||0}});if(!s.metadata.fromCache){loaded.yearly=true;runRecurring()}render()},()=>{});
   db.collection("recurring").onSnapshot(s=>{recurring=s.docs.map(d=>{const x=d.data();return{id:d.id,...x,amount:Number(x.amount)||0,day:Number(x.day)||1}});if(!s.metadata.fromCache){loaded.recurring=true;runRecurring()}render()},()=>{});
 })();
 </script>
