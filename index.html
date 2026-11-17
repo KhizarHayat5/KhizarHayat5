@@ -224,7 +224,7 @@ tfoot td{font-weight:700;border-bottom:0}
         <label>Expected cost (AED)<input type="number" id="m-cost" min="0" step="10" inputmode="decimal" placeholder="Optional"></label>
         <label style="align-self:end"><button class="btn" type="submit">Add reminder</button></label>
       </form>
-      <datalist id="remTitles"><option value="RTA registration"><option value="Insurance"><option value="Service"><option value="Tyres"><option value="Driver visa"><option value="Emirates ID"><option value="Trade licence"><option value="Curtain straps check"></datalist>
+      <datalist id="remTitles"><option value="RTA registration"><option value="Insurance"><option value="Service"><option value="Tyres"><option value="Driver visa"><option value="Emirates ID"><option value="Trade licence renewal"><option value="Curtain straps check"></datalist>
       <p class="note" style="margin-top:10px">Red means overdue. Amber means due within 30 days or 1,000 km. Km reminders use the latest odometer reading from diesel entries.</p>
     </div>
     <div class="panel">
@@ -314,7 +314,7 @@ tfoot td{font-weight:700;border-bottom:0}
       <label style="align-self:end"><button class="btn" type="submit">Add yearly cost</button></label>
       <p class="note full" id="yearSplitNote"></p>
     </form>
-    <datalist id="yearNames"><option value="Insurance"><option value="RTA registration"><option value="Trade licence"><option value="Visa renewal"><option value="Emirates ID"><option value="Labour card"><option value="Office rent"><option value="Permits"></datalist>
+    <datalist id="yearNames"><option value="Insurance"><option value="RTA registration"><option value="Trade licence renewal"><option value="Visa renewal"><option value="Emirates ID"><option value="Labour card"><option value="Office rent"><option value="Permits"></datalist>
   </section>
 </main>
 <div class="toast" id="toast" hidden></div>
@@ -322,7 +322,7 @@ tfoot td{font-weight:700;border-bottom:0}
 <script>
 const INCOME_CATS=["Customer payment","Trailer rental","Loan / capital in","Other income"];
 const METHODS=["Bank transfer","Cash","Cheque","Card"];
-const EXPENSE_CATS=["Diesel","Salik & tolls","Driver salary","Maintenance & tyres","Curtain & trailer repair","Insurance","RTA registration & permits","Visa & labour","Truck loan / lease","Fines","Office & rent","Phone & other"];
+const EXPENSE_CATS=["Diesel","Salik & tolls","Driver salary","Maintenance & tyres","Curtain & trailer repair","Insurance","RTA registration & permits","Trade licence renewal","Visa & labour","Truck loan / lease","Fines","Office & rent","Phone & other"];
 const NO_TRUCK="General / no truck";
 const $=s=>document.querySelector(s);
 const fmt=new Intl.NumberFormat("en-AE",{maximumFractionDigits:0});
@@ -739,6 +739,8 @@ $("#yearTable").addEventListener("click",async ev=>{
   else if(b.dataset.act==="yes")await write(()=>db.doc("yearly/"+id).delete(),"Yearly cost deleted");
   else if(b.dataset.act==="no")renderCosts();
 });
+const NAME_CAT=[[/trade\s*licen[cs]e/i,"Trade licence renewal"],[/insurance/i,"Insurance"],[/rta|registration|permit/i,"RTA registration & permits"],[/visa|emirates id|labour/i,"Visa & labour"],[/rent/i,"Office & rent"]];
+$("#y-name").addEventListener("change",()=>{const v=$("#y-name").value,hit=NAME_CAT.find(([re])=>re.test(v));if(hit)$("#y-cat").value=hit[1]});
 $("#y-amount").addEventListener("input",()=>{const v=Number($("#y-amount").value);$("#yearSplitNote").textContent=v>0?`Adds ${aed(v/12)} to your monthly fixed costs.`:""});
 $("#yearForm").addEventListener("submit",async ev=>{ev.preventDefault();
   const r={name:$("#y-name").value.trim(),category:$("#y-cat").value,amount:Number($("#y-amount").value),truck:$("#y-truck").value,date:$("#y-date").value,active:true,skipped:[],createdAt:Date.now()};
