@@ -105,7 +105,6 @@ tfoot td{font-weight:700;border-bottom:0}
       <button role="tab" data-tab="overview" class="mgr" aria-selected="true">Overview</button>
       <button role="tab" data-tab="add" aria-selected="false">+ Add entry</button>
       <button role="tab" data-tab="records" aria-selected="false">Records<span class="badge" id="pendBadge" hidden></span></button>
-      <button role="tab" data-tab="customers" class="mgr" aria-selected="false">Customers</button>
       <button role="tab" data-tab="trucks" class="mgr" aria-selected="false">Trucks<span class="badge" id="remBadge" hidden></span></button>
       <button role="tab" data-tab="costs" class="mgr" aria-selected="false">Monthly costs</button>
     </nav>
@@ -151,9 +150,8 @@ tfoot td{font-weight:700;border-bottom:0}
         <label>Amount (AED)<input type="number" id="f-amount" min="0" step="0.01" inputmode="decimal" required placeholder="0.00"></label>
         <label>Category<select id="f-cat"></select></label>
         <label>Truck<select id="f-truck"></select></label>
-        <label class="inc">Customer<input id="f-customer" list="customers" placeholder="Company name"></label>
-        <label class="inc">Route<input id="f-route" placeholder="e.g. Jebel Ali to Abu Dhabi"></label>
-        <label class="inc mgr">Payment<select id="f-paid"><option value="paid">Paid</option><option value="unpaid">Not paid yet</option></select></label>
+        <label class="inc">Received from<input id="f-customer" list="customers" placeholder="Customer or company name"></label>
+        <label>Paid by<select id="f-method"></select></label>
         <label class="fuel" hidden>Odometer (km)<input type="number" id="f-km" min="0" inputmode="numeric" placeholder="Reading at the pump"></label>
         <label class="fuel" hidden>Litres<input type="number" id="f-litres" min="0" step="0.01" inputmode="decimal" placeholder="Optional"></label>
         <label class="full" id="receiptField">Receipt photo or PDF<input type="file" id="f-receipt" accept="image/*,application/pdf"></label>
@@ -170,7 +168,7 @@ tfoot td{font-weight:700;border-bottom:0}
   <section role="tabpanel" id="tab-records" hidden>
     <div class="row"><h2>All records</h2>
       <div class="row" style="justify-content:flex-end">
-        <select id="r-type" style="width:auto" aria-label="Type"><option value="">All</option><option value="income">Money in</option><option value="expense">Money out</option><option value="unpaid">Unpaid invoices</option></select>
+        <select id="r-type" style="width:auto" aria-label="Type"><option value="">All</option><option value="income">Money in</option><option value="expense">Money out</option><option value="Cash">Cash only</option></select>
         <input type="month" id="r-month" style="width:auto" aria-label="Month filter">
         <button class="btn ghost small" id="exportBtn">Export to Excel</button>
       </div>
@@ -178,33 +176,6 @@ tfoot td{font-weight:700;border-bottom:0}
     <div class="panel" id="pendingPanel" hidden><h3>Waiting for your approval</h3><div class="tablebox" id="pendingTable"></div>
       <p class="note" style="margin-top:10px">Entries sent by drivers and staff. They count in your totals only after you approve them.</p></div>
     <div class="panel"><div class="tablebox" id="recordTable"></div></div>
-  </section>
-
-  <!-- CUSTOMERS -->
-  <section role="tabpanel" id="tab-customers" hidden>
-    <div id="custList">
-      <h2 style="margin-bottom:16px">Customers</h2>
-      <div class="panel"><div class="tablebox" id="custTable"></div></div>
-    </div>
-    <div id="stmt" hidden>
-      <div class="row" style="margin-bottom:16px">
-        <button class="linkbtn" id="stmtBack">← All customers</button>
-        <div class="row" style="justify-content:flex-end">
-          <label style="display:flex;align-items:center;gap:6px">From<input type="date" id="s-from" style="width:auto"></label>
-          <label style="display:flex;align-items:center;gap:6px">To<input type="date" id="s-to" style="width:auto"></label>
-        </div>
-      </div>
-      <div class="panel">
-        <h2 id="stmtName"></h2>
-        <p class="muted" id="stmtPeriod" style="margin-top:4px"></p>
-        <div class="kpis" id="stmtKpis" style="margin-block:12px"></div>
-        <div class="tablebox" id="stmtTable"></div>
-        <div class="row" style="margin-top:14px">
-          <span id="stmtPaidArea"></span>
-          <button class="btn" id="pdfBtn">Save statement as PDF</button>
-        </div>
-      </div>
-    </div>
   </section>
 
   <!-- TRUCKS -->
@@ -258,7 +229,8 @@ tfoot td{font-weight:700;border-bottom:0}
 <div class="toast" id="toast" hidden></div>
 
 <script>
-const INCOME_CATS=["Trip / freight","Trailer rental","Other income"];
+const INCOME_CATS=["Customer payment","Trailer rental","Loan / capital in","Other income"];
+const METHODS=["Bank transfer","Cash","Cheque","Card"];
 const EXPENSE_CATS=["Diesel","Salik & tolls","Driver salary","Maintenance & tyres","Curtain & trailer repair","Insurance","RTA registration & permits","Visa & labour","Truck loan / lease","Fines","Office & rent","Phone & other"];
 const NO_TRUCK="General / no truck";
 const $=s=>document.querySelector(s);
@@ -285,7 +257,7 @@ function toast(msg){const t=$("#toast");t.textContent=msg;t.hidden=false;clearTi
 function setStatus(s){$("#status").textContent=s}
 
 /* ---------- tabs & roles ---------- */
-const TABS=["overview","add","records","customers","trucks","costs"];
+const TABS=["overview","add","records","trucks","costs"];
 const STAFF_TABS=["add"];
 function showTab(name){
   const allowed=isManager?TABS:STAFF_TABS;
@@ -335,17 +307,18 @@ function remStatus(r){
 function render(){
   if(!isManager){renderMySent();fillSelects();return}
   $("#exampleBanner").hidden=!(entries.some(e=>e.example)||recurring.some(r=>r.example)||reminders.some(r=>r.example));
-  renderOverview();renderPending();renderRecords();renderCustomers();renderTrucks();renderCosts();fillSelects();
+  renderOverview();renderPending();renderRecords();renderTrucks();renderCosts();fillSelects();
 }
 function renderOverview(){
   const m=state.month,cur=totals(inMonth(m)),prev=totals(inMonth(shiftMonth(m,-1)));
+  const big=byKey(inMonth(m),"category","expense")[0],cashOut=inMonth(m).filter(e=>e.type==="expense"&&e.method==="Cash").reduce((a,e)=>a+e.amount,0);
   const ch=prev.inc?Math.round((cur.inc-prev.inc)/prev.inc*100):null;
   $("#kpis").innerHTML=[
     ["Money in",aed(cur.inc),ch===null?"No data last month":(ch>=0?"▲ ":"▼ ")+Math.abs(ch)+"% vs last month",ch!==null&&ch<0?"neg":"pos"],
     ["Money out",aed(cur.exp),cur.inc?Math.round(cur.exp/cur.inc*100)+"% of income":"",""],
     ["Profit",aed(cur.profit),cur.margin===null?"":"Margin "+Math.round(cur.margin)+"%",cur.profit<0?"neg":"pos"],
-    ["Trips",String(cur.trips),cur.trips?aed(cur.inc/cur.trips)+" avg per trip":"",""],
-    ["Unpaid invoices",aed(cur.unpaid),cur.unpaid?"Waiting for payment":"All collected",cur.unpaid?"neg":"pos"]
+    ["Biggest cost",big?aed(big[1]):"—",big?big[0]+(cur.exp?" · "+Math.round(big[1]/cur.exp*100)+"% of spending":""):"No expenses yet",""],
+    ["Cash spent",aed(cashOut),cashOut?"Keep receipts for cash payments":"",""]
   ].map(([l,v,s,c])=>`<div class="kpi"><div class="l">${l}</div><div class="v ${l==="Profit"?c:""}">${v}</div><div class="s ${c}">${esc(s)}</div></div>`).join("");
 
   const months=[...Array(6)].map((_,i)=>shiftMonth(m,i-5)),data=months.map(x=>totals(inMonth(x)));
@@ -369,7 +342,7 @@ function renderOverview(){
   $("#catBars").innerHTML=cats.length?cats.map(([k,v])=>`<div class="bar"><span>${esc(k)}</span><span class="t"><i style="width:${v/cmax*100}%"></i></span><span class="num">${aed(v)}</span></div>`).join(""):`<p class="empty">No expenses recorded for ${monthName(m)}.</p>`;
 
   const rows=truckRows(inMonth(m));
-  $("#truckTable").innerHTML=rows.length?`<table><thead><tr><th>Truck</th><th class="r">Trips</th><th class="r">Income</th><th class="r">Expenses</th><th class="r">Profit</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.name)}</td><td class="r num">${r.trips}</td><td class="r num">${aed(r.inc)}</td><td class="r num">${aed(r.exp)}</td><td class="r num ${r.inc-r.exp<0?"neg":"pos"}"><b>${aed(r.inc-r.exp)}</b></td></tr>`).join("")}</tbody></table>`:`<p class="empty">Add trucks on the Trucks tab, then tag entries with them.</p>`;
+  $("#truckTable").innerHTML=rows.length?`<table><thead><tr><th>Truck</th><th class="r">Income</th><th class="r">Expenses</th><th class="r">Profit</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.name)}</td><td class="r num">${aed(r.inc)}</td><td class="r num">${aed(r.exp)}</td><td class="r num ${r.inc-r.exp<0?"neg":"pos"}"><b>${aed(r.inc-r.exp)}</b></td></tr>`).join("")}</tbody></table>`:`<p class="empty">Add trucks on the Trucks tab, then tag entries with them.</p>`;
 
   const urgent=reminders.map(r=>({r,s:remStatus(r)})).filter(x=>x.s.cls==="overdue"||x.s.cls==="soon");
   const over=urgent.filter(x=>x.s.cls==="overdue").length;
@@ -385,7 +358,7 @@ function filteredRecords(){
   const t=$("#r-type").value,m=$("#r-month").value;
   let list=entries.slice().sort((a,b)=>(b.date||"").localeCompare(a.date||"")||(b.createdAt||0)-(a.createdAt||0));
   if(m)list=list.filter(e=>monthOf(e.date)===m);
-  if(t==="unpaid")list=list.filter(e=>e.type==="income"&&e.paid==="unpaid");else if(t)list=list.filter(e=>e.type===t);
+  if(t==="Cash")list=list.filter(e=>e.method==="Cash");else if(t)list=list.filter(e=>e.type===t);
   return list;
 }
 function receiptLink(e){return e.receipt?.url?` · <a href="${esc(e.receipt.url)}" target="_blank" rel="noopener">Receipt</a>`:""}
@@ -396,15 +369,14 @@ function renderRecords(){
   $("#recordTable").innerHTML=`<table><thead><tr><th>Date</th><th>Type</th><th>Details</th><th>Truck</th><th class="r">Amount</th><th></th></tr></thead><tbody>${list.slice(0,300).map(e=>`<tr>
     <td class="num">${esc(e.date)}</td>
     <td><span class="pill ${e.type==="income"?"in":"out"}">${e.type==="income"?"In":"Out"}</span>${e.example?' <span class="pill ex">Example</span>':""}${e.recurringId?' <span class="pill ex">Monthly</span>':""}</td>
-    <td><b>${esc(e.category)}</b>${e.customer?" · "+esc(e.customer):""}${e.route?`<br><span class="muted">${esc(e.route)}</span>`:""}${e.km?`<br><span class="muted">${fmt.format(e.km)} km${e.litres?" · "+fmt2.format(e.litres)+" L":""}</span>`:""}${e.note||e.receipt?`<br><span class="muted">${esc(e.note||"")}${receiptLink(e)}</span>`:""}${byName(e)}</td>
+    <td><b>${esc(e.category)}</b>${e.customer?" · "+esc(e.customer):""}${e.method?`<br><span class="muted">${esc(e.method)}</span>`:""}${e.km?`<br><span class="muted">${fmt.format(e.km)} km${e.litres?" · "+fmt2.format(e.litres)+" L":""}</span>`:""}${e.note||e.receipt?`<br><span class="muted">${esc(e.note||"")}${receiptLink(e)}</span>`:""}${byName(e)}</td>
     <td>${esc(e.truck||"—")}</td>
-    <td class="r num"><b>${aed(e.amount)}</b>${e.type==="income"&&e.paid==="unpaid"?'<br><span class="pill unpaid">Unpaid</span>':""}</td>
-    <td class="r" style="white-space:nowrap" data-id="${esc(e.id)}">${e.type==="income"&&e.paid==="unpaid"?'<button class="btn small ghost" data-act="paid">Mark paid</button> ':""}<button class="btn small ghost" data-act="del">Delete</button></td></tr>`).join("")}</tbody></table>${list.length>300?'<p class="muted">Showing the latest 300. Pick a month to see older records.</p>':""}`;
+    <td class="r num"><b>${aed(e.amount)}</b></td>
+    <td class="r" style="white-space:nowrap" data-id="${esc(e.id)}"><button class="btn small ghost" data-act="del">Delete</button></td></tr>`).join("")}</tbody></table>${list.length>300?'<p class="muted">Showing the latest 300. Pick a month to see older records.</p>':""}`;
 }
 $("#recordTable").addEventListener("click",async ev=>{
   const b=ev.target.closest("button");if(!b)return;const cell=b.parentElement,id=cell.dataset.id;
-  if(b.dataset.act==="paid")await write(()=>db.doc("entries/"+id).update({paid:"paid"}),"Marked as paid");
-  else if(b.dataset.act==="del")cell.innerHTML=`<span class="muted">Delete?</span> <button class="btn small danger" data-act="yes">Yes</button> <button class="btn small ghost" data-act="no">No</button>`;
+  if(b.dataset.act==="del")cell.innerHTML=`<span class="muted">Delete?</span> <button class="btn small danger" data-act="yes">Yes</button> <button class="btn small ghost" data-act="no">No</button>`;
   else if(b.dataset.act==="yes")await deleteEntry(id);
   else if(b.dataset.act==="no")renderRecords();
 });
@@ -420,7 +392,7 @@ function renderPending(){
   $("#pendBadge").hidden=!pending.length;$("#pendBadge").textContent=pending.length;
   $("#pendingPanel").hidden=!pending.length;
   $("#pendingTable").innerHTML=pending.length?`<table><thead><tr><th>Date</th><th>Details</th><th>Truck</th><th class="r">Amount</th><th></th></tr></thead><tbody>${pending.slice().sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)).map(e=>`<tr>
-    <td class="num">${esc(e.date)}</td><td><span class="pill ${e.type==="income"?"in":"out"}">${e.type==="income"?"In":"Out"}</span> <b>${esc(e.category)}</b>${e.customer?" · "+esc(e.customer):""}${e.route?`<br><span class="muted">${esc(e.route)}</span>`:""}${e.km?`<br><span class="muted">${fmt.format(e.km)} km${e.litres?" · "+fmt2.format(e.litres)+" L":""}</span>`:""}${e.note||e.receipt?`<br><span class="muted">${esc(e.note||"")}${receiptLink(e)}</span>`:""}${byName(e)}</td>
+    <td class="num">${esc(e.date)}</td><td><span class="pill ${e.type==="income"?"in":"out"}">${e.type==="income"?"In":"Out"}</span> <b>${esc(e.category)}</b>${e.customer?" · "+esc(e.customer):""}${e.method?`<br><span class="muted">${esc(e.method)}</span>`:""}${e.km?`<br><span class="muted">${fmt.format(e.km)} km${e.litres?" · "+fmt2.format(e.litres)+" L":""}</span>`:""}${e.note||e.receipt?`<br><span class="muted">${esc(e.note||"")}${receiptLink(e)}</span>`:""}${byName(e)}</td>
     <td>${esc(e.truck||"—")}</td><td class="r num"><b>${aed(e.amount)}</b></td>
     <td class="r" style="white-space:nowrap" data-id="${esc(e.id)}"><button class="btn small" data-act="ok">Approve</button> <button class="btn small ghost" data-act="no">Reject</button></td></tr>`).join("")}</tbody></table>`:"";
 }
@@ -442,76 +414,16 @@ $("#exportBtn").onclick=async()=>{
   const btn=$("#exportBtn");btn.disabled=true;
   try{
     await loadScript("https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js");
-    const rows=entries.slice().sort((a,b)=>(a.date||"").localeCompare(b.date||"")).map(e=>({Date:e.date,Type:e.type==="income"?"Money in":"Money out",Category:e.category,"Amount (AED)":e.amount,Truck:e.truck||"",Customer:e.customer||"",Route:e.route||"",Payment:e.type==="income"?(e.paid==="unpaid"?"Unpaid":"Paid"):"","Odometer (km)":e.km||"",Litres:e.litres||"",Note:e.note||"",Receipt:e.receipt?.url?new URL(e.receipt.url,location.href).href:"",Example:e.example?"Yes":""}));
+    const rows=entries.slice().sort((a,b)=>(a.date||"").localeCompare(b.date||"")).map(e=>({Date:e.date,Type:e.type==="income"?"Money in":"Money out",Category:e.category,"Amount (AED)":e.amount,Truck:e.truck||"","Received from":e.customer||"","Paid by":e.method||"","Odometer (km)":e.km||"",Litres:e.litres||"",Note:e.note||"",Receipt:e.receipt?.url?new URL(e.receipt.url,location.href).href:"",Example:e.example?"Yes":""}));
     const ms=[...new Set(entries.map(e=>monthOf(e.date)))].filter(Boolean).sort();
-    const monthly=ms.map(m=>{const t=totals(inMonth(m));return{Month:m,"Income (AED)":t.inc,"Expenses (AED)":t.exp,"Profit (AED)":t.profit,Trips:t.trips,"Unpaid (AED)":t.unpaid}});
+    const monthly=ms.map(m=>{const t=totals(inMonth(m));return{Month:m,"Income (AED)":t.inc,"Expenses (AED)":t.exp,"Profit (AED)":t.profit}});
     const wb=XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(rows),"Records");
     XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(monthly),"Monthly summary");
-    XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(truckRows(entries).map(r=>({Truck:r.name,Trips:r.trips,"Income (AED)":r.inc,"Expenses (AED)":r.exp,"Profit (AED)":r.inc-r.exp}))),"Trucks");
+    XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(truckRows(entries).map(r=>({Truck:r.name,"Income (AED)":r.inc,"Expenses (AED)":r.exp,"Profit (AED)":r.inc-r.exp}))),"Trucks");
     const buf=XLSX.write(wb,{type:"array",bookType:"xlsx"});
     await saveFile(`KFT-records-${today()}.xlsx`,new Blob([buf],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}));
   }catch(err){toast("Could not build the Excel file. Check your connection.")}
-  btn.disabled=false;
-};
-
-/* ---------- customers & statements ---------- */
-function customerRows(){
-  const m={};
-  for(const e of entries){if(e.type!=="income"||!e.customer)continue;const c=m[e.customer]||(m[e.customer]={name:e.customer,billed:0,owed:0,trips:0,last:"",oldest:""});
-    c.billed+=e.amount;c.trips++;if(e.date>c.last)c.last=e.date;if(e.paid==="unpaid"){c.owed+=e.amount;if(!c.oldest||e.date<c.oldest)c.oldest=e.date}}
-  return Object.values(m).sort((a,b)=>b.owed-a.owed||b.billed-a.billed);
-}
-function renderCustomers(){
-  const rows=customerRows();
-  $("#custTable").innerHTML=rows.length?`<table><thead><tr><th>Customer</th><th class="r">Trips</th><th class="r">Billed</th><th class="r">Owes you</th><th>Last trip</th></tr></thead><tbody>${rows.map(c=>{const age=c.oldest?-daysUntil(c.oldest):0;return`<tr>
-    <td><button class="linkbtn" data-c="${esc(c.name)}">${esc(c.name)}</button></td><td class="r num">${c.trips}</td><td class="r num">${aed(c.billed)}</td>
-    <td class="r num ${c.owed?(age>30?"neg":"warn"):"pos"}"><b>${aed(c.owed)}</b>${c.owed?`<br><span class="muted" style="font-weight:400">oldest ${age} days</span>`:""}</td><td class="num">${niceDate(c.last)}</td></tr>`}).join("")}</tbody></table>`:`<p class="empty">Customers appear here once you add a trip with a customer name.</p>`;
-  if(state.customer)renderStatement();
-}
-$("#custTable").addEventListener("click",ev=>{const b=ev.target.closest("[data-c]");if(!b)return;state.customer=b.dataset.c;
-  $("#s-from").value=daysAgo(90);$("#s-to").value=today();$("#custList").hidden=true;$("#stmt").hidden=false;renderStatement()});
-$("#stmtBack").onclick=()=>{state.customer=null;$("#custList").hidden=false;$("#stmt").hidden=true};
-$("#s-from").onchange=renderStatement;$("#s-to").onchange=renderStatement;
-function stmtData(){
-  const from=$("#s-from").value||"0000",to=$("#s-to").value||"9999";
-  const list=entries.filter(e=>e.type==="income"&&e.customer===state.customer&&e.date>=from&&e.date<=to).sort((a,b)=>a.date.localeCompare(b.date));
-  const billed=list.reduce((a,e)=>a+e.amount,0),owed=list.filter(e=>e.paid==="unpaid").reduce((a,e)=>a+e.amount,0);
-  return{list,billed,owed,paid:billed-owed,from,to};
-}
-function renderStatement(){
-  const s=stmtData();
-  $("#stmtName").textContent=state.customer;
-  $("#stmtPeriod").textContent=`Statement ${niceDate(s.from)} to ${niceDate(s.to)}`;
-  $("#stmtKpis").innerHTML=[["Trips",String(s.list.length)],["Billed",aed(s.billed)],["Paid",aed(s.paid)],["Balance due",aed(s.owed)]].map(([l,v])=>`<div class="kpi"><div class="l">${l}</div><div class="v ${l==="Balance due"&&s.owed?"neg":""}">${v}</div></div>`).join("");
-  $("#stmtTable").innerHTML=s.list.length?`<table><thead><tr><th>Date</th><th>Route</th><th>Truck</th><th class="r">Amount</th><th>Status</th></tr></thead><tbody>${s.list.map(e=>`<tr><td class="num">${esc(e.date)}</td><td>${esc(e.route||e.category)}</td><td>${esc(e.truck||"—")}</td><td class="r num">${fmt2.format(e.amount)}</td><td><span class="pill ${e.paid==="unpaid"?"unpaid":"in"}">${e.paid==="unpaid"?"Unpaid":"Paid"}</span></td></tr>`).join("")}</tbody><tfoot><tr><td colspan="3">Balance due</td><td class="r num">${fmt2.format(s.owed)}</td><td></td></tr></tfoot></table>`:`<p class="empty">No trips for this customer in these dates.</p>`;
-  $("#stmtPaidArea").innerHTML=s.owed?`<button class="btn ghost" id="payAll">Mark all ${s.list.filter(e=>e.paid==="unpaid").length} unpaid as paid</button>`:"";
-  if(s.owed)$("#payAll").onclick=()=>{$("#stmtPaidArea").innerHTML=`<span class="muted">Mark ${aed(s.owed)} as received?</span> <button class="btn small" id="payYes">Yes</button> <button class="btn small ghost" id="payNo">No</button>`;
-    $("#payNo").onclick=renderStatement;
-    $("#payYes").onclick=async()=>{for(const e of s.list.filter(e=>e.paid==="unpaid"))await write(()=>db.doc("entries/"+e.id).update({paid:"paid"}));toast("Payments recorded")}};
-}
-$("#pdfBtn").onclick=async()=>{
-  const btn=$("#pdfBtn");btn.disabled=true;
-  try{
-    await loadScript("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js");
-    await loadScript("https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js");
-    const s=stmtData(),{jsPDF}=window.jspdf,doc=new jsPDF({unit:"pt",format:"a4"}),W=doc.internal.pageSize.getWidth();
-    const ascii=t=>String(t||"").replace(/→/g,"->").replace(/[^\x20-\x7E]/g,"");
-    doc.setFillColor(19,32,51);doc.rect(0,0,W,70,"F");
-    doc.setTextColor(255);doc.setFont("helvetica","bold");doc.setFontSize(18);doc.text("KHIZAR FIAZ TRANSPORTS L.L.C",40,38);
-    doc.setFont("helvetica","normal");doc.setFontSize(10);doc.text("Side-curtain trailer transport  |  United Arab Emirates",40,55);
-    doc.setTextColor(19,32,51);doc.setFont("helvetica","bold");doc.setFontSize(14);doc.text("Customer Statement",40,105);
-    doc.setFont("helvetica","normal");doc.setFontSize(11);
-    doc.text("Customer: "+ascii(state.customer),40,125);doc.text(`Period: ${niceDate(s.from)} to ${niceDate(s.to)}`,40,141);doc.text("Date issued: "+niceDate(today()),40,157);
-    doc.autoTable({startY:175,head:[["Date","Route / service","Truck","Amount (AED)","Status"]],
-      body:s.list.map(e=>[e.date,ascii(e.route||e.category),ascii(e.truck||"-"),fmt2.format(e.amount),e.paid==="unpaid"?"Unpaid":"Paid"]),
-      foot:[["","","Total billed",fmt2.format(s.billed),""],["","","Paid",fmt2.format(s.paid),""],["","","Balance due",fmt2.format(s.owed),""]],
-      styles:{fontSize:10},headStyles:{fillColor:[30,88,180]},footStyles:{fillColor:[238,241,245],textColor:[19,32,51]},columnStyles:{3:{halign:"right"}},margin:{left:40,right:40}});
-    const y=doc.lastAutoTable.finalY+30;doc.setFontSize(10);doc.setTextColor(91,104,120);
-    doc.text(s.owed?"Please settle the balance due at your earliest convenience. Thank you for your business.":"Thank you. Your account is fully paid.",40,y);
-    const name=`Statement-${ascii(state.customer).replace(/[^A-Za-z0-9]+/g,"-")}-${today()}.pdf`;
-    await saveFile(name,doc.output("blob"));
-  }catch(err){toast("Could not build the PDF. Check your connection.")}
   btn.disabled=false;
 };
 
@@ -548,8 +460,8 @@ $("#remTable").addEventListener("click",async ev=>{
 /* ---------- monthly costs ---------- */
 function renderCosts(){
   const active=recurring.filter(r=>r.active!==false),total=active.reduce((a,r)=>a+r.amount,0);
-  const last=totals(entries.filter(e=>e.date>=daysAgo(90))),perTrip=last.trips?last.inc/last.trips:0;
-  $("#costKpis").innerHTML=[["Fixed costs per month",aed(total),active.length+" active"],["Trips needed to cover them",perTrip?String(Math.ceil(total/perTrip)):"—",perTrip?"at your average "+aed(perTrip)+" per trip":"Add trips to see this"]].map(([l,v,s])=>`<div class="kpi"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join("");
+  const last=totals(entries.filter(e=>e.date>=daysAgo(90))),avgInc=last.inc/3;
+  $("#costKpis").innerHTML=[["Fixed costs per month",aed(total),active.length+" active"],["Share of monthly income",avgInc?Math.round(total/avgInc*100)+"%":"—",avgInc?"of your average "+aed(avgInc)+" a month (last 90 days)":"Add money in to see this"]].map(([l,v,s])=>`<div class="kpi"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join("");
   $("#costTable").innerHTML=recurring.length?`<table><thead><tr><th>Name</th><th>Category</th><th>Truck</th><th class="r">Amount</th><th class="r">Day</th><th></th></tr></thead><tbody>${recurring.slice().sort((a,b)=>b.amount-a.amount).map(r=>`<tr>
     <td><b>${esc(r.name)}</b>${r.example?' <span class="pill ex">Example</span>':""}${r.active===false?' <span class="pill ex">Paused</span>':""}</td><td>${esc(r.category)}</td><td>${esc(r.truck||"—")}</td>
     <td class="r num">${aed(r.amount)}</td><td class="r num">${r.day}</td>
@@ -584,7 +496,7 @@ async function runRecurring(){
 function fillSelects(){
   const set=(sel,opts,first)=>{const el=$(sel),v=el.value;el.innerHTML=(first?`<option value="">${first}</option>`:"")+opts.map(o=>`<option>${esc(o)}</option>`).join("");if([...el.options].some(o=>o.value===v))el.value=v};
   set("#f-cat",entryType==="income"?INCOME_CATS:EXPENSE_CATS);
-  set("#f-truck",trucks,NO_TRUCK);set("#c-truck",trucks,NO_TRUCK);set("#m-truck",trucks,"Not a truck");
+  set("#f-truck",trucks,NO_TRUCK);if(!$("#f-method").options.length)set("#f-method",METHODS);set("#c-truck",trucks,NO_TRUCK);set("#m-truck",trucks,"Not a truck");
   if(!$("#c-cat").options.length)set("#c-cat",EXPENSE_CATS);
   $("#customers").innerHTML=[...new Set(entries.map(e=>e.customer).filter(Boolean))].map(c=>`<option value="${esc(c)}">`).join("");
   toggleFuel();
@@ -593,7 +505,7 @@ function fillSelects(){
 /* ---------- add form ---------- */
 function toggleFuel(){const f=entryType==="expense"&&$("#f-cat").value==="Diesel";document.querySelectorAll(".fuel").forEach(el=>el.hidden=!f)}
 $("#f-cat").onchange=toggleFuel;
-function syncTypeFields(){document.querySelectorAll(".inc").forEach(el=>el.hidden=entryType!=="income"||(!isManager&&el.classList.contains("mgr")));toggleFuel()}
+function syncTypeFields(){document.querySelectorAll(".inc").forEach(el=>el.hidden=entryType!=="income");toggleFuel()}
 document.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>{entryType=b.dataset.type;document.querySelectorAll(".seg button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));
   $("#f-cat").value="";fillSelects();syncTypeFields()});
 $("#f-date").value=today();
@@ -603,7 +515,8 @@ $("#entryForm").addEventListener("submit",async ev=>{
   if(!(amount>0)){$("#formMsg").textContent="Enter an amount above zero.";return}
   const e={type:entryType,date:$("#f-date").value||today(),amount,category:$("#f-cat").value,truck:$("#f-truck").value,note:$("#f-note").value.trim(),createdAt:Date.now()};
   if(myId)e.by=myId;
-  if(entryType==="income"){e.customer=$("#f-customer").value.trim();e.route=$("#f-route").value.trim();e.paid=isManager?$("#f-paid").value:"unpaid"}
+  e.method=$("#f-method").value;
+  if(entryType==="income")e.customer=$("#f-customer").value.trim();
   if(e.category==="Diesel"){const km=Number($("#f-km").value),l=Number($("#f-litres").value);if(km>0)e.km=km;if(l>0)e.litres=l}
   $("#saveBtn").disabled=true;
   const file=$("#f-receipt").files[0];
@@ -616,7 +529,7 @@ $("#entryForm").addEventListener("submit",async ev=>{
   const ok=await write(()=>db.collection(isManager?"entries":"submissions").add(e),isManager?(entryType==="income"?"Income":"Expense")+" saved":"Sent to the office");
   $("#saveBtn").disabled=false;
   if(ok){
-    ["#f-amount","#f-note","#f-route","#f-km","#f-litres","#f-receipt"].forEach(s=>$(s).value="");
+    ["#f-amount","#f-note","#f-customer","#f-km","#f-litres","#f-receipt"].forEach(s=>$(s).value="");
     $("#formMsg").textContent="Saved "+aed(amount)+" · "+e.category;
     if(!isManager){const mine=safeLS("kft-sent")||[];mine.unshift({date:e.date,category:e.category,amount,truck:e.truck,at:Date.now()});safeLS("kft-sent",mine.slice(0,30));renderMySent()}
     $("#f-amount").focus();
@@ -651,7 +564,7 @@ render();
   const timer=setTimeout(()=>setStatus("Can't reach saved data yet"),10000);
   const cl=window.claude;
   [db,user,assets,downloads]=await Promise.all(["db","user","assets","downloads"].map(n=>cl?.use?.(n)??null));
-  $("#receiptField").hidden=!assets;$("#exportBtn").hidden=!downloads;$("#pdfBtn").hidden=!downloads;
+  $("#receiptField").hidden=!assets;$("#exportBtn").hidden=!downloads;
   if(user){isManager=await user.canEdit();myId=await user.id?.()}
   applyRole();
   if(!db){clearTimeout(timer);setStatus("Offline · sign in to save");return}
