@@ -16,3 +16,7 @@ Team members (Contributor access) see only the Add entry screen; their entries w
 ## Version 2 (`v2/index.html`)
 
 A redesigned app ("KFT Money") with: bank / cash / driver petty cash accounts and transfers, fixed monthly and yearly costs, truck loan tracker, monthly budgets with alerts, truck pages (repairs, fuel per km, cost per day), reports (12 months, same month last year, best/worst months, what-if calculator, monthly PDF report, Excel export), next-truck plan with savings goal, quick add, search, team approvals and an activity history.
+
+## Combined app (`app/index.html`) — "KF Transports"
+
+Merges the KF Trips 2026 trip book (trips, dispatchers & providers netting, received/paid, PDF/Excel copies for dispatchers and providers) with the v2 money app. Marking trips received or paid can record the money in Accounts automatically; truck profit uses trip income from the trip book minus truck costs; the dashboard shows trip turnover, receivables and payables, and warns about trips unpaid for over 60 days.
