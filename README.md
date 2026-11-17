@@ -2,7 +2,7 @@
 
 A phone- and computer-friendly web app for a UAE side-curtain trucking company:
 
-- **Overview** – monthly money in/out, profit, biggest cost, cash spent, 6-month chart, spending by category, profit per truck, reminder alerts.
+- **Dashboard** – total income, expenses and net profit (month, year or all time), available cash balance, monthly fixed expenses, upcoming payments in the next 30 days, number of trucks and fleet expansion readiness; plus a 6-month chart, spending by category and profit per truck.
 - **Add entry** – money in and out tagged by truck and payment method; odometer and litres on diesel; receipt photo or PDF.
 - **Records** – filter by month or cash only, delete, approve staff entries, export to Excel.
 - **Trucks** – RTA, insurance, visa and service reminders (by date or km), fuel cost per km, fleet list.

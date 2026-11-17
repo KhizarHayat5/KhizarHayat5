@@ -93,6 +93,9 @@ tfoot td{font-weight:700;border-bottom:0}
 .chip button{border:0;background:none;color:var(--bad);cursor:pointer;font-weight:700;padding:0}
 .status{font-size:12px;opacity:.75;text-align:right}
 .note{font-size:13px;color:var(--muted);margin:0}
+.kpi .v.small{font-size:22px}
+.kpi button{margin-top:6px}
+.kpi.ready{border-left:6px solid var(--line)} .kpi.ready.yes{border-left-color:var(--good)} .kpi.ready.wait{border-left-color:var(--amber)} .kpi.ready.no{border-left-color:var(--bad)}
 .verdict{border-radius:12px;padding:18px 20px;background:var(--surface);border:1px solid var(--line);border-left-width:8px}
 .verdict.yes{border-left-color:var(--good)} .verdict.wait{border-left-color:var(--amber)} .verdict.no{border-left-color:var(--bad)} .verdict.info{border-left-color:var(--accent)}
 .verdict .vl{font-size:12px;text-transform:uppercase;letter-spacing:.1em;font-weight:700;color:var(--muted)}
@@ -113,7 +116,7 @@ tfoot td{font-weight:700;border-bottom:0}
       <span class="status" id="status">Connecting…</span>
     </div>
     <nav role="tablist" aria-label="Sections">
-      <button role="tab" data-tab="overview" class="mgr" aria-selected="true">Overview</button>
+      <button role="tab" data-tab="overview" class="mgr" aria-selected="true">Dashboard</button>
       <button role="tab" data-tab="add" aria-selected="false">+ Add entry</button>
       <button role="tab" data-tab="records" aria-selected="false">Records<span class="badge" id="pendBadge" hidden></span></button>
       <button role="tab" data-tab="trucks" class="mgr" aria-selected="false">Trucks<span class="badge" id="remBadge" hidden></span></button>
@@ -132,21 +135,37 @@ tfoot td{font-weight:700;border-bottom:0}
 
   <!-- OVERVIEW -->
   <section role="tabpanel" id="tab-overview">
-    <div id="remAlert" class="banner bad" hidden></div>
     <div class="row">
-      <h2>Month summary</h2>
-      <input type="month" id="month" aria-label="Month" style="width:auto">
+      <h2>Company dashboard</h2>
+      <div class="row" style="justify-content:flex-end">
+        <div class="seg" role="group" aria-label="Period" id="periodSeg">
+          <button type="button" data-p="month" aria-pressed="true">Month</button>
+          <button type="button" data-p="year" aria-pressed="false">Year</button>
+          <button type="button" data-p="all" aria-pressed="false">All time</button>
+        </div>
+        <input type="month" id="month" aria-label="Month" style="width:auto">
+      </div>
     </div>
-    <div class="kpis" id="kpis"></div>
+    <div class="kpis dash" id="kpis"></div>
+    <form class="panel row start" id="cashForm" hidden>
+      <label style="flex:1 1 220px">Cash balance today, bank + cash in hand (AED)<input type="number" id="cash-amt" step="0.01" inputmode="decimal" required></label>
+      <button class="btn" type="submit">Save balance</button>
+      <button class="btn ghost" type="button" id="cashCancel">Cancel</button>
+      <p class="note" style="flex-basis:100%">Enter it once. After today, every money-in entry adds to it and every money-out entry takes from it. Set it again any time to match your bank.</p>
+    </form>
+    <div class="grid2">
+      <div class="panel"><div class="row" style="margin-bottom:10px"><h3 style="margin:0">Upcoming payments · next 30 days</h3><b class="num" id="upTotal"></b></div><div class="tablebox" id="upcoming"></div></div>
+      <div class="panel" id="readyCard"></div>
+    </div>
     <div class="grid2">
       <div class="panel chart">
         <div class="row" style="margin-bottom:8px"><h3 style="margin:0">Last 6 months (AED)</h3>
           <div class="legend"><span style="--c:var(--good)">Income</span><span style="--c:var(--bad)">Expenses</span><span style="--c:var(--accent)">Profit</span></div></div>
         <div id="chart"></div>
       </div>
-      <div class="panel"><h3>Where the money went this month</h3><div class="bars" id="catBars"></div></div>
+      <div class="panel"><h3 id="catTitle">Where the money went</h3><div class="bars" id="catBars"></div></div>
     </div>
-    <div class="panel"><h3>Profit by truck this month</h3><div class="tablebox" id="truckTable"></div></div>
+    <div class="panel"><h3 id="truckTitle">Profit by truck</h3><div class="tablebox" id="truckTable"></div></div>
   </section>
 
   <!-- ADD -->
@@ -202,6 +221,7 @@ tfoot td{font-weight:700;border-bottom:0}
         <label>Due by<select id="m-type"><option value="date">Date</option><option value="km">Odometer km</option></select></label>
         <label id="m-dateL">Due date<input type="date" id="m-due"></label>
         <label id="m-kmL" hidden>Due at km<input type="number" id="m-km" min="0" inputmode="numeric"></label>
+        <label>Expected cost (AED)<input type="number" id="m-cost" min="0" step="10" inputmode="decimal" placeholder="Optional"></label>
         <label style="align-self:end"><button class="btn" type="submit">Add reminder</button></label>
       </form>
       <datalist id="remTitles"><option value="RTA registration"><option value="Insurance"><option value="Service"><option value="Tyres"><option value="Driver visa"><option value="Emirates ID"><option value="Trade licence"><option value="Curtain straps check"></datalist>
@@ -236,7 +256,7 @@ tfoot td{font-weight:700;border-bottom:0}
     <div class="grid2">
       <form class="panel form plan-in" id="planCash" onsubmit="return false">
         <h3 class="full" style="margin:0">Cash & safety</h3>
-        <label>Cash available now (AED)<input type="number" id="p-cash" min="0" step="100" inputmode="decimal" placeholder="Bank + cash in hand"></label>
+        <div><span class="note">Cash available now</span><div class="kpi" style="padding:8px 12px;margin-top:4px"><div class="v small" id="p-cashShow">—</div><button type="button" class="linkbtn" id="p-cashSet">Update balance</button></div></div>
         <label>Emergency reserve (months)<input type="number" id="p-resm" min="0" max="12" step="0.5" value="3"></label>
         <p class="note full" id="resNote"></p>
         <label class="full">Safety test: plan for new truck income lower by (%)<input type="number" id="p-stress" min="0" max="60" step="5" value="20"></label>
@@ -308,7 +328,8 @@ function safeLS(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem
 let db=null,user=null,assets=null,downloads=null,myId=null;
 let entries=[],trucks=[],reminders=[],recurring=[],pending=[],names={};
 let entryType="income",isManager=true,loaded={entries:false,recurring:false};
-const state={month:today().slice(0,7),customer:null};
+const state={month:today().slice(0,7),customer:null,period:"month"};
+let cashDoc=null;
 
 function toast(msg){const t=$("#toast");t.textContent=msg;t.hidden=false;clearTimeout(t._h);t._h=setTimeout(()=>t.hidden=true,2800)}
 function setStatus(s){$("#status").textContent=s}
@@ -367,17 +388,32 @@ function render(){
   renderOverview();renderPending();renderRecords();renderTrucks();renderCosts();renderPlan();fillSelects();
 }
 function renderOverview(){
-  const m=state.month,cur=totals(inMonth(m)),prev=totals(inMonth(shiftMonth(m,-1)));
-  const big=byKey(inMonth(m),"category","expense")[0],cashOut=inMonth(m).filter(e=>e.type==="expense"&&e.method==="Cash").reduce((a,e)=>a+e.amount,0);
-  const ch=prev.inc?Math.round((cur.inc-prev.inc)/prev.inc*100):null;
+  const m=state.month;
+  const P=state.period,yr=m.slice(0,4);
+  const inPeriod=P==="month"?inMonth(m):P==="year"?entries.filter(e=>(e.date||"").startsWith(yr)):entries;
+  const prevList=P==="month"?inMonth(shiftMonth(m,-1)):P==="year"?entries.filter(e=>(e.date||"").startsWith(String(yr-1))):null;
+  const cur=totals(inPeriod),prev=prevList?totals(prevList):null,pLabel=P==="month"?monthName(m):P==="year"?yr:"all time";
+  const ch=prev&&prev.inc?Math.round((cur.inc-prev.inc)/prev.inc*100):null,vsTxt=P==="month"?"last month":"last year";
+  const ci=cashInfo(),fixed=recurring.filter(r=>r.active!==false),fixedT=fixed.reduce((a,r)=>a+r.amount,0);
+  const up=upcomingPayments(),upT=up.reduce((a,u)=>a+(u.amount||0),0),upOver=up.filter(u=>u.days<0).length;
+  const earning=new Set(inMonth(today().slice(0,7)).filter(e=>e.type==="income"&&e.truck).map(e=>e.truck));
+  const A=planAnalysis(),rLabel={yes:"Ready now",wait:A.c.wait!=null?"In ~"+A.c.wait+" months":"Save first",no:"Not yet",info:"Not set up"}[A.cls];
+  const tile=(l,v,sub,cls="",extra="",vcls="")=>`<div class="kpi ${cls}"><div class="l">${l}</div><div class="v ${vcls}">${v}</div><div class="s">${sub}</div>${extra}</div>`;
   $("#kpis").innerHTML=[
-    ["Money in",aed(cur.inc),ch===null?"No data last month":(ch>=0?"▲ ":"▼ ")+Math.abs(ch)+"% vs last month",ch!==null&&ch<0?"neg":"pos"],
-    ["Money out",aed(cur.exp),cur.inc?Math.round(cur.exp/cur.inc*100)+"% of income":"",""],
-    ["Profit",aed(cur.profit),cur.margin===null?"":"Margin "+Math.round(cur.margin)+"%",cur.profit<0?"neg":"pos"],
-    ["Biggest cost",big?aed(big[1]):"—",big?big[0]+(cur.exp?" · "+Math.round(big[1]/cur.exp*100)+"% of spending":""):"No expenses yet",""],
-    ["Cash spent",aed(cashOut),cashOut?"Keep receipts for cash payments":"",""]
-  ].map(([l,v,s,c])=>`<div class="kpi"><div class="l">${l}</div><div class="v ${l==="Profit"?c:""}">${v}</div><div class="s ${c}">${esc(s)}</div></div>`).join("");
-
+    tile("Total income · "+esc(pLabel),aed(cur.inc),ch===null?(prev?"No data "+vsTxt:"Since you started"):`<span class="${ch<0?"neg":"pos"}">${ch>=0?"▲":"▼"} ${Math.abs(ch)}% vs ${vsTxt}</span>`),
+    tile("Total expenses · "+esc(pLabel),aed(cur.exp),cur.inc?Math.round(cur.exp/cur.inc*100)+"% of income":""),
+    tile("Net profit · "+esc(pLabel),aed(cur.profit),cur.margin===null?"":"Margin "+Math.round(cur.margin)+"%","","",cur.profit<0?"neg":"pos"),
+    tile("Available cash",ci.set?aed(ci.balance):"Not set",ci.set?"Set "+niceDate(ci.asOf)+(ci.change?`, ${ci.change>0?"+":"−"}${aed(Math.abs(ci.change))} since`:""):"Enter today's balance once","",`<button class="linkbtn" id="cashBtn">${ci.set?"Update balance":"Set balance"}</button>`,ci.set&&ci.balance<0?"neg":""),
+    tile("Monthly fixed expenses",aed(fixedT),fixed.length?fixed.length+" regular payment"+(fixed.length>1?"s":""):"Add them in Monthly costs"),
+    tile("Upcoming payments",aed(upT),up.length?`${up.length} in next 30 days${upOver?` · <span class="neg">${upOver} overdue</span>`:""}`:"Nothing due in 30 days"),
+    tile("Trucks",String(trucks.length),trucks.length?earning.size+" earning this month":"Add trucks on the Trucks tab"),
+    tile("Fleet expansion",rLabel,`<button class="linkbtn" onclick="showTab('plan')">See the plan</button>`,"ready "+A.cls,"","small")
+  ].join("");
+  $("#cashBtn").onclick=()=>{$("#cashForm").hidden=false;$("#cash-amt").value=ci.set?Math.round(ci.balance*100)/100:"";$("#cash-amt").focus()};
+  $("#truckTitle").textContent="Profit by truck · "+pLabel;$("#catTitle").textContent="Where the money went · "+pLabel;
+  $("#upTotal").textContent=up.length?aed(upT):"";
+  $("#upcoming").innerHTML=up.length?`<table><tbody>${up.map(u=>`<tr><td class="num">${u.date?niceDate(u.date):esc(u.when)}</td><td><b>${esc(u.name)}</b>${u.truck?`<br><span class="muted">${esc(u.truck)}</span>`:""}</td><td class="r num">${u.amount?aed(u.amount):'<span class="muted">Amount not set</span>'}</td><td class="r"><span class="pill ${u.days<0?"overdue":u.days<=7?"soon":"ok"}">${u.days<0?Math.abs(u.days)+"d overdue":u.days===0?"Today":u.days==null?"Soon":"In "+u.days+"d"}</span></td></tr>`).join("")}</tbody></table>`:`<p class="empty">No payments due in the next 30 days. Fixed costs and reminders with a cost appear here.</p>`;
+  $("#readyCard").innerHTML=`<h3>Fleet expansion readiness</h3><div class="verdict ${A.cls}" style="border-width:0 0 0 8px;padding:4px 0 4px 14px;border-radius:0"><div class="vl">${{yes:"Go ahead",wait:"Save first",no:"Hold",info:"Next truck"}[A.cls]}</div><div class="vh" style="font-size:24px">${A.head}</div><p>${A.sub.replace("below","in the plan")}</p></div><button class="btn ghost small" style="margin-top:12px" onclick="showTab('plan')">Open the Next truck plan</button>`;
   const months=[...Array(6)].map((_,i)=>shiftMonth(m,i-5)),data=months.map(x=>totals(inMonth(x)));
   const W=560,H=240,pl=56,pr=10,pt=12,pb=28,max=Math.max(1000,...data.map(d=>Math.max(d.inc,d.exp)));
   const lo=Math.min(0,...data.map(d=>d.profit)),hi=niceMax(max),ih=H-pt-pb,iw=W-pl-pr;
@@ -395,17 +431,15 @@ function renderOverview(){
   pts.forEach((p,i)=>s+=`<circle cx="${p[0]}" cy="${p[1]}" r="${i===5?5:3.5}" fill="var(--accent)" stroke="var(--surface)" stroke-width="1.5"><title>Profit ${aed(data[i].profit)}</title></circle>`);
   $("#chart").innerHTML=s+"</svg>";
 
-  const cats=byKey(inMonth(m),"category","expense"),cmax=cats[0]?.[1]||1;
-  $("#catBars").innerHTML=cats.length?cats.map(([k,v])=>`<div class="bar"><span>${esc(k)}</span><span class="t"><i style="width:${v/cmax*100}%"></i></span><span class="num">${aed(v)}</span></div>`).join(""):`<p class="empty">No expenses recorded for ${monthName(m)}.</p>`;
+  const cats=byKey(inPeriod,"category","expense"),cmax=cats[0]?.[1]||1;
+  $("#catBars").innerHTML=cats.length?cats.map(([k,v])=>`<div class="bar"><span>${esc(k)}</span><span class="t"><i style="width:${v/cmax*100}%"></i></span><span class="num">${aed(v)}</span></div>`).join(""):`<p class="empty">No expenses recorded for ${esc(pLabel)}.</p>`;
 
-  const rows=truckRows(inMonth(m));
+  const rows=truckRows(inPeriod);
   $("#truckTable").innerHTML=rows.length?`<table><thead><tr><th>Truck</th><th class="r">Income</th><th class="r">Expenses</th><th class="r">Profit</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.name)}</td><td class="r num">${aed(r.inc)}</td><td class="r num">${aed(r.exp)}</td><td class="r num ${r.inc-r.exp<0?"neg":"pos"}"><b>${aed(r.inc-r.exp)}</b></td></tr>`).join("")}</tbody></table>`:`<p class="empty">Add trucks on the Trucks tab, then tag entries with them.</p>`;
 
   const urgent=reminders.map(r=>({r,s:remStatus(r)})).filter(x=>x.s.cls==="overdue"||x.s.cls==="soon");
   const over=urgent.filter(x=>x.s.cls==="overdue").length;
   $("#remBadge").hidden=!urgent.length;$("#remBadge").textContent=urgent.length;
-  $("#remAlert").hidden=!urgent.length;
-  $("#remAlert").innerHTML=urgent.length?`<span><b>${urgent.length} reminder${urgent.length>1?"s":""} need attention${over?` (${over} overdue)`:""}:</b> ${urgent.slice(0,3).map(x=>esc(x.r.title)+" · "+esc(x.r.truck||"")).join(", ")}${urgent.length>3?"…":""}</span><button class="btn small" onclick="showTab('trucks')">View</button>`:"";
 }
 function niceMax(v){const p=Math.pow(10,Math.floor(Math.log10(v)));for(const k of[1,2,2.5,5,10])if(k*p>=v)return k*p;return v}
 function shortN(v){const a=Math.abs(v);return(v<0?"-":"")+(a>=1e6?(a/1e6).toFixed(1)+"M":a>=1e3?Math.round(a/1e3)+"k":Math.round(a))}
@@ -460,6 +494,29 @@ $("#pendingTable").addEventListener("click",async ev=>{
   else{if(e.receipt?.id&&assets){try{await assets.delete(e.receipt.id)}catch(err){}}await write(()=>db.doc("submissions/"+id).delete(),"Rejected")}
 });
 
+/* ---------- cash & upcoming ---------- */
+function cashInfo(){
+  if(!cashDoc||cashDoc.amount==null||!cashDoc.asOf)return{set:false,balance:0};
+  let change=0;for(const e of entries)if(e.date>cashDoc.asOf)change+=e.type==="income"?e.amount:-e.amount;
+  return{set:true,asOf:cashDoc.asOf,balance:Number(cashDoc.amount)+change,change};
+}
+function upcomingPayments(){
+  const t=today(),out=[],ids=new Set(entries.map(e=>e.id));
+  for(const r of recurring){if(r.active===false)continue;const cm=t.slice(0,7);
+    let m=cm,d=`${m}-${String(r.day).padStart(2,"0")}`;
+    if(d<t||ids.has(`rec_${r.id}_${m}`)||(r.skipped||[]).includes(m)){m=shiftMonth(cm,1);d=`${m}-${String(r.day).padStart(2,"0")}`}
+    const days=daysUntil(d);if(days<=30)out.push({date:d,days,name:r.name,truck:r.truck,amount:r.amount})}
+  for(const r of reminders){
+    if(r.type==="km"){const st=remStatus(r);if(st.cls==="overdue"||st.cls==="soon")out.push({when:st.label,days:st.cls==="overdue"?-1:null,name:r.title,truck:r.truck,amount:r.cost||0});continue}
+    const days=daysUntil(r.due);if(days<=30)out.push({date:r.due,days,name:r.title,truck:r.truck,amount:r.cost||0})}
+  return out.sort((a,b)=>(a.days??15)-(b.days??15));
+}
+$("#cashForm").addEventListener("submit",async ev=>{ev.preventDefault();const v=Number($("#cash-amt").value);if(!isFinite(v))return;
+  if(await write(()=>db.doc("plan/cash").set({amount:v,asOf:today(),updatedAt:Date.now()}),"Cash balance saved"))$("#cashForm").hidden=true});
+$("#cashCancel").onclick=()=>$("#cashForm").hidden=true;
+$("#p-cashSet").onclick=()=>{showTab("overview");$("#cashBtn")?.click()};
+document.querySelectorAll("#periodSeg button").forEach(b=>b.onclick=()=>{state.period=b.dataset.p;document.querySelectorAll("#periodSeg button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));$("#month").hidden=state.period==="all";renderOverview()});
+
 /* ---------- excel export ---------- */
 const libs={};
 function loadScript(src){return libs[src]||(libs[src]=new Promise((ok,no)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=()=>{delete libs[src];no(new Error("load"))};document.head.appendChild(s)}))}
@@ -490,7 +547,7 @@ function renderTrucks(){
   const rs=reminders.map(r=>({r,s:remStatus(r)})).sort((a,b)=>{const o={overdue:0,soon:1,ex:2,ok:3};return o[a.s.cls]-o[b.s.cls]||(a.r.type==="km"?a.s.left/100:a.s.left)-(b.r.type==="km"?b.s.left/100:b.s.left)});
   $("#remTable").innerHTML=rs.length?`<table><thead><tr><th>What</th><th>Truck / person</th><th>Due</th><th>Status</th><th></th></tr></thead><tbody>${rs.map(({r,s})=>`<tr>
     <td><b>${esc(r.title)}</b>${r.example?' <span class="pill ex">Example</span>':""}</td><td>${esc(r.truck||"—")}</td>
-    <td class="num">${r.type==="km"?fmt.format(r.dueKm||0)+" km":niceDate(r.due)}</td><td><span class="pill ${s.cls}">${s.label}</span></td>
+    <td class="num">${r.type==="km"?fmt.format(r.dueKm||0)+" km":niceDate(r.due)}${r.cost?`<br><span class="muted">${aed(r.cost)}</span>`:""}</td><td><span class="pill ${s.cls}">${s.label}</span></td>
     <td class="r" style="white-space:nowrap" data-id="${esc(r.id)}"><button class="btn small ghost" data-act="renew">Renewed</button> <button class="btn small ghost" data-act="del">Delete</button></td></tr>`).join("")}</tbody></table>`:`<p class="empty">No reminders yet. Add RTA registration, insurance and service dates below.</p>`;
   const since=daysAgo(90),fr=trucks.map(t=>({t,f:fuelStats(t,since),km:latestKm(t)}));
   $("#fuelTable").innerHTML=fr.length?`<table><thead><tr><th>Truck</th><th class="r">Fill-ups</th><th class="r">Diesel cost</th><th class="r">Km driven</th><th class="r">Cost per km</th><th class="r">Km per litre</th><th class="r">Odometer</th></tr></thead><tbody>${fr.map(({t,f,km})=>`<tr><td>${esc(t)}</td><td class="r num">${f.fills}</td><td class="r num">${aed(f.cost)}</td><td class="r num">${f.dist?fmt.format(f.dist):"—"}</td><td class="r num"><b>${f.perKm!=null?"AED "+fmt2.format(f.perKm):"—"}</b></td><td class="r num">${f.kmPerL!=null?fmt2.format(f.kmPerL):"—"}</td><td class="r num">${km?fmt.format(km):"—"}</td></tr>`).join("")}</tbody></table>`:`<p class="empty">Add trucks below to see fuel use.</p>`;
@@ -501,8 +558,9 @@ function saveTrucks(list,msg){return write(()=>db.doc("settings/fleet").set({tru
 $("#m-type").onchange=()=>{const km=$("#m-type").value==="km";$("#m-kmL").hidden=!km;$("#m-dateL").hidden=km};
 $("#remForm").addEventListener("submit",async ev=>{ev.preventDefault();
   const type=$("#m-type").value,r={title:$("#m-title").value.trim(),truck:$("#m-truck").value,type,createdAt:Date.now()};
+  const cost=Number($("#m-cost").value);if(cost>0)r.cost=cost;
   if(type==="km"){r.dueKm=Number($("#m-km").value);if(!(r.dueKm>0))return toast("Enter the km reading when it is due.")}else{r.due=$("#m-due").value;if(!r.due)return toast("Pick the due date.")}
-  if(await write(()=>db.collection("reminders").add(r),"Reminder added")){$("#m-title").value="";$("#m-due").value="";$("#m-km").value=""}});
+  if(await write(()=>db.collection("reminders").add(r),"Reminder added")){$("#m-title").value="";$("#m-due").value="";$("#m-km").value="";$("#m-cost").value=""}});
 $("#remTable").addEventListener("click",async ev=>{
   const b=ev.target.closest("button");if(!b)return;const cell=b.parentElement,id=cell.dataset.id,r=reminders.find(x=>x.id===id);if(!r)return;
   if(b.dataset.act==="del")cell.innerHTML=`<span class="muted">Delete?</span> <button class="btn small danger" data-act="yes">Yes</button> <button class="btn small ghost" data-act="no">No</button>`;
@@ -515,7 +573,7 @@ $("#remTable").addEventListener("click",async ev=>{
 });
 
 /* ---------- next truck planner ---------- */
-const PLAN_FIELDS={cash:"p-cash",resMonths:"p-resm",stress:"p-stress",price:"p-price",setup:"p-setup",fin:"p-fin",down:"p-down",rate:"p-rate",term:"p-term",newInc:"p-inc",newExp:"p-exp"};
+const PLAN_FIELDS={resMonths:"p-resm",stress:"p-stress",price:"p-price",setup:"p-setup",fin:"p-fin",down:"p-down",rate:"p-rate",term:"p-term",newInc:"p-inc",newExp:"p-exp"};
 let plan={},planVersion=0,planTimer=null,planLoaded=false;
 function readPlanForm(){const o={};for(const[k,id]of Object.entries(PLAN_FIELDS)){const v=$("#"+id).value;o[k]=k==="fin"?v:(v===""?null:Number(v))}return o}
 function fillPlanForm(){for(const[k,id]of Object.entries(PLAN_FIELDS)){const el=$("#"+id);if(document.activeElement===el)continue;if(plan[k]!=null&&plan[k]!=="")el.value=plan[k]}}
@@ -545,16 +603,39 @@ function planCalc(b,p){
   const interest=loan?principal*((p.rate??0)/100)*(term/12):0,inst=loan?(principal+interest)/term:0;
   const upfront=down+setup,inc=p.newInc||0,run=p.newExp||0,stress=(p.stress??20)/100;
   const net=inc-run-inst,netS=inc*(1-stress)-run-inst;
-  const reserve=(p.resMonths??3)*(b.spend+run+inst),cash=p.cash||0;
+  const ci=cashInfo(),reserve=(p.resMonths??3)*(b.spend+run+inst),cash=ci.set?ci.balance:0;
   const need=upfront+reserve,short=Math.max(0,need-cash);
   let wait=short<=0?0:(b.profit>0?Math.ceil(short/b.profit):null);
   const payback=netS>0?Math.ceil(upfront/netS):null;
   return{price,setup,loan,down,principal,interest,inst,term,upfront,inc,run,net,netS,stress,reserve,cash,need,short,wait,payback,after:b.profit+netS};
 }
-function renderPlan(){
-  if(!isManager)return;
+function planAnalysis(){
   fillPlanForm();
   const p={...plan,...readPlanForm()},b=baseline(),c=planCalc(b,p);
+  const checks=[];
+  const add=(ok,t,d)=>checks.push([ok,t,d]);
+  add(b.n>=3?"ok":b.n?"soon":"overdue","Enough history",b.n>=3?`${b.n} months of records used.`:`Only ${b.n} month${b.n===1?"":"s"} of records. The estimate gets reliable after 3 months.`);
+  add(b.profit>0?(b.low>=0?"ok":"soon"):"overdue","Company makes a profit",b.profit>0?(b.low>=0?`Average ${aed(b.profit)} a month, no losing months.`:`Average ${aed(b.profit)}, but at least one month lost money.`):"The company is not profitable on average. Fix this before adding a truck.");
+  const weak=b.rows.filter(r=>r.inc>0&&r.mProfit<0);
+  add(!b.rows.length?"ex":weak.length?"overdue":"ok","Current trucks are profitable",!b.rows.length?"No truck data yet.":weak.length?`${weak.map(r=>esc(r.name)).join(", ")} lose money. Get them earning first.`:"Every working truck makes a profit.");
+  add(!c.price?"ex":c.netS>0?"ok":c.net>0?"soon":"overdue","New truck pays for itself",!c.price?"Enter the truck price and expected income.":c.netS>0?`Still ${aed(c.netS)} a month profit with lower income.`:c.net>0?"Profitable only if income comes in as expected. Risky.":"It would lose money every month at these numbers.");
+  add(!c.price?"ex":c.short<=0?"ok":"overdue","Enough cash, reserve kept",!c.price?"":c.short<=0?"You can pay upfront and still keep the full emergency reserve.":`You need ${aed(c.short)} more.`);
+  if(c.loan&&c.price)add(c.inst<=b.profit*0.5?"ok":c.inst<=b.profit?"soon":"overdue","Instalment is safe",c.inst<=b.profit*0.5?"The instalment is under half your current monthly profit.":c.inst<=b.profit?"The instalment uses more than half your current monthly profit.":"Your current profit can't cover the instalment if the new truck has a slow month.");
+  let cls="wait",head,sub;
+  const blockers=checks.filter(x=>x[0]==="overdue"&&x[1]!=="Enough cash, reserve kept");
+  if(!cashInfo().set){cls="info";head="Set your cash balance first";sub="Enter today's bank and cash balance on the dashboard so the app knows what you have."}
+  else if(!c.price||!c.inc){cls="info";head="Enter the new truck's details";sub="Set your cash balance on the dashboard, then fill in the price and expected income below to get an answer."}
+  else if(blockers.length){cls="no";head="Not a good time yet";sub=blockers.map(x=>x[2]).join(" ")}
+  else if(c.short<=0){cls="yes";head="Buying now looks financially sensible";sub=`You keep ${aed(c.reserve)} in reserve and the new truck adds about ${aed(c.netS)} a month even in a slow case.`}
+  else if(c.wait!=null){const when=shiftMonth(today().slice(0,7),c.wait);cls="wait";head=`Ready in about ${c.wait} month${c.wait>1?"s":""} (${new Date(when+"-01T00:00:00").toLocaleDateString("en-GB",{month:"long",year:"numeric"})})`;sub=`You need ${aed(c.short)} more. At your average profit of ${aed(b.profit)} a month, saving all of it gets you there by then.`}
+  else{cls="no";head="Not a good time yet";sub=`You need ${aed(c.short)} more, and the company isn't saving money each month right now.`}
+  if(cls!=="info"&&checks.some(x=>x[0]==="soon"))sub+=" Check the amber points below.";
+  return{p,b,c,checks,cls,head,sub};
+}
+function renderPlan(){
+  if(!isManager)return;
+  const{p,b,c,checks,cls,head,sub}=planAnalysis();
+  const ci=cashInfo();$("#p-cashShow").textContent=ci.set?aed(ci.balance):"Not set";
   document.querySelectorAll(".loan").forEach(el=>el.hidden=p.fin==="cash");
   $("#baseTitle").textContent=b.n?`Your business today (average of ${b.partial?"this month so far":b.n+" month"+(b.n>1?"s":"")})`:"Your business today";
   $("#baseKpis").innerHTML=[
@@ -584,26 +665,8 @@ function renderPlan(){
     ${row("Down payment and setup earned back in",c.payback?c.payback+" months":"Never at these numbers",c.payback?"":"neg")}
   </tbody></table>`;
 
-  const checks=[];
-  const add=(ok,t,d)=>checks.push([ok,t,d]);
-  add(b.n>=3?"ok":b.n?"soon":"overdue","Enough history",b.n>=3?`${b.n} months of records used.`:`Only ${b.n} month${b.n===1?"":"s"} of records. The estimate gets reliable after 3 months.`);
-  add(b.profit>0?(b.low>=0?"ok":"soon"):"overdue","Company makes a profit",b.profit>0?(b.low>=0?`Average ${aed(b.profit)} a month, no losing months.`:`Average ${aed(b.profit)}, but at least one month lost money.`):"The company is not profitable on average. Fix this before adding a truck.");
-  const weak=b.rows.filter(r=>r.inc>0&&r.mProfit<0);
-  add(!b.rows.length?"ex":weak.length?"overdue":"ok","Current trucks are profitable",!b.rows.length?"No truck data yet.":weak.length?`${weak.map(r=>esc(r.name)).join(", ")} lose money. Get them earning first.`:"Every working truck makes a profit.");
-  add(!c.price?"ex":c.netS>0?"ok":c.net>0?"soon":"overdue","New truck pays for itself",!c.price?"Enter the truck price and expected income.":c.netS>0?`Still ${aed(c.netS)} a month profit with lower income.`:c.net>0?"Profitable only if income comes in as expected. Risky.":"It would lose money every month at these numbers.");
-  add(!c.price?"ex":c.short<=0?"ok":"overdue","Enough cash, reserve kept",!c.price?"":c.short<=0?"You can pay upfront and still keep the full emergency reserve.":`You need ${aed(c.short)} more.`);
-  if(c.loan&&c.price)add(c.inst<=b.profit*0.5?"ok":c.inst<=b.profit?"soon":"overdue","Instalment is safe",c.inst<=b.profit*0.5?"The instalment is under half your current monthly profit.":c.inst<=b.profit?"The instalment uses more than half your current monthly profit.":"Your current profit can't cover the instalment if the new truck has a slow month.");
   $("#planChecks").innerHTML=checks.map(([s,t,d])=>`<div class="check"><span class="pill ${s}">${{ok:"Yes",soon:"Careful",overdue:"No",ex:"—"}[s]}</span><div><b>${t}</b><p>${d}</p></div></div>`).join("");
 
-  // verdict
-  let cls="wait",head,sub;
-  const blockers=checks.filter(x=>x[0]==="overdue"&&x[1]!=="Enough cash, reserve kept");
-  if(!c.price||!c.inc){cls="info";head="Enter the new truck's details";sub="Fill in the price, cash available and expected income below to get an answer."}
-  else if(blockers.length){cls="no";head="Not a good time yet";sub=blockers.map(x=>x[2]).join(" ")}
-  else if(c.short<=0){cls="yes";head="Buying now looks financially sensible";sub=`You keep ${aed(c.reserve)} in reserve and the new truck adds about ${aed(c.netS)} a month even in a slow case.`}
-  else if(c.wait!=null){const when=shiftMonth(today().slice(0,7),c.wait);cls="wait";head=`Ready in about ${c.wait} month${c.wait>1?"s":""} (${new Date(when+"-01T00:00:00").toLocaleDateString("en-GB",{month:"long",year:"numeric"})})`;sub=`You need ${aed(c.short)} more. At your average profit of ${aed(b.profit)} a month, saving all of it gets you there by then.`}
-  else{cls="no";head="Not a good time yet";sub=`You need ${aed(c.short)} more, and the company isn't saving money each month right now.`}
-  if(cls!=="info"&&checks.some(x=>x[0]==="soon"))sub+=" Check the amber points below.";
   $("#verdict").className="verdict "+cls;
   $("#verdict").innerHTML=`<div class="vl">${{yes:"Go ahead",wait:"Save first",no:"Hold",info:"Next truck"}[cls]}</div><div class="vh">${head}</div><p>${sub}</p>`;
 
@@ -676,7 +739,7 @@ function fillSelects(){
 function toggleFuel(){const f=entryType==="expense"&&$("#f-cat").value==="Diesel";document.querySelectorAll(".fuel").forEach(el=>el.hidden=!f)}
 $("#f-cat").onchange=toggleFuel;
 function syncTypeFields(){document.querySelectorAll(".inc").forEach(el=>el.hidden=entryType!=="income");toggleFuel()}
-document.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>{entryType=b.dataset.type;document.querySelectorAll(".seg button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));
+document.querySelectorAll("#entryForm .seg button").forEach(b=>b.onclick=()=>{entryType=b.dataset.type;document.querySelectorAll("#entryForm .seg button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));
   $("#f-cat").value="";fillSelects();syncTypeFields()});
 $("#f-date").value=today();
 $("#entryForm").addEventListener("submit",async ev=>{
@@ -749,6 +812,7 @@ render();
   },()=>{clearTimeout(timer);setStatus("Could not load data")});
   db.collection("submissions").onSnapshot(async s=>{pending=s.docs.map(d=>{const x=d.data();return{id:d.id,...x,amount:Number(x.amount)||0,km:Number(x.km)||0,litres:Number(x.litres)||0}});
     const ids=[...new Set(pending.map(e=>e.by).filter(b=>b&&b!==myId&&!names[b]))];if(ids.length&&user?.profiles){try{Object.assign(names,await user.profiles(ids))}catch(e){}}render()},()=>{});
+  db.doc("plan/cash").onSnapshot(s=>{cashDoc=s.exists?s.data():null;render()},()=>{});
   db.doc("plan/newtruck").onSnapshot(s=>{if(s.exists){plan=s.data();}planLoaded=true;render()},()=>{});
   db.collection("reminders").onSnapshot(s=>{reminders=s.docs.map(d=>({id:d.id,...d.data()}));render()},()=>{});
   db.collection("recurring").onSnapshot(s=>{recurring=s.docs.map(d=>{const x=d.data();return{id:d.id,...x,amount:Number(x.amount)||0,day:Number(x.day)||1}});if(!s.metadata.fromCache){loaded.recurring=true;runRecurring()}render()},()=>{});
