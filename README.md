@@ -12,3 +12,7 @@ A phone- and computer-friendly web app for a UAE side-curtain trucking company:
 Team members (Contributor access) see only the Add entry screen; their entries wait in an approval inbox.
 
 `index.html` is published as a claude.ai Artifact; data is stored in the artifact's database and syncs across devices.
+
+## Version 2 (`v2/index.html`)
+
+A redesigned app ("KFT Money") with: bank / cash / driver petty cash accounts and transfers, fixed monthly and yearly costs, truck loan tracker, monthly budgets with alerts, truck pages (repairs, fuel per km, cost per day), reports (12 months, same month last year, best/worst months, what-if calculator, monthly PDF report, Excel export), next-truck plan with savings goal, quick add, search, team approvals and an activity history.

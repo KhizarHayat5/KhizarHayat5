@@ -1,0 +1,1042 @@
+<title>KFT Money</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap">
+<style>
+/* Layout: app shell. Desktop: left rail nav + content. Phone: top bar + bottom tab bar with a raised Add button.
+   Display type is Archivo at its widest, like lettering on a trailer side curtain. */
+:root{
+  --bg:#F1F3F0; --surface:#FFFFFF; --sunk:#E7EBE6; --ink:#14232B; --muted:#5A6A70; --line:#D5DCD6;
+  --accent:#0F6A86; --accent-ink:#FFFFFF; --accent-soft:#DCEDF2;
+  --signal:#D9661A; --signal-soft:#FCE8D9;
+  --good:#1E7A4C; --good-soft:#DFF1E6; --bad:#B53A2E; --bad-soft:#F8E1DD; --warn:#9A6B00; --warn-soft:#FBF0D2;
+  --rail:#14232B; --rail-ink:#E9EEEC;
+  --font:"Archivo",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0F171B; --surface:#172228; --sunk:#111B20; --ink:#E5ECEA; --muted:#93A4A8; --line:#26353C;
+  --accent:#4FB3D1; --accent-ink:#06171D; --accent-soft:#16323C;
+  --signal:#F08A45; --signal-soft:#3A2416;
+  --good:#53C98B; --good-soft:#15302A; --bad:#F0796B; --bad-soft:#3A1E1B; --warn:#E3B341; --warn-soft:#352C14;
+  --rail:#0A1114; --rail-ink:#E5ECEA; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0F171B; --surface:#172228; --sunk:#111B20; --ink:#E5ECEA; --muted:#93A4A8; --line:#26353C;
+  --accent:#4FB3D1; --accent-ink:#06171D; --accent-soft:#16323C;
+  --signal:#F08A45; --signal-soft:#3A2416;
+  --good:#53C98B; --good-soft:#15302A; --bad:#F0796B; --bad-soft:#3A1E1B; --warn:#E3B341; --warn-soft:#352C14;
+  --rail:#0A1114; --rail-ink:#E5ECEA; color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.45;font-variation-settings:"wdth" 100}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--rail)}
+button,input,select{font:inherit;color:inherit}
+.disp{font-stretch:125%;font-variation-settings:"wdth" 125;font-weight:800;text-transform:uppercase;letter-spacing:.01em}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* shell */
+.shell{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100%}
+.rail{background:var(--rail);color:var(--rail-ink);position:sticky;top:env(safe-area-inset-top,0px);height:calc(100vh - env(safe-area-inset-top,0px));display:flex;flex-direction:column;padding:20px 12px 16px max(12px,env(safe-area-inset-left,0px));overflow-y:auto}
+.brand{padding:0 10px 18px}
+.brand b{display:block;font-size:20px;line-height:1.05}
+.brand span{font-size:11px;letter-spacing:.12em;text-transform:uppercase;opacity:.65}
+.brand .plate{display:inline-block;margin-top:10px;border:2px solid var(--signal);color:var(--signal);border-radius:4px;padding:1px 6px;font-size:11px;font-weight:800;letter-spacing:.14em}
+.rail nav{display:grid;gap:2px}
+.rail nav button,.rail nav .grp{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;color:var(--rail-ink);opacity:.75;padding:9px 10px;border-radius:8px;cursor:pointer;font-weight:600}
+.rail nav .grp{opacity:.45;font-size:11px;letter-spacing:.14em;text-transform:uppercase;cursor:default;padding:16px 10px 4px}
+.rail nav button[aria-current="page"]{opacity:1;background:rgba(255,255,255,.09);box-shadow:inset 3px 0 0 var(--signal)}
+.rail nav button:hover{opacity:1}
+.rail .who{margin-top:auto;font-size:12px;opacity:.6;padding:12px 10px 0}
+.badge{margin-left:auto;min-width:20px;padding:0 6px;border-radius:10px;background:var(--signal);color:#fff;font-size:12px;line-height:20px;text-align:center;font-weight:700}
+svg.i{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+.topbar{display:none}
+main{min-width:0;padding-block:24px 64px;padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:max(24px,env(safe-area-inset-right,0px))}
+.view{max-width:1120px;margin:0 auto;display:grid;gap:16px}
+.bottom{display:none}
+
+@media (max-width:900px){
+  .shell{grid-template-columns:minmax(0,1fr)}
+  .rail{display:none}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--rail);color:var(--rail-ink);padding-block:10px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+  .topbar b{font-size:16px}
+  .topbar .sync{font-size:11px;opacity:.7}
+  main{padding-block:16px calc(96px + env(safe-area-inset-bottom,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+  .bottom{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface);border-top:1px solid var(--line);padding:6px max(8px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px))}
+  .bottom button{background:none;border:0;display:grid;justify-items:center;gap:2px;font-size:11px;font-weight:600;color:var(--muted);padding:4px 0;cursor:pointer;position:relative}
+  .bottom button[aria-current="page"]{color:var(--accent)}
+  .bottom .add{color:var(--accent-ink)}
+  .bottom .add span.fab{width:48px;height:48px;border-radius:14px;background:var(--signal);display:grid;place-items:center;margin-top:-22px;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+  .bottom .add span.fab svg{width:24px;height:24px;stroke:#fff}
+  .bottom .badge{position:absolute;top:0;right:18%;margin:0}
+}
+.sheet{position:fixed;inset:0;z-index:40;background:rgba(10,18,22,.45);display:flex;align-items:flex-end}
+.sheet .in{background:var(--surface);width:100%;border-radius:16px 16px 0 0;padding:16px max(16px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.sheet .in button{background:var(--sunk);border:0;border-radius:12px;padding:14px 6px;display:grid;justify-items:center;gap:6px;font-weight:600;font-size:13px;cursor:pointer}
+
+/* type & blocks */
+h1{font-size:clamp(22px,3.4vw,30px);line-height:1.05;margin:0;text-wrap:balance}
+h2{font-size:16px;margin:0;text-wrap:balance}
+h3{font-size:11.5px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin:0 0 10px;font-weight:700}
+p{margin:0}
+.lead{color:var(--muted);max-width:70ch}
+.head{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row.end{justify-content:flex-end}
+.spread{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;min-width:0}
+.card.flat{background:transparent;border-style:dashed}
+.g2{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr))}
+.g3{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.tiles{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr))}
+@media (max-width:520px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.tile{padding:10px 12px}.tile .v{font-size:19px}.tile .s{font-size:12px}}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-width:0;display:grid;align-content:start;gap:2px}
+.tile .l{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);font-weight:700}
+.tile .v{font-size:25px;font-weight:800;font-stretch:112%;font-variation-settings:"wdth" 112;font-variant-numeric:tabular-nums;line-height:1.2}
+.tile .s{font-size:13px;color:var(--muted)}
+.tile.hero{background:var(--rail);color:var(--rail-ink);border-color:var(--rail)}
+.tile.hero .l,.tile.hero .s{color:var(--rail-ink);opacity:.7}
+.tile.state{border-left:6px solid var(--line)}
+.tile.state.yes{border-left-color:var(--good)} .tile.state.wait{border-left-color:var(--warn)} .tile.state.no{border-left-color:var(--bad)}
+.pos{color:var(--good)} .neg{color:var(--bad)} .warnc{color:var(--warn)} .mut{color:var(--muted)}
+
+/* controls */
+input,select{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:9px 10px;width:100%;min-width:0}
+input[type=file]{padding:7px}
+input[type=range]{padding:0;accent-color:var(--accent)}
+label{display:grid;gap:4px;font-size:12.5px;font-weight:700;color:var(--muted)}
+.form{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))}
+.form .full{grid-column:1/-1}
+.btn{border:0;border-radius:9px;background:var(--accent);color:var(--accent-ink);font-weight:700;padding:10px 16px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;text-decoration:none;justify-content:center}
+.btn.sig{background:var(--signal);color:#fff}
+.btn.ghost{background:transparent;color:var(--accent);border:1px solid var(--line)}
+.btn.sm{padding:6px 10px;font-size:13px}
+.btn.danger{background:var(--bad);color:#fff}
+.btn:disabled{opacity:.5;cursor:default}
+.link{background:none;border:0;padding:0;color:var(--accent);font-weight:700;cursor:pointer;text-align:left}
+.seg{display:inline-flex;background:var(--sunk);border-radius:10px;padding:3px;gap:2px}
+.seg button{border:0;background:transparent;font-weight:700;font-size:13.5px;padding:7px 12px;border-radius:8px;cursor:pointer;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.seg.big button{padding:10px 16px;font-size:14.5px}
+.seg.big button[aria-pressed="true"][data-v="in"]{color:var(--good)}
+.seg.big button[aria-pressed="true"][data-v="out"]{color:var(--bad)}
+:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;font-size:13.5px;font-weight:600;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.chip small{color:var(--muted);font-weight:500}
+
+/* tables */
+.tbl{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);font-weight:700;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+tfoot td{font-weight:800;border-top:1px solid var(--line)}
+.r{text-align:right}
+tr.click{cursor:pointer} tr.click:hover td{background:var(--sunk)}
+.acts{white-space:nowrap;text-align:right}
+.pill{display:inline-block;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap;background:var(--sunk);color:var(--muted)}
+.pill.in{background:var(--good-soft);color:var(--good)} .pill.out{background:var(--bad-soft);color:var(--bad)} .pill.tr{background:var(--accent-soft);color:var(--accent)}
+.pill.ok{background:var(--good-soft);color:var(--good)} .pill.soon{background:var(--warn-soft);color:var(--warn)} .pill.over{background:var(--bad-soft);color:var(--bad)}
+.sub{display:block;color:var(--muted);font-size:13px}
+
+/* bars, meters */
+.bars{display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:minmax(0,10em) 1fr auto;gap:10px;align-items:center;font-size:14px}
+.track{height:10px;background:var(--sunk);border-radius:6px;overflow:hidden;position:relative}
+.track i{display:block;height:100%;border-radius:6px;background:var(--accent)}
+.track i.over{background:var(--bad)} .track i.near{background:var(--warn)} .track i.spend{background:var(--signal)}
+.track b{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--ink);opacity:.5}
+.meter{height:14px}
+.chart svg{width:100%;height:auto;display:block}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12.5px;color:var(--muted)}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;background:var(--c);vertical-align:-1px}
+
+/* alerts, verdict */
+.alerts{display:grid;gap:8px}
+.alert{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;border-radius:10px;padding:10px 14px;background:var(--warn-soft);font-size:14px}
+.alert.bad{background:var(--bad-soft)} .alert.info{background:var(--accent-soft)}
+.verdict{border-left:8px solid var(--line);padding:2px 0 2px 14px}
+.verdict.yes{border-color:var(--good)} .verdict.wait{border-color:var(--warn)} .verdict.no{border-color:var(--bad)} .verdict.info{border-color:var(--accent)}
+.verdict .k{font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:var(--muted)}
+.verdict.yes .k{color:var(--good)} .verdict.wait .k{color:var(--warn)} .verdict.no .k{color:var(--bad)}
+.verdict .h{font-size:clamp(20px,3vw,26px);font-weight:800;font-stretch:112%;font-variation-settings:"wdth" 112;line-height:1.15;margin:4px 0 6px;text-wrap:balance}
+.verdict p{color:var(--muted);max-width:70ch}
+.check{display:grid;grid-template-columns:5em 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.check:last-child{border-bottom:0}
+.check .pill{text-align:center}
+.check p{color:var(--muted);font-size:14px;margin-top:2px}
+.empty{color:var(--muted);text-align:center;padding:24px 8px}
+.note{font-size:13px;color:var(--muted)}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:700;z-index:50;max-width:calc(100% - 32px)}
+@media (max-width:900px){.toast{bottom:calc(92px + env(safe-area-inset-bottom,0px))}}
+.kv{display:grid;grid-template-columns:1fr auto;gap:6px 12px;font-size:14px}
+.kv dt{color:var(--muted)} .kv dd{margin:0;text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+  <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h13v4"/><path d="M3 7v11a2 2 0 0 0 2 2h15V9H5a2 2 0 0 1-2-2z"/><path d="M16 14h.01"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
+  <symbol id="i-truck" viewBox="0 0 24 24"><path d="M2 6h12v10H2zM14 9h4l4 4v3h-8"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
+  <symbol id="i-flag" viewBox="0 0 24 24"><path d="M4 21V4M4 4h13l-2 4 2 4H4"/></symbol>
+  <symbol id="i-team" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.5 3-6 7-6s7 2.5 7 6"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M22 20c0-3-2-5.2-5-5.8"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></symbol>
+</svg>
+
+<div class="topbar"><b class="disp">KFT Money</b><span class="sync" id="sync2">Connecting…</span></div>
+<div class="shell">
+  <aside class="rail">
+    <div class="brand"><b class="disp">Khizar Fiaz<br>Transports</b><span>L.L.C · Money</span><br><span class="plate">UAE · SIDE-CURTAIN</span></div>
+    <nav id="railNav"></nav>
+    <div class="who" id="sync">Connecting…</div>
+  </aside>
+  <main>
+
+<!-- ================= HOME ================= -->
+<section class="view" id="v-home">
+  <div class="head">
+    <div><h1 class="disp">Dashboard</h1><p class="lead" id="homeSub"></p></div>
+    <div class="row end">
+      <div class="seg" id="periodSeg"><button data-v="month" aria-pressed="true">Month</button><button data-v="year" aria-pressed="false">Year</button><button data-v="all" aria-pressed="false">All time</button></div>
+      <input type="month" id="periodMonth" aria-label="Month" style="width:auto">
+    </div>
+  </div>
+  <div class="card" id="setupCard" hidden>
+    <h2>Start with your money accounts</h2>
+    <p class="lead" style="margin:4px 0 12px">Enter what you have today. After this, every entry moves these balances, so the app always knows your available cash.</p>
+    <form class="form" id="setupForm">
+      <label>Bank balance today (AED)<input type="number" id="su-bank" step="0.01" inputmode="decimal" required></label>
+      <label>Cash in hand today (AED)<input type="number" id="su-cash" step="0.01" inputmode="decimal" value="0"></label>
+      <label style="align-self:end"><button class="btn sig" type="submit">Save balances</button></label>
+    </form>
+  </div>
+  <div class="alerts" id="homeAlerts"></div>
+  <div class="tiles" id="tiles"></div>
+  <div class="g2">
+    <div class="card"><div class="spread" style="margin-bottom:8px"><h3 style="margin:0">Upcoming payments · 30 days</h3><b class="num" id="upTotal"></b></div><div class="tbl" id="upList"></div></div>
+    <div class="card" id="readyCard"></div>
+  </div>
+  <div class="g2">
+    <div class="card chart"><div class="spread" style="margin-bottom:8px"><h3 style="margin:0">Last 12 months</h3><div class="legend"><span style="--c:var(--good)">In</span><span style="--c:var(--bad)">Out</span><span style="--c:var(--accent)">Profit</span></div></div><div id="homeChart"></div></div>
+    <div class="card"><div class="spread" style="margin-bottom:10px"><h3 style="margin:0" id="catTitle">Spending</h3><button class="link" data-go="budgets">Budgets</button></div><div class="bars" id="catBars"></div></div>
+  </div>
+  <div class="g3">
+    <div class="card"><h3>Last 7 days</h3><div id="weekCard"></div></div>
+    <div class="card"><div class="spread" style="margin-bottom:10px"><h3 style="margin:0">Where the cash is</h3><button class="link" data-go="accounts">Accounts</button></div><div id="acctMini"></div></div>
+    <div class="card"><div class="spread" style="margin-bottom:10px"><h3 style="margin:0">Savings goal</h3><button class="link" data-go="plan">Edit</button></div><div id="goalMini"></div></div>
+  </div>
+  <div class="card"><h3 id="truckTitle">Profit by truck</h3><div class="tbl" id="truckProfit"></div></div>
+</section>
+
+<!-- ================= ADD ================= -->
+<section class="view" id="v-add" hidden>
+  <div class="head"><h1 class="disp">Add entry</h1></div>
+  <div class="card mgr" id="quickCard" hidden><h3>Quick add</h3><div class="chips" id="quick"></div><p class="note" style="margin-top:8px">Fills the form from your recent entries. Check the amount and save.</p></div>
+  <form class="card" id="addForm" autocomplete="off">
+    <div class="seg big" id="typeSeg" style="margin-bottom:16px"><button type="button" data-v="in" aria-pressed="false">Money in</button><button type="button" data-v="out" aria-pressed="true">Money out</button><button type="button" data-v="transfer" aria-pressed="false" class="mgr">Transfer</button></div>
+    <div class="form">
+      <label>Date<input type="date" id="a-date" required></label>
+      <label>Amount (AED)<input type="number" id="a-amount" min="0" step="0.01" inputmode="decimal" required placeholder="0.00"></label>
+      <label class="t-io">Category<select id="a-cat"></select></label>
+      <label class="t-io" id="a-acctL">Paid from<select id="a-acct"></select></label>
+      <label class="t-tr">From account<select id="a-from"></select></label>
+      <label class="t-tr">To account<select id="a-to"></select></label>
+      <label class="t-io">Truck<select id="a-truck"></select></label>
+      <label class="t-io" id="a-partyL">Paid to<input id="a-party" list="parties" placeholder="Name, shop or company"></label>
+      <label class="t-fuel">Odometer (km)<input type="number" id="a-km" min="0" inputmode="numeric"></label>
+      <label class="t-fuel">Litres<input type="number" id="a-litres" min="0" step="0.01" inputmode="decimal"></label>
+      <label class="full" id="a-receiptL">Receipt photo or PDF<input type="file" id="a-receipt" accept="image/*,application/pdf"></label>
+      <label class="full">Note<input id="a-note" placeholder="Optional"></label>
+    </div>
+    <datalist id="parties"></datalist>
+    <div class="spread" style="margin-top:16px"><span class="mut" id="addMsg"></span><button class="btn sig" id="addBtn" type="submit">Save entry</button></div>
+  </form>
+  <div class="card staff" hidden><h3>Sent from this phone</h3><div class="tbl" id="mySent"></div><p class="note" style="margin-top:8px">The office checks each entry before it counts.</p></div>
+</section>
+
+<!-- ================= RECORDS ================= -->
+<section class="view" id="v-records" hidden>
+  <div class="head"><h1 class="disp">Records</h1><button class="btn ghost sm" id="exportBtn">Export to Excel</button></div>
+  <div class="card" id="pendingCard" hidden><h3>Waiting for your approval</h3><div class="tbl" id="pendingList"></div></div>
+  <div class="card">
+    <div class="form" style="margin-bottom:12px">
+      <label>Search<input id="f-q" type="search" placeholder="Name, note, amount…"></label>
+      <label>Type<select id="f-type"><option value="">All</option><option value="in">Money in</option><option value="out">Money out</option><option value="transfer">Transfers</option></select></label>
+      <label>Month<input type="month" id="f-month"></label>
+      <label>Account<select id="f-acct"></select></label>
+      <label>Truck<select id="f-truck"></select></label>
+    </div>
+    <div class="spread note" id="recSummary" style="margin-bottom:6px"></div>
+    <div class="tbl" id="recList"></div>
+  </div>
+</section>
+
+<!-- ================= ACCOUNTS ================= -->
+<section class="view" id="v-accounts" hidden>
+  <div class="head"><div><h1 class="disp">Accounts</h1><p class="lead">Bank, cash and driver petty cash. Move money between them with Add entry → Transfer.</p></div></div>
+  <div class="tiles" id="acctTiles"></div>
+  <div class="card"><h3>Balances</h3><div class="tbl" id="acctList"></div></div>
+  <div class="card"><h3>Driver petty cash · this month</h3><div class="tbl" id="pettyList"></div><p class="note" style="margin-top:8px">Given = transfers into the driver's account. Spent = money out from it. Returned = transfers back.</p></div>
+  <form class="card form" id="acctForm">
+    <h3 class="full" style="margin:0">Add an account</h3>
+    <label>Name<input id="ac-name" required placeholder="e.g. ADCB, Petty cash – Ali"></label>
+    <label>Type<select id="ac-kind"><option value="bank">Bank</option><option value="cash">Cash</option><option value="petty">Driver petty cash</option></select></label>
+    <label>Balance today (AED)<input type="number" id="ac-open" step="0.01" inputmode="decimal" value="0"></label>
+    <label style="align-self:end"><button class="btn" type="submit">Add account</button></label>
+  </form>
+</section>
+
+<!-- ================= COSTS ================= -->
+<section class="view" id="v-costs" hidden>
+  <div class="head"><div><h1 class="disp">Fixed costs & loans</h1><p class="lead">Recorded automatically on their dates. Yearly costs and loan instalments are counted in your monthly fixed costs.</p></div></div>
+  <div class="tiles" id="costTiles"></div>
+  <div class="card"><h3>Monthly</h3><div class="tbl" id="monthlyList"></div>
+    <form class="form" id="mForm" style="margin-top:14px">
+      <label>Name<input id="m-name" required placeholder="e.g. Driver salary – Ali"></label>
+      <label>Category<select id="m-cat"></select></label>
+      <label>Amount (AED)<input type="number" id="m-amt" min="0" step="0.01" inputmode="decimal" required></label>
+      <label>Truck<select id="m-truck"></select></label>
+      <label>Paid from<select id="m-acct"></select></label>
+      <label>Day of month<input type="number" id="m-day" min="1" max="28" value="1" required></label>
+      <label style="align-self:end"><button class="btn" type="submit">Add monthly cost</button></label>
+    </form>
+  </div>
+  <div class="card"><h3>Yearly</h3><div class="tbl" id="yearlyList"></div>
+    <form class="form" id="yForm" style="margin-top:14px">
+      <label>Name<input id="y-name" required list="yNames" placeholder="e.g. Trade licence renewal"></label>
+      <label>Category<select id="y-cat"></select></label>
+      <label>Amount per year (AED)<input type="number" id="y-amt" min="0" step="0.01" inputmode="decimal" required></label>
+      <label>Truck<select id="y-truck"></select></label>
+      <label>Paid from<select id="y-acct"></select></label>
+      <label>Next payment date<input type="date" id="y-date" required></label>
+      <label style="align-self:end"><button class="btn" type="submit">Add yearly cost</button></label>
+      <p class="note full" id="ySplit"></p>
+    </form>
+    <datalist id="yNames"><option value="Trade licence renewal"><option value="Truck insurance"><option value="RTA registration"><option value="Visa renewal"><option value="Emirates ID"><option value="Labour card"><option value="Office rent"><option value="Permits"></datalist>
+  </div>
+  <div class="card"><h3>Truck loans</h3><div class="tbl" id="loanList"></div>
+    <form class="form" id="lForm" style="margin-top:14px">
+      <label>Name<input id="l-name" required placeholder="e.g. Truck 39370 loan"></label>
+      <label>Bank / lender<input id="l-lender" placeholder="Optional"></label>
+      <label>Truck<select id="l-truck"></select></label>
+      <label>Monthly instalment (AED)<input type="number" id="l-inst" min="0" step="0.01" inputmode="decimal" required></label>
+      <label>Total months<input type="number" id="l-months" min="1" max="120" required></label>
+      <label>Months already paid<input type="number" id="l-paid" min="0" max="120" value="0"></label>
+      <label>Next instalment date<input type="date" id="l-next" required></label>
+      <label>Paid from<select id="l-acct"></select></label>
+      <label style="align-self:end"><button class="btn" type="submit">Add loan</button></label>
+    </form>
+  </div>
+</section>
+
+<!-- ================= BUDGETS ================= -->
+<section class="view" id="v-budgets" hidden>
+  <div class="head"><div><h1 class="disp">Budgets</h1><p class="lead">Set a monthly limit for each kind of spending. The dashboard warns you at 80% and when you go over.</p></div><input type="month" id="budMonth" style="width:auto" aria-label="Month"></div>
+  <div class="tiles" id="budTiles"></div>
+  <div class="card"><div class="tbl" id="budList"></div><p class="note" style="margin-top:8px" id="budSaved"></p></div>
+</section>
+
+<!-- ================= TRUCKS ================= -->
+<section class="view" id="v-trucks" hidden>
+  <div class="head"><h1 class="disp">Trucks</h1></div>
+  <div class="card"><h3>Fleet · this year</h3><div class="tbl" id="fleetList"></div></div>
+  <div class="card" id="truckDetail" hidden></div>
+  <div class="card"><h3>Reminders</h3><div class="tbl" id="remList"></div>
+    <form class="form" id="rForm" style="margin-top:14px">
+      <label>What<input id="r-title" list="rNames" required placeholder="e.g. Service"></label>
+      <label>Truck or person<select id="r-truck"></select></label>
+      <label>Due by<select id="r-type"><option value="date">Date</option><option value="km">Odometer km</option></select></label>
+      <label id="r-dateL">Due date<input type="date" id="r-due"></label>
+      <label id="r-kmL" hidden>Due at km<input type="number" id="r-km" min="0" inputmode="numeric"></label>
+      <label>Expected cost (AED)<input type="number" id="r-cost" min="0" inputmode="decimal" placeholder="Optional"></label>
+      <label style="align-self:end"><button class="btn" type="submit">Add reminder</button></label>
+    </form>
+    <datalist id="rNames"><option value="Service"><option value="Tyres"><option value="Curtain straps check"><option value="Brake check"><option value="Mulkiya renewal"><option value="Driver licence renewal"></datalist>
+    <p class="note" style="margin-top:8px">Use reminders for checks and services. Put payments you make every year in Fixed costs → Yearly so they are not counted twice.</p>
+  </div>
+  <form class="card form" id="tForm">
+    <h3 class="full" style="margin:0">Add a truck</h3>
+    <label>Plate<input id="t-plate" required placeholder="e.g. 39370 DXB"></label>
+    <label>Make & model<input id="t-model" placeholder="Optional"></label>
+    <label>Year<input type="number" id="t-year" min="1980" max="2035" placeholder="Optional"></label>
+    <label>Bought for (AED)<input type="number" id="t-price" min="0" placeholder="Optional"></label>
+    <label style="align-self:end"><button class="btn" type="submit">Add truck</button></label>
+  </form>
+</section>
+
+<!-- ================= REPORTS ================= -->
+<section class="view" id="v-reports" hidden>
+  <div class="head"><h1 class="disp">Reports</h1>
+    <div class="row end"><input type="month" id="repMonth" style="width:auto" aria-label="Report month"><button class="btn ghost sm" id="pdfBtn">Monthly report PDF</button><button class="btn ghost sm" id="exportBtn2">Excel</button></div></div>
+  <div class="g2">
+    <div class="card"><h3 id="cmpTitle">This month vs last year</h3><div class="tbl" id="cmpTable"></div></div>
+    <div class="card"><h3>Best and worst months</h3><div id="seasons"></div></div>
+  </div>
+  <div class="card"><h3>Month by month</h3><div class="tbl" id="monthTable"></div></div>
+  <div class="card">
+    <h3>What if…</h3>
+    <p class="note" style="margin-bottom:12px" id="wiBase"></p>
+    <div class="form">
+      <label>Income change <b id="wi-inc-v" class="num">0%</b><input type="range" id="wi-inc" min="-50" max="50" step="5" value="0"></label>
+      <label>Diesel price change <b id="wi-dsl-v" class="num">0%</b><input type="range" id="wi-dsl" min="-30" max="50" step="5" value="0"></label>
+      <label>Salaries change <b id="wi-sal-v" class="num">0%</b><input type="range" id="wi-sal" min="-30" max="50" step="5" value="0"></label>
+      <label>Other costs change <b id="wi-oth-v" class="num">0%</b><input type="range" id="wi-oth" min="-30" max="50" step="5" value="0"></label>
+      <label>Lose a customer<select id="wi-cust"><option value="">No</option></select></label>
+    </div>
+    <div class="tiles" id="wiOut" style="margin-top:14px"></div>
+  </div>
+</section>
+
+<!-- ================= PLAN ================= -->
+<section class="view" id="v-plan" hidden>
+  <div class="head"><div><h1 class="disp">Next truck</h1><p class="lead">When does buying another truck make financial sense?</p></div><span class="note" id="planSaved"></span></div>
+  <div class="card"><div id="verdict"></div></div>
+  <div class="card"><h3 id="baseTitle">Your business today</h3><div class="tiles" id="baseTiles"></div><div class="tbl" id="baseTrucks" style="margin-top:14px"></div></div>
+  <div class="g2">
+    <form class="card form plan-in" onsubmit="return false">
+      <h3 class="full" style="margin:0">Cash & safety</h3>
+      <div class="full"><span class="note">Available cash (from Accounts)</span><div class="tile" style="margin-top:4px"><div class="v" id="p-cash">—</div></div></div>
+      <label>Emergency reserve (months)<input type="number" id="p-resMonths" min="0" max="12" step="0.5" value="3"></label>
+      <label>Safety test: new truck earns less by (%)<input type="number" id="p-stress" min="0" max="60" step="5" value="20"></label>
+      <p class="note full" id="resNote"></p>
+    </form>
+    <form class="card form plan-in" onsubmit="return false">
+      <h3 class="full" style="margin:0">The new truck</h3>
+      <label>Price incl. trailer (AED)<input type="number" id="p-price" min="0" step="1000" inputmode="decimal"></label>
+      <label>One-time setup (AED)<input type="number" id="p-setup" min="0" step="500" inputmode="decimal" placeholder="Registration, insurance, curtains"></label>
+      <label>Pay with<select id="p-fin"><option value="loan">Bank loan</option><option value="cash">Full cash</option></select></label>
+      <label class="loanf">Down payment (%)<input type="number" id="p-down" min="0" max="100" step="5" value="20"></label>
+      <label class="loanf">Flat interest (% a year)<input type="number" id="p-rate" min="0" max="30" step="0.1" value="3.5"></label>
+      <label class="loanf">Loan length (months)<input type="number" id="p-term" min="6" max="84" step="6" value="48"></label>
+      <label>Expected income / month (AED)<input type="number" id="p-newInc" min="0" step="500" inputmode="decimal"></label>
+      <label>Expected running costs / month (AED)<input type="number" id="p-newExp" min="0" step="500" inputmode="decimal"></label>
+      <p class="note full" id="avgHint"></p>
+    </form>
+  </div>
+  <div class="g2">
+    <div class="card"><h3>The numbers</h3><div class="tbl" id="planNums"></div></div>
+    <div class="card"><h3>Checklist</h3><div id="planChecks"></div></div>
+  </div>
+  <div class="card chart"><div class="spread" style="margin-bottom:8px"><h3 style="margin:0">Cash over 24 months</h3><div class="legend"><span style="--c:var(--accent)">Buy at suggested time</span><span style="--c:var(--bad)">Buy now</span><span style="--c:var(--warn)">Reserve</span></div></div><div id="planChart"></div>
+    <p class="note" style="margin-top:8px">Assumes the company earns its average monthly profit and the new truck earns the safety-test income.</p></div>
+  <form class="card form plan-in" onsubmit="return false">
+    <h3 class="full" style="margin:0">Savings goal</h3>
+    <label>Goal name<input id="g-name" placeholder="e.g. Down payment for truck 4"></label>
+    <label>Target amount (AED)<input type="number" id="g-target" min="0" step="1000" inputmode="decimal"></label>
+    <label style="align-self:end"><button type="button" class="btn ghost" id="g-use">Use the next-truck amount</button></label>
+    <div class="full" id="goalFull"></div>
+  </form>
+</section>
+
+<!-- ================= TEAM ================= -->
+<section class="view" id="v-team" hidden>
+  <div class="head"><div><h1 class="disp">Team</h1><p class="lead">Drivers and office staff send entries from their phones. You approve them before they count.</p></div></div>
+  <div class="card"><h3>Waiting for approval</h3><div class="tbl" id="pendingList2"></div></div>
+  <div class="card"><h3>Activity</h3><div class="tbl" id="logList"></div></div>
+  <div class="card flat"><h3>Adding a team member</h3>
+    <p class="lead">Open the Share menu on this page and invite them. As a <b>Contributor</b> (Team plans) they only see “Add entry” and cannot see balances or profit. As an <b>Editor</b> they see and can change everything.</p></div>
+</section>
+
+  </main>
+</div>
+<nav class="bottom" id="bottomNav"></nav>
+<div class="sheet" id="moreSheet" hidden><div class="in" id="moreIn"></div></div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+/* ================= constants & helpers ================= */
+const IN_CATS=["Customer payment","Trailer rental","Loan received","Owner investment","Other income"];
+const OUT_CATS=["Diesel","Salik & tolls","Driver salary","Driver allowance","Maintenance & tyres","Curtain & trailer repair","Insurance","RTA registration & permits","Trade licence renewal","Visa & labour","Truck loan instalment","Fines","Office & rent","Phone & internet","Owner withdrawal","Other"];
+const REPAIR_CATS=["Maintenance & tyres","Curtain & trailer repair"];
+const SALARY_CATS=["Driver salary","Driver allowance"];
+const NO_TRUCK="General";
+const VIEWS=[
+ ["home","Dashboard","i-home"],["add","Add entry","i-plus"],["records","Records","i-list"],
+ ["g","Money"],["accounts","Accounts","i-wallet"],["costs","Fixed costs & loans","i-cal"],["budgets","Budgets","i-target"],
+ ["g","Fleet"],["trucks","Trucks","i-truck"],["plan","Next truck","i-flag"],
+ ["g","Insight"],["reports","Reports","i-chart"],["team","Team","i-team"]];
+const STAFF_VIEWS=["add"];
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const NF=new Intl.NumberFormat("en-AE",{maximumFractionDigits:0}), NF2=new Intl.NumberFormat("en-AE",{minimumFractionDigits:2,maximumFractionDigits:2});
+const aed=n=>"AED "+NF.format(Math.round(n||0));
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const ymd=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const today=()=>ymd(new Date()), thisMonth=()=>today().slice(0,7);
+const daysAgo=n=>ymd(new Date(Date.now()-n*864e5));
+const dayDiff=d=>Math.round((new Date(d+"T00:00:00")-new Date(today()+"T00:00:00"))/864e5);
+const mOf=d=>(d||"").slice(0,7);
+const addM=(m,k)=>{let[y,mm]=m.split("-").map(Number);mm+=k;y+=Math.floor((mm-1)/12);mm=((mm-1)%12+12)%12+1;return y+"-"+String(mm).padStart(2,"0")};
+const addMonthsDate=(d,k)=>{const m=addM(d.slice(0,7),k),[y,mm]=m.split("-").map(Number),dim=new Date(y,mm,0).getDate();return m+"-"+String(Math.min(Number(d.slice(8)),dim)).padStart(2,"0")};
+const mName=(m,long)=>new Date(m+"-01T00:00:00").toLocaleDateString("en-GB",long?{month:"long",year:"numeric"}:{month:"short",year:"2-digit"});
+const dNice=d=>d?new Date(d+"T00:00:00").toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}):"";
+const icon=id=>`<svg class="i"><use href="#${id}"/></svg>`;
+const sum=(a,f)=>a.reduce((s,x)=>s+(f?f(x):x),0);
+function ls(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||"null");localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
+function toast(t){const el=$("#toast");el.textContent=t;el.hidden=false;clearTimeout(el._t);el._t=setTimeout(()=>el.hidden=true,2800)}
+function setSync(t){$("#sync").textContent=t;$("#sync2").textContent=t}
+function niceMax(v){if(v<=0)return 1;const p=Math.pow(10,Math.floor(Math.log10(v)));for(const k of[1,2,2.5,5,10])if(k*p>=v)return k*p;return v}
+function shortN(v){const a=Math.abs(v);return(v<0?"-":"")+(a>=1e6?(a/1e6).toFixed(1)+"M":a>=1e3?Math.round(a/1e3)+"k":Math.round(a))}
+
+/* ================= state ================= */
+let db=null,user=null,assets=null,downloads=null,myId=null,isManager=true;
+const S={entries:[],accounts:[],trucks:[],fixed:[],loans:[],reminders:[],pending:[],log:[],budgets:{},plan:{},goal:{},meta:{},names:{}};
+const loaded={};
+const ui={view:"home",period:"month",month:thisMonth(),type:"out",truck:null};
+
+/* ================= navigation ================= */
+function buildNav(){
+  const allowed=isManager?VIEWS.map(v=>v[0]):STAFF_VIEWS;
+  $("#railNav").innerHTML=VIEWS.filter(v=>v[0]==="g"?isManager:allowed.includes(v[0])).map(v=>v[0]==="g"?`<span class="grp">${v[1]}</span>`:`<button data-go="${v[0]}">${icon(v[2])}<span>${v[1]}</span>${v[0]==="records"||v[0]==="team"?`<span class="badge pendBadge" hidden></span>`:""}${v[0]==="trucks"?`<span class="badge remBadge" hidden></span>`:""}</button>`).join("");
+  const bottom=isManager?[["home","Home","i-home"],["records","Records","i-list"],["add","Add","i-plus"],["trucks","Trucks","i-truck"],["more","More","i-more"]]:[["add","Add","i-plus"]];
+  $("#bottomNav").style.gridTemplateColumns=`repeat(${bottom.length},1fr)`;
+  $("#bottomNav").innerHTML=bottom.map(([k,l,i])=>k==="add"?`<button class="add" data-go="add"><span class="fab">${icon(i)}</span>${l}</button>`:`<button data-go="${k}">${icon(i)}${l}${k==="records"?`<span class="badge pendBadge" hidden></span>`:""}</button>`).join("");
+  $("#moreIn").innerHTML=[["accounts","Accounts","i-wallet"],["costs","Fixed costs","i-cal"],["budgets","Budgets","i-target"],["plan","Next truck","i-flag"],["reports","Reports","i-chart"],["team","Team","i-team"]].map(([k,l,i])=>`<button data-go="${k}">${icon(i)}${l}</button>`).join("");
+}
+function go(v){
+  if(v==="more"){$("#moreSheet").hidden=false;return}
+  $("#moreSheet").hidden=true;
+  const allowed=isManager?VIEWS.map(x=>x[0]).filter(x=>x!=="g"):STAFF_VIEWS;
+  if(!allowed.includes(v))v=allowed[0];
+  ui.view=v;
+  $$("section.view").forEach(s=>s.hidden=s.id!=="v-"+v);
+  $$("[data-go]").forEach(b=>{if(b.closest("nav"))b.setAttribute("aria-current",b.dataset.go===v?"page":"false")});
+  if(location.hash.slice(1)!==v)history.replaceState(null,"","#"+v);
+  window.scrollTo(0,0);
+  renderView();
+}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b){e.preventDefault();go(b.dataset.go)}});
+$("#moreSheet").addEventListener("click",e=>{if(e.target.id==="moreSheet")$("#moreSheet").hidden=true});
+addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(h&&h!==ui.view)go(h)});
+
+/* ================= core calculations ================= */
+const isFlow=e=>e.type==="in"||e.type==="out";
+function totals(list){let inc=0,exp=0;for(const e of list){if(e.type==="in")inc+=e.amount;else if(e.type==="out")exp+=e.amount}return{inc,exp,profit:inc-exp,margin:inc?(inc-exp)/inc*100:null}}
+const inMonth=m=>S.entries.filter(e=>mOf(e.date)===m);
+const inYear=y=>S.entries.filter(e=>(e.date||"").startsWith(y));
+function periodList(){const m=ui.month;return ui.period==="month"?inMonth(m):ui.period==="year"?inYear(m.slice(0,4)):S.entries}
+function periodLabel(){return ui.period==="month"?mName(ui.month,true):ui.period==="year"?ui.month.slice(0,4):"All time"}
+function byCat(list,type){const o={};for(const e of list)if(e.type===type){o[e.category]=(o[e.category]||0)+e.amount}return Object.entries(o).sort((a,b)=>b[1]-a[1])}
+function truckStats(list,days){
+  const o={};for(const t of S.trucks)o[t.plate]={plate:t.plate,inc:0,exp:0,repair:0,fuel:0};
+  for(const e of list){if(!isFlow(e))continue;const k=e.truck||NO_TRUCK;o[k]=o[k]||{plate:k,inc:0,exp:0,repair:0,fuel:0};
+    if(e.type==="in")o[k].inc+=e.amount;else{o[k].exp+=e.amount;if(REPAIR_CATS.includes(e.category))o[k].repair+=e.amount;if(e.category==="Diesel")o[k].fuel+=e.amount}}
+  return Object.values(o).map(r=>({...r,profit:r.inc-r.exp,perDay:days?r.exp/days:0})).sort((a,b)=>b.profit-a.profit);
+}
+function defaultAcct(){return(S.accounts.find(a=>a.kind==="bank")||S.accounts[0])?.id||""}
+function acctBalance(a){
+  let b=Number(a.opening)||0;const def=defaultAcct();
+  for(const e of S.entries){if(!(e.date>a.openingDate))continue;
+    if(e.type==="transfer"){if(e.account===a.id)b-=e.amount;if(e.toAccount===a.id)b+=e.amount}
+    else if((e.account||def)===a.id)b+=e.type==="in"?e.amount:-e.amount}
+  return b;
+}
+function cash(){const list=S.accounts.filter(a=>!a.archived);return{set:list.length>0,total:sum(list,acctBalance),list}}
+function loanState(l){
+  const paidHere=S.entries.filter(e=>e.src?.kind==="loan"&&e.src.id===l.id).length;
+  const left=Math.max(0,(l.months||0)-(l.paidBefore||0)-paidHere-(l.skipped||[]).length);
+  const total=Math.max(0,(l.months||0)-(l.paidBefore||0));
+  return{paidHere,left,balance:left*l.inst,end:total?addMonthsDate(l.next,total-1):l.next,next:nextLoanDate(l)};
+}
+function nextLoanDate(l){const total=Math.max(0,(l.months||0)-(l.paidBefore||0)),done=new Set(S.entries.filter(e=>e.src?.kind==="loan"&&e.src.id===l.id).map(e=>e.src.period));
+  for(let k=0;k<total;k++){const d=addMonthsDate(l.next,k);if(done.has(String(k))||(l.skipped||[]).includes(String(k)))continue;if(d>=today())return d}return null}
+function nextYearly(f){const md=f.date.slice(5),done=new Set(S.entries.filter(e=>e.src?.kind==="yearly"&&e.src.id===f.id).map(e=>e.src.period));
+  for(let y=Number(f.date.slice(0,4));y<=Number(today().slice(0,4))+2;y++){const d=`${y}-${md}`;if(d<f.date||done.has(String(y))||(f.skipped||[]).includes(String(y)))continue;if(d>=today())return d}return`${Number(today().slice(0,4))+1}-${md}`}
+function nextMonthly(f){const t=today();let m=thisMonth(),d=`${m}-${String(f.day).padStart(2,"0")}`;
+  if(d<t||S.entries.some(e=>e.id===`fx_${f.id}_${m}`)||(f.skipped||[]).includes(m)){m=addM(m,1);d=`${m}-${String(f.day).padStart(2,"0")}`}return d}
+function fixedCosts(){
+  const act=S.fixed.filter(f=>f.active!==false),mon=act.filter(f=>f.freq==="month"),yr=act.filter(f=>f.freq==="year");
+  const loans=S.loans.filter(l=>l.active!==false&&loanState(l).left>0);
+  const monthly=sum(mon,f=>f.amount),yearTotal=sum(yr,f=>f.amount),loanM=sum(loans,l=>l.inst);
+  return{monthly,yearTotal,yearShare:yearTotal/12,loanM,total:monthly+yearTotal/12+loanM,nMon:mon.length,nYr:yr.length,nLoan:loans.length};
+}
+function remStatus(r){
+  if(r.type==="km"){const cur=latestKm(r.truck),left=(r.dueKm||0)-cur;return{days:cur?(left<0?-1:null):null,label:cur?(left<0?NF.format(-left)+" km over":NF.format(left)+" km left"):"No odometer yet",cls:!cur?"":left<0?"over":left<=1000?"soon":"ok"}}
+  const d=dayDiff(r.due);return{days:d,label:d<0?Math.abs(d)+" days overdue":d===0?"Today":d+" days left",cls:d<0?"over":d<=30?"soon":"ok"};
+}
+function latestKm(plate){let k=0;for(const e of S.entries)if(e.truck===plate&&e.km>k)k=e.km;return k}
+function upcoming(){
+  const out=[];
+  for(const f of S.fixed){if(f.active===false)continue;const d=f.freq==="month"?nextMonthly(f):nextYearly(f),days=dayDiff(d);if(days<=30)out.push({date:d,days,name:f.name,sub:(f.freq==="year"?"Yearly · ":"")+(f.truck||""),amount:f.amount})}
+  for(const l of S.loans){if(l.active===false)continue;const d=nextLoanDate(l);if(d&&dayDiff(d)<=30)out.push({date:d,days:dayDiff(d),name:l.name,sub:"Loan instalment",amount:l.inst})}
+  for(const r of S.reminders){const st=remStatus(r);if(r.type==="km"){if(st.cls==="over"||st.cls==="soon")out.push({when:st.label,days:st.cls==="over"?-1:null,name:r.title,sub:r.truck,amount:r.cost||0})}
+    else if(st.days<=30)out.push({date:r.due,days:st.days,name:r.title,sub:r.truck,amount:r.cost||0})}
+  return out.sort((a,b)=>(a.days??10)-(b.days??10));
+}
+function baseline(){
+  const cm=thisMonth();let months=[...Array(6)].map((_,i)=>addM(cm,i-6)).filter(m=>inMonth(m).some(isFlow));let partial=false;
+  if(!months.length&&inMonth(cm).some(isFlow)){months=[cm];partial=true}
+  const n=months.length||1,per=months.map(m=>totals(inMonth(m))),list=S.entries.filter(e=>months.includes(mOf(e.date)));
+  const inc=sum(per,x=>x.inc)/n,exp=sum(per,x=>x.exp)/n,fc=fixedCosts();
+  const rows=truckStats(list).filter(r=>r.plate!==NO_TRUCK).map(r=>({...r,mInc:r.inc/n,mExp:r.exp/n,mProfit:r.profit/n}));
+  const act=rows.filter(r=>r.inc>0);
+  return{months,n:months.length,partial,inc,exp,profit:inc-exp,low:per.length?Math.min(...per.map(x=>x.profit)):0,fixed:fc.total,spend:Math.max(exp,fc.total),rows,
+    avgInc:act.length?sum(act,r=>r.mInc)/act.length:0,avgExp:act.length?sum(act,r=>r.mExp)/act.length:0,list,catAvg:Object.fromEntries(byCat(list,"out").map(([k,v])=>[k,v/n])),custAvg:Object.fromEntries(byCatKey(list,"party").map(([k,v])=>[k,v/n]))};
+}
+function byCatKey(list,key){const o={};for(const e of list)if(e.type==="in"&&e[key]){o[e[key]]=(o[e[key]]||0)+e.amount}return Object.entries(o).sort((a,b)=>b[1]-a[1])}
+
+/* ================= next truck analysis ================= */
+const PLAN_KEYS=["resMonths","stress","price","setup","fin","down","rate","term","newInc","newExp"];
+function planInputs(){const p={...S.plan};for(const k of PLAN_KEYS){const el=$("#p-"+k);if(p[k]==null&&el&&el.value!=="")p[k]=k==="fin"?el.value:Number(el.value)}return p}
+function analysis(){
+  const b=baseline(),p=planInputs(),C=cash();
+  const price=p.price||0,setup=p.setup||0,loan=p.fin!=="cash",term=Math.max(1,p.term||48);
+  const down=loan?price*(p.down??20)/100:price,principal=loan?price-down:0,interest=loan?principal*((p.rate??3.5)/100)*(term/12):0,inst=loan?(principal+interest)/term:0;
+  const upfront=down+setup,inc=p.newInc||0,run=p.newExp||0,stress=(p.stress??20)/100;
+  const net=inc-run-inst,netS=inc*(1-stress)-run-inst,reserve=(p.resMonths??3)*(b.spend+run+inst);
+  const have=C.total,need=upfront+reserve,short=Math.max(0,need-have),wait=short<=0?0:(b.profit>0?Math.ceil(short/b.profit):null);
+  const c={price,setup,loan,down,principal,interest,inst,term,upfront,inc,run,net,netS,stress,reserve,have,need,short,wait,payback:netS>0?Math.ceil(upfront/netS):null,after:b.profit+netS};
+  const checks=[],add=(s,t,d)=>checks.push({s,t,d});
+  add(b.n>=3?"ok":b.n?"soon":"over","Enough history",b.n>=3?`${b.n} months of records used.`:`${b.n||"No"} month${b.n===1?"":"s"} of records. Estimates get reliable after 3.`);
+  add(b.profit>0?(b.low>=0?"ok":"soon"):"over","Company makes a profit",b.profit>0?(b.low>=0?`Average ${aed(b.profit)} a month, no losing months.`:`Average ${aed(b.profit)} a month, but some months lost money.`):"Not profitable on average. Fix this before adding a truck.");
+  const weak=b.rows.filter(r=>r.inc>0&&r.mProfit<0);
+  add(!b.rows.some(r=>r.inc>0)?"":weak.length?"over":"ok","Current trucks are profitable",!b.rows.some(r=>r.inc>0)?"Tag money-in entries with a truck to check this.":weak.length?`${weak.map(r=>esc(r.plate)).join(", ")} lose money. Fix them first.`:"Every working truck makes a profit.");
+  add(!price?"":c.netS>0?"ok":c.net>0?"soon":"over","New truck pays for itself",!price?"Enter the truck details.":c.netS>0?`Still ${aed(c.netS)} a month in a slow case.`:c.net>0?"Only profitable if income is as expected. Risky.":"Loses money every month at these numbers.");
+  add(!price||!C.set?"":short<=0?"ok":"over","Enough cash, reserve kept",!C.set?"Set up your accounts first.":!price?"":short<=0?"Pay upfront and still keep the full reserve.":`You need ${aed(short)} more.`);
+  if(loan&&price)add(inst<=b.profit*.5?"ok":inst<=b.profit?"soon":"over","Instalment is safe",inst<=b.profit*.5?"Under half of current monthly profit.":inst<=b.profit?"More than half of current monthly profit.":"Current profit can't cover it in a slow month.");
+  let cls,head,sub;const block=checks.filter(x=>x.s==="over"&&x.t!=="Enough cash, reserve kept");
+  if(!C.set){cls="info";head="Set up your accounts first";sub="The plan needs to know how much cash you have."}
+  else if(!price||!inc){cls="info";head="Enter the new truck's details";sub="Price, expected income and running costs."}
+  else if(block.length){cls="no";head="Not a good time yet";sub=block.map(x=>x.d).join(" ")}
+  else if(short<=0){cls="yes";head="Buying now looks sensible";sub=`You keep ${aed(reserve)} in reserve and the truck adds about ${aed(c.netS)} a month even in a slow case.`}
+  else if(wait!=null){cls="wait";head=`Ready in about ${wait} month${wait>1?"s":""} · ${mName(addM(thisMonth(),wait),true)}`;sub=`You need ${aed(short)} more. At your average profit of ${aed(b.profit)} a month you get there by then.`}
+  else{cls="no";head="Not a good time yet";sub=`You need ${aed(short)} more and the company isn't saving each month right now.`}
+  if(cls!=="info"&&checks.some(x=>x.s==="soon"))sub+=" Check the amber points.";
+  return{b,p,c,checks,cls,head,sub,C};
+}
+const VERDICT_K={yes:"Go ahead",wait:"Save first",no:"Hold",info:"Next truck"};
+
+/* ================= render: dispatcher ================= */
+let renderQ=false;
+function render(){if(renderQ)return;renderQ=true;requestAnimationFrame(()=>{renderQ=false;renderBadges();renderView()})}
+function renderView(){
+  if(!isManager){renderMySent();fillSelects();return}
+  fillSelects();
+  ({home:renderHome,add:renderQuick,records:renderRecords,accounts:renderAccounts,costs:renderCosts,budgets:renderBudgets,trucks:renderTrucks,reports:renderReports,plan:renderPlan,team:renderTeam})[ui.view]?.();
+}
+function renderBadges(){
+  const p=S.pending.length;$$(".pendBadge").forEach(b=>{b.hidden=!p;b.textContent=p});
+  const r=S.reminders.filter(x=>["over","soon"].includes(remStatus(x).cls)).length;$$(".remBadge").forEach(b=>{b.hidden=!r;b.textContent=r});
+}
+
+/* ================= HOME ================= */
+function renderHome(){
+  const C=cash();$("#setupCard").hidden=C.set||!loaded.accounts;
+  const list=periodList(),T=totals(list),pl=periodLabel();
+  let prev=null,vs="";if(ui.period==="month"){prev=totals(inMonth(addM(ui.month,-1)));vs="last month"}else if(ui.period==="year"){prev=totals(inYear(String(ui.month.slice(0,4)-1)));vs="last year"}
+  const ch=prev&&prev.inc?Math.round((T.inc-prev.inc)/prev.inc*100):null;
+  const fc=fixedCosts(),up=upcoming(),upT=sum(up,u=>u.amount||0),over=up.filter(u=>u.days!=null&&u.days<0).length;
+  const earning=new Set(inMonth(thisMonth()).filter(e=>e.type==="in"&&e.truck).map(e=>e.truck)).size;
+  const A=analysis();
+  $("#homeSub").textContent=`${pl} · updated ${new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})}`;
+  const tile=(l,v,s,cls="",vc="")=>`<div class="tile ${cls}"><span class="l">${l}</span><span class="v ${vc}">${v}</span><span class="s">${s}</span></div>`;
+  $("#tiles").innerHTML=[
+    tile("Available cash",C.set?aed(C.total):"Not set",C.set?`${C.list.length} account${C.list.length>1?"s":""} · <button class="link" data-go="accounts" style="color:inherit;text-decoration:underline">see</button>`:"Set up below","hero"),
+    tile("Total income",aed(T.inc),ch==null?(prev?"No data "+vs:pl):`<span class="${ch<0?"neg":"pos"}">${ch>=0?"▲":"▼"} ${Math.abs(ch)}%</span> vs ${vs}`),
+    tile("Total expenses",aed(T.exp),T.inc?Math.round(T.exp/T.inc*100)+"% of income":pl),
+    tile("Net profit",aed(T.profit),T.margin==null?pl:"Margin "+Math.round(T.margin)+"%","",T.profit<0?"neg":"pos"),
+    tile("Monthly fixed costs",aed(fc.total),`${aed(fc.monthly)} monthly · ${aed(fc.yearShare)} yearly ÷12 · ${aed(fc.loanM)} loans`),
+    tile("Upcoming · 30 days",aed(upT),up.length?`${up.length} payment${up.length>1?"s":""}${over?` · <span class="neg">${over} overdue</span>`:""}`:"Nothing due"),
+    tile("Trucks",String(S.trucks.length),S.trucks.length?`${earning} earning this month`:"Add on the Trucks page"),
+    tile("Fleet expansion",{yes:"Ready now",wait:A.c.wait!=null?`~${A.c.wait} months`:"Save first",no:"Not yet",info:"Not set up"}[A.cls],`<button class="link" data-go="plan">Open plan</button>`,"state "+A.cls)
+  ].join("");
+  // alerts
+  const al=[];
+  if(S.pending.length)al.push(["info",`<b>${S.pending.length} entr${S.pending.length>1?"ies":"y"}</b> from your team waiting for approval.`,"records","Review"]);
+  const od=up.filter(u=>u.days!=null&&u.days<0);if(od.length)al.push(["bad",`<b>Overdue:</b> ${od.map(u=>esc(u.name)).join(", ")}`,"trucks","View"]);
+  const bud=budgetRows(thisMonth()).filter(r=>r.limit&&r.spent>=r.limit*.8);
+  if(bud.length)al.push([bud.some(r=>r.spent>r.limit)?"bad":"",`<b>Budget:</b> ${bud.map(r=>`${esc(r.cat)} ${Math.round(r.spent/r.limit*100)}%`).join(", ")}`,"budgets","Budgets"]);
+  if(S.entries.length>5&&(!S.meta.lastExport||dayDiff(S.meta.lastExport)<-30))al.push(["",`<b>Backup:</b> ${S.meta.lastExport?"last Excel export was "+dNice(S.meta.lastExport):"you haven't exported to Excel yet"}. Keep a copy every month.`,null,"Export now","export"]);
+  $("#homeAlerts").innerHTML=al.map(([c,t,g,b,act])=>`<div class="alert ${c}"><span>${t}</span>${act?`<button class="btn sm ghost" data-act="${act}">${b}</button>`:`<button class="btn sm ghost" data-go="${g}">${b}</button>`}</div>`).join("");
+  // upcoming
+  $("#upTotal").textContent=up.length?aed(upT):"";
+  $("#upList").innerHTML=up.length?`<table><tbody>${up.slice(0,10).map(u=>`<tr><td class="num">${u.date?dNice(u.date):esc(u.when)}</td><td><b>${esc(u.name)}</b>${u.sub?`<span class="sub">${esc(u.sub)}</span>`:""}</td><td class="r num">${u.amount?aed(u.amount):'<span class="mut">—</span>'}</td><td class="r"><span class="pill ${u.days!=null&&u.days<0?"over":u.days!=null&&u.days<=7?"soon":"ok"}">${u.days==null?"Soon":u.days<0?"Overdue":u.days===0?"Today":u.days+"d"}</span></td></tr>`).join("")}</tbody></table>`:`<p class="empty">Nothing due in the next 30 days.</p>`;
+  $("#readyCard").innerHTML=`<h3>Fleet expansion readiness</h3><div class="verdict ${A.cls}"><div class="k">${VERDICT_K[A.cls]}</div><div class="h">${A.head}</div><p>${A.sub}</p></div><button class="btn ghost sm" style="margin-top:12px" data-go="plan">Open the plan</button>`;
+  // chart
+  $("#homeChart").innerHTML=monthChart([...Array(12)].map((_,i)=>addM(ui.month,i-11)),ui.month);
+  // categories with budgets
+  const cats=byCat(list,"out"),max=Math.max(1,...cats.map(c=>c[1]));
+  $("#catTitle").textContent="Spending · "+pl;
+  $("#catBars").innerHTML=cats.length?cats.slice(0,9).map(([k,v])=>{const lim=ui.period==="month"?S.budgets[k]:0;return`<div class="bar"><span>${esc(k)}</span><span class="track"><i class="spend ${lim&&v>lim?"over":""}" style="width:${v/max*100}%"></i>${lim?`<b style="left:${Math.min(100,lim/max*100)}%" title="Budget ${aed(lim)}"></b>`:""}</span><span class="num">${aed(v)}</span></div>`}).join(""):`<p class="empty">No spending in ${esc(pl)}.</p>`;
+  // week
+  const wk=S.entries.filter(e=>e.date>=daysAgo(6)&&e.date<=today()),W=totals(wk),nextW=up.filter(u=>u.days!=null&&u.days<=7);
+  $("#weekCard").innerHTML=`<dl class="kv"><dt>Money in</dt><dd class="pos">${aed(W.inc)}</dd><dt>Money out</dt><dd class="neg">${aed(W.exp)}</dd><dt>Result</dt><dd>${aed(W.profit)}</dd><dt>Due next 7 days</dt><dd>${aed(sum(nextW,u=>u.amount||0))}</dd></dl>`;
+  // accounts mini
+  $("#acctMini").innerHTML=C.set?`<dl class="kv">${C.list.map(a=>{const b=acctBalance(a);return`<dt>${esc(a.name)}</dt><dd class="${b<0?"neg":""}">${aed(b)}</dd>`}).join("")}</dl>`:`<p class="note">Set up your accounts above.</p>`;
+  $("#goalMini").innerHTML=goalHTML(true);
+  // trucks
+  const days=ui.period==="month"?(ui.month===thisMonth()?new Date().getDate():new Date(...ui.month.split("-").map(Number),0).getDate()):365;
+  const rows=truckStats(list,days).filter(r=>r.inc||r.exp||r.plate!==NO_TRUCK);
+  $("#truckTitle").textContent="Profit by truck · "+pl;
+  $("#truckProfit").innerHTML=rows.length?`<table><thead><tr><th>Truck</th><th class="r">In</th><th class="r">Out</th><th class="r">Profit</th><th class="r">Cost / day</th></tr></thead><tbody>${rows.map(r=>`<tr class="${r.plate!==NO_TRUCK?"click":""}" data-truck="${esc(r.plate)}"><td><b>${esc(r.plate)}</b>${r.plate===NO_TRUCK?'<span class="sub">Office, rent, shared costs</span>':""}</td><td class="r num">${aed(r.inc)}</td><td class="r num">${aed(r.exp)}</td><td class="r num ${r.profit<0?"neg":"pos"}"><b>${aed(r.profit)}</b></td><td class="r num">${aed(r.perDay)}</td></tr>`).join("")}</tbody></table>`:`<p class="empty">Add trucks and tag entries with them.</p>`;
+}
+document.addEventListener("click",e=>{const tr=e.target.closest("tr[data-truck]");if(tr&&tr.dataset.truck!==NO_TRUCK){ui.truck=tr.dataset.truck;go("trucks");setTimeout(()=>$("#truckDetail").scrollIntoView({block:"start"}),50)}});
+$$("#periodSeg button").forEach(b=>b.onclick=()=>{ui.period=b.dataset.v;$$("#periodSeg button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));$("#periodMonth").hidden=ui.period==="all";renderHome()});
+$("#periodMonth").value=ui.month;$("#periodMonth").onchange=e=>{ui.month=e.target.value||thisMonth();renderHome()};
+$("#setupForm").addEventListener("submit",async e=>{e.preventDefault();const t=today(),bank=Number($("#su-bank").value)||0,c=Number($("#su-cash").value)||0;
+  await write(()=>db.doc("accounts/bank").set({name:"Bank",kind:"bank",opening:bank,openingDate:t,order:1}));
+  await write(()=>db.doc("accounts/cash").set({name:"Cash in hand",kind:"cash",opening:c,openingDate:t,order:2}),"Accounts saved");log("Set up bank and cash accounts")});
+
+function monthChart(months,hl){
+  const data=months.map(m=>totals(inMonth(m))),W=600,H=230,pl=48,pr=8,pt=10,pb=26;
+  const hi=niceMax(Math.max(1000,...data.map(d=>Math.max(d.inc,d.exp)))),lo=Math.min(0,...data.map(d=>d.profit)),y=v=>pt+(H-pt-pb)*(1-(v-lo)/(hi-lo));
+  const gw=(W-pl-pr)/months.length,bw=Math.min(16,gw/3);let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Money in, out and profit by month">`;
+  for(let i=0;i<=4;i++){const v=lo+(hi-lo)*i/4;s+=`<line x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${pl-6}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="var(--muted)">${shortN(v)}</text>`}
+  const pts=[];data.forEach((d,i)=>{const cx=pl+gw*i+gw/2,cur=months[i]===hl;
+    s+=`<rect x="${cx-bw-1}" y="${y(d.inc)}" width="${bw}" height="${Math.max(0,y(0)-y(d.inc))}" rx="2" fill="var(--good)" opacity="${cur?1:.75}"><title>${mName(months[i])} in ${aed(d.inc)}</title></rect><rect x="${cx+1}" y="${y(d.exp)}" width="${bw}" height="${Math.max(0,y(0)-y(d.exp))}" rx="2" fill="var(--bad)" opacity="${cur?1:.75}"><title>${mName(months[i])} out ${aed(d.exp)}</title></rect>`;
+    if(i%(months.length>6?2:1)===0||cur)s+=`<text x="${cx}" y="${H-8}" text-anchor="middle" font-size="11" fill="${cur?"var(--ink)":"var(--muted)"}" font-weight="${cur?800:400}">${mName(months[i])}</text>`;pts.push([cx,y(d.profit)])});
+  s+=`<line x1="${pl}" x2="${W-pr}" y1="${y(0)}" y2="${y(0)}" stroke="var(--muted)"/><polyline points="${pts.map(p=>p.join(",")).join(" ")}" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round"/>`;
+  pts.forEach((p,i)=>s+=`<circle cx="${p[0]}" cy="${p[1]}" r="${months[i]===hl?5:3}" fill="var(--accent)" stroke="var(--surface)" stroke-width="1.5"><title>Profit ${aed(data[i].profit)}</title></circle>`);
+  return s+"</svg>";
+}
+
+/* ================= ADD ================= */
+function setType(t){ui.type=t;$$("#typeSeg button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v===t)));
+  $$(".t-io").forEach(el=>el.hidden=t==="transfer");$$(".t-tr").forEach(el=>el.hidden=t!=="transfer");
+  $("#a-acctL").firstChild.textContent=t==="in"?"Into account":"Paid from";$("#a-partyL").firstChild.textContent=t==="in"?"Received from":"Paid to";
+  if(!isManager)$("#a-acctL").hidden=!(S.staffAccts||[]).length;
+  fillSelects(true);toggleFuel()}
+function toggleFuel(){$$(".t-fuel").forEach(el=>el.hidden=!(ui.type==="out"&&$("#a-cat").value==="Diesel"))}
+$$("#typeSeg button").forEach(b=>b.onclick=()=>setType(b.dataset.v));
+$("#a-cat").onchange=toggleFuel;
+$("#a-date").value=today();
+function renderQuick(){
+  const seen=new Map();
+  for(const e of S.entries.slice().sort((a,b)=>(b.createdAt||0)-(a.createdAt||0))){if(!isFlow(e)||e.src)continue;const k=[e.type,e.category,e.truck,e.party].join("|");if(!seen.has(k))seen.set(k,e);if(seen.size>=8)break}
+  $("#quickCard").hidden=!seen.size;
+  $("#quick").innerHTML=[...seen.values()].map((e,i)=>`<button type="button" class="chip" data-q="${i}">${e.type==="in"?"＋":"−"} ${esc(e.category)}${e.truck?` <small>${esc(e.truck)}</small>`:""}${e.party?` <small>${esc(e.party)}</small>`:""}</button>`).join("");
+  $("#quick")._items=[...seen.values()];
+}
+$("#quick").addEventListener("click",e=>{const b=e.target.closest("[data-q]");if(!b)return;const q=$("#quick")._items[b.dataset.q];setType(q.type);
+  $("#a-cat").value=q.category;$("#a-truck").value=q.truck||"";$("#a-party").value=q.party||"";if(q.account)$("#a-acct").value=q.account;$("#a-amount").value=q.amount;$("#a-date").value=today();toggleFuel();$("#a-amount").focus();$("#a-amount").select()});
+$("#addForm").addEventListener("submit",async ev=>{ev.preventDefault();
+  const amount=Number($("#a-amount").value);if(!(amount>0)){$("#addMsg").textContent="Enter an amount above zero.";return}
+  const e={type:ui.type,date:$("#a-date").value||today(),amount,note:$("#a-note").value.trim(),createdAt:Date.now()};if(myId)e.by=myId;
+  if(ui.type==="transfer"){e.account=$("#a-from").value;e.toAccount=$("#a-to").value;e.category="Transfer";if(!e.account||!e.toAccount||e.account===e.toAccount){$("#addMsg").textContent="Pick two different accounts.";return}}
+  else{e.category=$("#a-cat").value;e.account=$("#a-acct").value||"";e.truck=$("#a-truck").value;e.party=$("#a-party").value.trim();
+    if(e.category==="Diesel"){const km=Number($("#a-km").value),l=Number($("#a-litres").value);if(km>0)e.km=km;if(l>0)e.litres=l}}
+  $("#addBtn").disabled=true;
+  const f=$("#a-receipt").files[0];
+  if(f&&assets){$("#addMsg").textContent="Uploading receipt…";try{const u=await assets.upload(f);e.receipt={id:u.id,url:u.url}}catch(err){$("#addBtn").disabled=false;$("#addMsg").textContent=err?.code==="too_large"?"File too big (max 20 MB).":"Couldn't upload the receipt. Try again.";return}}
+  const ok=await write(()=>db.collection(isManager?"entries":"submissions").add(e),isManager?"Saved":"Sent to the office");
+  $("#addBtn").disabled=false;
+  if(ok){["#a-amount","#a-note","#a-km","#a-litres","#a-receipt"].forEach(s=>$(s).value="");$("#addMsg").textContent=`Saved ${aed(amount)} · ${e.category}`;
+    if(isManager)log(`Added ${e.type==="in"?"money in":e.type==="out"?"money out":"transfer"} ${aed(amount)} · ${e.category}`);
+    else{const m=ls("kft2-sent")||[];m.unshift({date:e.date,cat:e.category,amount,truck:e.truck});ls("kft2-sent",m.slice(0,30));renderMySent()}
+    $("#a-amount").focus()}
+});
+function renderMySent(){const m=ls("kft2-sent")||[];$("#mySent").innerHTML=m.length?`<table><tbody>${m.map(x=>`<tr><td class="num">${esc(x.date)}</td><td>${esc(x.cat)}</td><td>${esc(x.truck||"")}</td><td class="r num">${aed(x.amount)}</td></tr>`).join("")}</tbody></table>`:`<p class="empty">Nothing sent yet.</p>`}
+
+/* ================= RECORDS ================= */
+function acctName(id){return S.accounts.find(a=>a.id===id)?.name||(S.staffAccts||[]).find(a=>a.id===id)?.name||""}
+function entryDetail(e){
+  const bits=[];if(e.party)bits.push(esc(e.party));if(e.type==="transfer")bits.push(`${esc(acctName(e.account))} → ${esc(acctName(e.toAccount))}`);else if(e.account)bits.push(esc(acctName(e.account)));
+  if(e.km)bits.push(NF.format(e.km)+" km"+(e.litres?" · "+NF2.format(e.litres)+" L":""));if(e.note)bits.push(esc(e.note));
+  if(e.receipt?.url)bits.push(`<a href="${esc(e.receipt.url)}" target="_blank" rel="noopener">Receipt</a>`);
+  if(e.by&&e.by!==myId)bits.push("by "+esc(S.names[e.by]?.name||"team member"));
+  return bits.join(" · ");
+}
+function srcPill(e){return e.src?`<span class="pill">${{fixed:"Monthly",yearly:"Yearly",loan:"Loan"}[e.src.kind]}</span>`:""}
+function recFiltered(){
+  const q=$("#f-q").value.trim().toLowerCase(),t=$("#f-type").value,m=$("#f-month").value,a=$("#f-acct").value,tr=$("#f-truck").value;
+  return S.entries.filter(e=>(!t||e.type===t)&&(!m||mOf(e.date)===m)&&(!a||e.account===a||e.toAccount===a||(!e.account&&a===defaultAcct()))&&(!tr||(e.truck||NO_TRUCK)===tr)&&
+    (!q||[e.category,e.party,e.note,e.truck,String(e.amount),acctName(e.account)].join(" ").toLowerCase().includes(q))).sort((x,y)=>(y.date||"").localeCompare(x.date||"")||(y.createdAt||0)-(x.createdAt||0));
+}
+function renderRecords(){
+  renderPending("#pendingList");$("#pendingCard").hidden=!S.pending.length;
+  const L=recFiltered(),T=totals(L);
+  $("#recSummary").innerHTML=`<span>${L.length} entr${L.length===1?"y":"ies"}</span><span>In <b class="pos num">${aed(T.inc)}</b> · Out <b class="neg num">${aed(T.exp)}</b></span>`;
+  $("#recList").innerHTML=L.length?`<table><thead><tr><th>Date</th><th>What</th><th>Truck</th><th class="r">Amount</th><th></th></tr></thead><tbody>${L.slice(0,400).map(e=>`<tr>
+    <td class="num">${esc(e.date)}</td>
+    <td><span class="pill ${e.type==="in"?"in":e.type==="out"?"out":"tr"}">${e.type==="in"?"In":e.type==="out"?"Out":"Transfer"}</span> ${srcPill(e)} <b>${esc(e.category)}</b><span class="sub">${entryDetail(e)}</span></td>
+    <td>${esc(e.truck||"—")}</td><td class="r num"><b class="${e.type==="in"?"pos":e.type==="out"?"":"mut"}">${e.type==="out"?"−":""}${aed(e.amount)}</b></td>
+    <td class="acts" data-id="${esc(e.id)}"><button class="btn sm ghost" data-a="del">Delete</button></td></tr>`).join("")}</tbody></table>${L.length>400?'<p class="note">Showing 400. Narrow the filter to see more.</p>':""}`:`<p class="empty">${S.entries.length?"Nothing matches.":"No entries yet. Tap Add to record your first one."}</p>`;
+}
+["#f-q","#f-type","#f-month","#f-acct","#f-truck"].forEach(s=>$(s).addEventListener("input",renderRecords));
+$("#recList").addEventListener("click",async ev=>{const b=ev.target.closest("button");if(!b)return;const cell=b.parentElement,id=cell.dataset.id;
+  if(b.dataset.a==="del")cell.innerHTML=`<span class="mut">Delete?</span> <button class="btn sm danger" data-a="yes">Yes</button> <button class="btn sm ghost" data-a="no">No</button>`;
+  else if(b.dataset.a==="no")renderRecords();else if(b.dataset.a==="yes")await deleteEntry(id)});
+async function deleteEntry(id){
+  const e=S.entries.find(x=>x.id===id);if(!e)return;
+  if(e.src){const coll=e.src.kind==="loan"?"loans":"fixed",item=(e.src.kind==="loan"?S.loans:S.fixed).find(x=>x.id===e.src.id);
+    if(item){const sk=new Set(item.skipped||[]);sk.add(String(e.src.period));await write(()=>db.doc(coll+"/"+item.id).update({skipped:[...sk]}))}}
+  if(e.receipt?.id&&assets){try{await assets.delete(e.receipt.id)}catch(x){}}
+  if(await write(()=>db.doc("entries/"+id).delete(),"Deleted"))log(`Deleted ${e.category} ${aed(e.amount)} (${e.date})`);
+}
+function renderPending(sel){
+  $(sel).innerHTML=S.pending.length?`<table><tbody>${S.pending.slice().sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)).map(e=>`<tr><td class="num">${esc(e.date)}</td><td><span class="pill ${e.type==="in"?"in":"out"}">${e.type==="in"?"In":"Out"}</span> <b>${esc(e.category)}</b><span class="sub">${entryDetail(e)}</span></td><td>${esc(e.truck||"—")}</td><td class="r num"><b>${aed(e.amount)}</b></td><td class="acts" data-id="${esc(e.id)}"><button class="btn sm" data-p="ok">Approve</button> <button class="btn sm ghost" data-p="no">Reject</button></td></tr>`).join("")}</tbody></table>`:`<p class="empty">Nothing waiting.</p>`;
+}
+document.addEventListener("click",async ev=>{const b=ev.target.closest("[data-p]");if(!b)return;const id=b.parentElement.dataset.id,e=S.pending.find(x=>x.id===id);if(!e)return;b.disabled=true;
+  const{id:_,...body}=e;
+  if(b.dataset.p==="ok"){if(!body.account)body.account=defaultAcct();if(await write(()=>db.doc("entries/"+id).set(body))){await write(()=>db.doc("submissions/"+id).delete(),"Approved");log(`Approved ${e.category} ${aed(e.amount)} from ${S.names[e.by]?.name||"team"}`)}}
+  else{if(e.receipt?.id&&assets){try{await assets.delete(e.receipt.id)}catch(x){}}await write(()=>db.doc("submissions/"+id).delete(),"Rejected");log(`Rejected ${e.category} ${aed(e.amount)}`)}});
+
+/* ================= EXPORT ================= */
+const libs={};function loadScript(src){return libs[src]||(libs[src]=new Promise((ok,no)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=()=>{delete libs[src];no()};document.head.appendChild(s)}))}
+async function saveFile(name,data){if(!downloads){toast("Saving files needs the page open on claude.ai.");return false}try{await downloads.save({filename:name,data});toast("Saved "+name);return true}catch(e){if(e?.code!=="declined")toast("Couldn't save the file.");return false}}
+async function exportExcel(){
+  try{await loadScript("https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js")}catch(e){return toast("Couldn't load Excel tools. Check your connection.")}
+  const wb=XLSX.utils.book_new(),add=(rows,n)=>XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(rows.length?rows:[{Note:"No data"}]),n);
+  add(S.entries.slice().sort((a,b)=>(a.date||"").localeCompare(b.date||"")).map(e=>({Date:e.date,Type:{in:"Money in",out:"Money out",transfer:"Transfer"}[e.type],Category:e.category,"Amount (AED)":e.amount,Account:acctName(e.account),"To account":e.type==="transfer"?acctName(e.toAccount):"",Truck:e.truck||"",Party:e.party||"","Odometer km":e.km||"",Litres:e.litres||"",Note:e.note||"",Auto:e.src?.kind||"",Receipt:e.receipt?.url?new URL(e.receipt.url,location.href).href:""})),"Records");
+  const ms=[...new Set(S.entries.map(e=>mOf(e.date)))].filter(Boolean).sort();
+  add(ms.map(m=>{const t=totals(inMonth(m));return{Month:m,"Income":t.inc,"Expenses":t.exp,"Profit":t.profit}}),"Monthly");
+  add(truckStats(S.entries).map(r=>({Truck:r.plate,Income:r.inc,Expenses:r.exp,Profit:r.profit,Repairs:r.repair,Diesel:r.fuel})),"Trucks");
+  add(S.accounts.map(a=>({Account:a.name,Type:a.kind,"Balance (AED)":Math.round(acctBalance(a)*100)/100})),"Accounts");
+  add(S.loans.map(l=>{const s=loanState(l);return{Loan:l.name,Truck:l.truck||"",Instalment:l.inst,"Months left":s.left,"Balance left":s.balance,"Ends":s.end}}),"Loans");
+  const ok=await saveFile(`KFT-Money-${today()}.xlsx`,new Blob([XLSX.write(wb,{type:"array",bookType:"xlsx"})],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}));
+  if(ok){await write(()=>db.doc("meta/main").set({...S.meta,lastExport:today()}));log("Exported to Excel")}
+}
+$("#exportBtn").onclick=exportExcel;$("#exportBtn2").onclick=exportExcel;
+document.addEventListener("click",e=>{if(e.target.closest('[data-act="export"]'))exportExcel()});
+
+/* ================= ACCOUNTS ================= */
+function renderAccounts(){
+  const C=cash(),m=thisMonth(),byKind=k=>sum(C.list.filter(a=>a.kind===k),acctBalance);
+  $("#acctTiles").innerHTML=[["Total available",aed(C.total),"hero"],["Bank",aed(byKind("bank")),""],["Cash in hand",aed(byKind("cash")),""],["With drivers",aed(byKind("petty")),""]].map(([l,v,c])=>`<div class="tile ${c}"><span class="l">${l}</span><span class="v">${v}</span></div>`).join("");
+  $("#acctList").innerHTML=S.accounts.length?`<table><thead><tr><th>Account</th><th>Type</th><th class="r">Balance</th><th>Counted from</th><th></th></tr></thead><tbody>${S.accounts.map(a=>{const b=acctBalance(a);return`<tr><td><b>${esc(a.name)}</b>${a.archived?' <span class="pill">Hidden</span>':""}</td><td>${{bank:"Bank",cash:"Cash",petty:"Driver petty cash"}[a.kind]||a.kind}</td><td class="r num ${b<0?"neg":""}"><b>${aed(b)}</b></td><td class="num">${dNice(a.openingDate)}<span class="sub">opening ${aed(a.opening)}</span></td>
+    <td class="acts" data-id="${esc(a.id)}"><button class="btn sm ghost" data-ac="fix">Correct balance</button> <button class="btn sm ghost" data-ac="hide">${a.archived?"Show":"Hide"}</button></td></tr>`}).join("")}</tbody></table>`:`<p class="empty">No accounts yet. Use the form below or the setup card on the dashboard.</p>`;
+  const petty=S.accounts.filter(a=>a.kind==="petty");
+  $("#pettyList").innerHTML=petty.length?`<table><thead><tr><th>Driver</th><th class="r">Given</th><th class="r">Spent</th><th class="r">Returned</th><th class="r">Holding now</th></tr></thead><tbody>${petty.map(a=>{const L=inMonth(m);const given=sum(L.filter(e=>e.type==="transfer"&&e.toAccount===a.id),e=>e.amount),ret=sum(L.filter(e=>e.type==="transfer"&&e.account===a.id),e=>e.amount),spent=sum(L.filter(e=>e.type==="out"&&e.account===a.id),e=>e.amount);
+    return`<tr><td><b>${esc(a.name)}</b></td><td class="r num">${aed(given)}</td><td class="r num">${aed(spent)}</td><td class="r num">${aed(ret)}</td><td class="r num"><b>${aed(acctBalance(a))}</b></td></tr>`}).join("")}</tbody></table>`:`<p class="note">Add a “Driver petty cash” account for each driver who carries company cash.</p>`;
+}
+$("#acctList").addEventListener("click",async ev=>{const b=ev.target.closest("button");if(!b)return;const cell=b.parentElement,id=cell.dataset.id,a=S.accounts.find(x=>x.id===id);if(!a)return;
+  if(b.dataset.ac==="hide")await write(()=>db.doc("accounts/"+id).update({archived:!a.archived}));
+  else if(b.dataset.ac==="fix")cell.innerHTML=`<input type="number" step="0.01" value="${Math.round(acctBalance(a)*100)/100}" style="width:130px;display:inline-block" aria-label="Actual balance today"> <button class="btn sm" data-ac="save">Save</button> <button class="btn sm ghost" data-ac="cancel">Cancel</button>`;
+  else if(b.dataset.ac==="cancel")renderAccounts();
+  else if(b.dataset.ac==="save"){const v=Number(cell.querySelector("input").value);if(await write(()=>db.doc("accounts/"+id).update({opening:v,openingDate:today()}),"Balance corrected"))log(`Corrected ${a.name} balance to ${aed(v)}`)}});
+$("#acctForm").addEventListener("submit",async e=>{e.preventDefault();const a={name:$("#ac-name").value.trim(),kind:$("#ac-kind").value,opening:Number($("#ac-open").value)||0,openingDate:today(),order:Date.now()};
+  if(await write(()=>db.collection("accounts").add(a),"Account added")){log("Added account "+a.name);$("#ac-name").value="";$("#ac-open").value="0"}});
+
+/* ================= FIXED COSTS & LOANS ================= */
+function renderCosts(){
+  const fc=fixedCosts();
+  $("#costTiles").innerHTML=[["Monthly payments",aed(fc.monthly),fc.nMon+" active"],["Yearly ÷ 12",aed(fc.yearShare),aed(fc.yearTotal)+" a year"],["Loan instalments",aed(fc.loanM),fc.nLoan+" running"],["Total fixed / month",aed(fc.total),"Used on dashboard and plan","hero"]].map(([l,v,s,c=""])=>`<div class="tile ${c}"><span class="l">${l}</span><span class="v">${v}</span><span class="s">${s}</span></div>`).join("");
+  const acts=(f,coll)=>`<td class="acts" data-id="${esc(f.id)}" data-c="${coll}"><button class="btn sm ghost" data-f="toggle">${f.active===false?"Resume":"Pause"}</button> <button class="btn sm ghost" data-f="del">Delete</button></td>`;
+  const mon=S.fixed.filter(f=>f.freq==="month").sort((a,b)=>b.amount-a.amount),yr=S.fixed.filter(f=>f.freq==="year").sort((a,b)=>b.amount-a.amount);
+  $("#monthlyList").innerHTML=mon.length?`<table><thead><tr><th>Name</th><th>Category</th><th>Truck</th><th class="r">Amount</th><th>Next</th><th></th></tr></thead><tbody>${mon.map(f=>`<tr><td><b>${esc(f.name)}</b>${f.active===false?' <span class="pill">Paused</span>':""}</td><td>${esc(f.category)}</td><td>${esc(f.truck||"—")}</td><td class="r num">${aed(f.amount)}</td><td class="num">${dNice(nextMonthly(f))}</td>${acts(f,"fixed")}</tr>`).join("")}</tbody><tfoot><tr><td colspan="3">Total</td><td class="r num">${aed(fc.monthly)}</td><td colspan="2"></td></tr></tfoot></table>`:`<p class="empty">No monthly costs yet.</p>`;
+  $("#yearlyList").innerHTML=yr.length?`<table><thead><tr><th>Name</th><th>Category</th><th class="r">Per year</th><th class="r">Per month</th><th>Next payment</th><th></th></tr></thead><tbody>${yr.map(f=>{const n=nextYearly(f),d=dayDiff(n);return`<tr><td><b>${esc(f.name)}</b>${f.truck?`<span class="sub">${esc(f.truck)}</span>`:""}${f.active===false?' <span class="pill">Paused</span>':""}</td><td>${esc(f.category)}</td><td class="r num">${aed(f.amount)}</td><td class="r num"><b>${aed(f.amount/12)}</b></td><td class="num">${dNice(n)} <span class="pill ${d<=30?"soon":"ok"}">${d}d</span></td>${acts(f,"fixed")}</tr>`}).join("")}</tbody><tfoot><tr><td colspan="2">Total</td><td class="r num">${aed(fc.yearTotal)}</td><td class="r num">${aed(fc.yearShare)}</td><td colspan="2"></td></tr></tfoot></table>`:`<p class="empty">No yearly costs yet. Add trade licence, insurance, registration and visas.</p>`;
+  $("#loanList").innerHTML=S.loans.length?`<table><thead><tr><th>Loan</th><th class="r">Instalment</th><th class="r">Left to pay</th><th>Progress</th><th>Ends</th><th></th></tr></thead><tbody>${S.loans.map(l=>{const s=loanState(l),tot=l.months||1,paid=tot-s.left;return`<tr><td><b>${esc(l.name)}</b><span class="sub">${esc([l.lender,l.truck].filter(Boolean).join(" · "))}</span></td><td class="r num">${aed(l.inst)}</td><td class="r num"><b>${aed(s.balance)}</b><span class="sub">${s.left} months</span></td><td style="min-width:120px"><span class="track meter"><i style="width:${paid/tot*100}%"></i></span><span class="sub">${paid} of ${tot} paid</span></td><td class="num">${mName(mOf(s.end),true)}<span class="sub">then +${aed(l.inst)}/month profit</span></td>${acts(l,"loans")}</tr>`}).join("")}</tbody></table>`:`<p class="empty">No loans yet. Instalments are recorded automatically and the balance counts down.</p>`;
+}
+$("#v-costs").addEventListener("click",async ev=>{const b=ev.target.closest("[data-f]");if(!b)return;const cell=b.parentElement,id=cell.dataset.id,coll=cell.dataset.c,item=(coll==="loans"?S.loans:S.fixed).find(x=>x.id===id);if(!item)return;
+  if(b.dataset.f==="toggle"){await write(()=>db.doc(coll+"/"+id).update(item.active===false?{active:true,start:thisMonth(),startDate:today()}:{active:false}),item.active===false?"Resumed":"Paused");log(`${item.active===false?"Resumed":"Paused"} ${item.name}`)}
+  else if(b.dataset.f==="del")cell.innerHTML=`<span class="mut">Delete? Past entries stay.</span> <button class="btn sm danger" data-f="yes">Yes</button> <button class="btn sm ghost" data-f="no">No</button>`;
+  else if(b.dataset.f==="no")renderCosts();
+  else if(b.dataset.f==="yes"){await write(()=>db.doc(coll+"/"+id).delete(),"Deleted");log("Deleted "+item.name)}});
+$("#mForm").addEventListener("submit",async e=>{e.preventDefault();const f={freq:"month",name:$("#m-name").value.trim(),category:$("#m-cat").value,amount:Number($("#m-amt").value),truck:$("#m-truck").value,account:$("#m-acct").value,day:Math.min(28,Math.max(1,Number($("#m-day").value)||1)),start:thisMonth(),startDate:today(),active:true,skipped:[],createdAt:Date.now()};
+  if(!(f.amount>0))return toast("Enter an amount above zero.");if(await write(()=>db.collection("fixed").add(f),"Monthly cost added")){log("Added monthly cost "+f.name);["#m-name","#m-amt"].forEach(s=>$(s).value="")}});
+const NAME_CAT=[[/trade\s*licen[cs]e/i,"Trade licence renewal"],[/insurance/i,"Insurance"],[/rta|registration|mulkiya|permit/i,"RTA registration & permits"],[/visa|emirates id|labour/i,"Visa & labour"],[/rent/i,"Office & rent"]];
+$("#y-name").addEventListener("change",()=>{const h=NAME_CAT.find(([r])=>r.test($("#y-name").value));if(h)$("#y-cat").value=h[1]});
+$("#y-amt").addEventListener("input",()=>{const v=Number($("#y-amt").value);$("#ySplit").textContent=v>0?`Adds ${aed(v/12)} to your monthly fixed costs.`:""});
+$("#yForm").addEventListener("submit",async e=>{e.preventDefault();const f={freq:"year",name:$("#y-name").value.trim(),category:$("#y-cat").value,amount:Number($("#y-amt").value),truck:$("#y-truck").value,account:$("#y-acct").value,date:$("#y-date").value,active:true,skipped:[],createdAt:Date.now()};
+  if(!(f.amount>0)||!f.date)return toast("Enter the amount and next payment date.");if(await write(()=>db.collection("fixed").add(f),"Yearly cost added")){log("Added yearly cost "+f.name);["#y-name","#y-amt","#y-date"].forEach(s=>$(s).value="");$("#ySplit").textContent=""}});
+$("#lForm").addEventListener("submit",async e=>{e.preventDefault();const l={name:$("#l-name").value.trim(),lender:$("#l-lender").value.trim(),truck:$("#l-truck").value,inst:Number($("#l-inst").value),months:Number($("#l-months").value),paidBefore:Number($("#l-paid").value)||0,next:$("#l-next").value,account:$("#l-acct").value,active:true,skipped:[],createdAt:Date.now()};
+  if(!(l.inst>0)||!(l.months>0)||!l.next)return toast("Fill in instalment, months and next date.");if(l.paidBefore>=l.months)return toast("Months already paid must be less than total months.");
+  if(await write(()=>db.collection("loans").add(l),"Loan added")){log("Added loan "+l.name);["#l-name","#l-lender","#l-inst","#l-months","#l-next"].forEach(s=>$(s).value="");$("#l-paid").value="0"}});
+
+/* ================= AUTO-RECORDING ================= */
+let autoBusy=false;
+async function runAuto(){
+  if(!isManager||!db||autoBusy||!["entries","fixed","loans"].every(k=>loaded[k]))return;autoBusy=true;
+  try{
+    const ids=new Set(S.entries.map(e=>e.id)),t=today(),cm=thisMonth(),mk=(id,e)=>ids.has(id)?null:db.doc("entries/"+id).set(e).then(()=>ids.add(id)).catch(()=>{});
+    for(const f of S.fixed){if(f.active===false)continue;
+      if(f.freq==="month"){let m=f.start&&f.start>addM(cm,-12)?f.start:addM(cm,-12);
+        for(;m<=cm;m=addM(m,1)){const d=`${m}-${String(f.day).padStart(2,"0")}`;if(d>t||(f.startDate&&d<f.startDate&&m!==f.start)||(f.skipped||[]).includes(m))continue;
+          await mk(`fx_${f.id}_${m}`,{type:"out",date:d,amount:f.amount,category:f.category,truck:f.truck||"",account:f.account||"",party:f.name,note:"",src:{kind:"fixed",id:f.id,period:m},createdAt:Date.now()})}}
+      else if(f.date){const md=f.date.slice(5);for(let y=Number(f.date.slice(0,4));y<=Number(t.slice(0,4));y++){const d=`${y}-${md}`;if(d<f.date||d>t||(f.skipped||[]).includes(String(y)))continue;
+          await mk(`yr_${f.id}_${y}`,{type:"out",date:d,amount:f.amount,category:f.category,truck:f.truck||"",account:f.account||"",party:f.name,note:"",src:{kind:"yearly",id:f.id,period:String(y)},createdAt:Date.now()})}}}
+    for(const l of S.loans){if(l.active===false)continue;const total=Math.max(0,l.months-(l.paidBefore||0));
+      for(let k=0;k<total;k++){const d=addMonthsDate(l.next,k);if(d>t)break;if((l.skipped||[]).includes(String(k)))continue;
+        await mk(`ln_${l.id}_${k}`,{type:"out",date:d,amount:l.inst,category:"Truck loan instalment",truck:l.truck||"",account:l.account||"",party:l.lender||l.name,note:l.name,src:{kind:"loan",id:l.id,period:String(k)},createdAt:Date.now()})}}
+  }finally{autoBusy=false}
+}
+
+/* ================= BUDGETS ================= */
+function budgetRows(m){const L=inMonth(m);return OUT_CATS.filter(c=>c!=="Owner withdrawal").map(c=>({cat:c,limit:Number(S.budgets[c])||0,spent:sum(L.filter(e=>e.type==="out"&&e.category===c),e=>e.amount)}))}
+function renderBudgets(){
+  if(document.activeElement?.closest?.("#budList"))return;
+  const m=$("#budMonth").value||thisMonth(),rows=budgetRows(m),set=rows.filter(r=>r.limit),tl=sum(set,r=>r.limit),ts=sum(set,r=>r.spent),dim=new Date(...m.split("-").map(Number),0).getDate(),dayN=m===thisMonth()?new Date().getDate():dim;
+  $("#budTiles").innerHTML=[["Budgeted",aed(tl),set.length+" categories"],["Spent",aed(ts),tl?Math.round(ts/tl*100)+"% of budget":""],["Left",aed(tl-ts),tl-ts<0?"Over budget":"",tl-ts<0?"neg":""],["Month progress",Math.round(dayN/dim*100)+"%",`Day ${dayN} of ${dim}`]].map(([l,v,s,c=""])=>`<div class="tile"><span class="l">${l}</span><span class="v ${c}">${v}</span><span class="s">${s}</span></div>`).join("");
+  $("#budList").innerHTML=`<table><thead><tr><th>Category</th><th style="width:140px">Monthly budget</th><th class="r">Spent</th><th style="min-width:140px">Used</th><th class="r">Left</th></tr></thead><tbody>${rows.map(r=>{const p=r.limit?r.spent/r.limit:0;return`<tr><td><b>${esc(r.cat)}</b></td><td><input type="number" min="0" step="100" data-b="${esc(r.cat)}" value="${r.limit||""}" placeholder="No limit" aria-label="Budget for ${esc(r.cat)}"></td><td class="r num">${aed(r.spent)}</td><td>${r.limit?`<span class="track"><i class="${p>1?"over":p>=.8?"near":""}" style="width:${Math.min(100,p*100)}%"></i><b style="left:${Math.min(100,dayN/dim*100)}%" title="Today"></b></span><span class="sub">${Math.round(p*100)}%</span>`:'<span class="mut">—</span>'}</td><td class="r num ${r.limit&&r.spent>r.limit?"neg":""}">${r.limit?aed(r.limit-r.spent):""}</td></tr>`}).join("")}</tbody></table>`;
+}
+$("#budMonth").value=thisMonth();$("#budMonth").onchange=renderBudgets;
+let budT=null;$("#budList").addEventListener("input",e=>{const i=e.target.closest("[data-b]");if(!i)return;S.budgets={...S.budgets,[i.dataset.b]:Number(i.value)||0};$("#budSaved").textContent="Saving…";clearTimeout(budT);
+  budT=setTimeout(async()=>{if(await write(()=>db.doc("budgets/main").set(S.budgets)))$("#budSaved").textContent="Saved"},900)});
+
+/* ================= TRUCKS ================= */
+function fuel(plate,since){const f=S.entries.filter(e=>e.truck===plate&&e.category==="Diesel"&&e.type==="out"&&e.date>=since&&e.km>0).sort((a,b)=>a.km-b.km);
+  if(f.length<2)return null;const dist=f[f.length-1].km-f[0].km,after=f.slice(1),cost=sum(after,e=>e.amount),lit=sum(after,e=>e.litres||0);return dist>0?{dist,perKm:cost/dist,kmL:lit&&after.every(e=>e.litres)?dist/lit:null}:null}
+function renderTrucks(){
+  const y=thisMonth().slice(0,4),L=inYear(y),dayN=Math.max(1,dayDiff(y+"-01-01")*-1+1),rows=truckStats(L,dayN),since=daysAgo(90);
+  $("#fleetList").innerHTML=S.trucks.length?`<table><thead><tr><th>Truck</th><th class="r">Profit (year)</th><th class="r">Repairs</th><th class="r">Cost / day</th><th class="r">Diesel / km</th><th>Next reminder</th></tr></thead><tbody>${S.trucks.map(t=>{const r=rows.find(x=>x.plate===t.plate)||{profit:0,repair:0,perDay:0,inc:0},fu=fuel(t.plate,since),rem=S.reminders.filter(x=>x.truck===t.plate).map(x=>({x,s:remStatus(x)})).sort((a,b)=>(a.s.days??9e9)-(b.s.days??9e9))[0];
+    return`<tr class="click" data-truck="${esc(t.plate)}"><td><b>${esc(t.plate)}</b><span class="sub">${esc([t.model,t.year].filter(Boolean).join(" · "))}</span></td><td class="r num ${r.profit<0?"neg":"pos"}"><b>${aed(r.profit)}</b></td><td class="r num ${r.inc&&r.repair>r.inc*.15?"warnc":""}">${aed(r.repair)}</td><td class="r num">${aed(r.perDay)}</td><td class="r num">${fu?"AED "+NF2.format(fu.perKm):"—"}</td><td>${rem?`<span class="pill ${rem.s.cls}">${esc(rem.x.title)} · ${rem.s.label}</span>`:'<span class="mut">—</span>'}</td></tr>`}).join("")}</tbody></table><p class="note" style="margin-top:8px">Tap a truck for its full page. Repairs in amber are over 15% of that truck's income.</p>`:`<p class="empty">No trucks yet. Add one below.</p>`;
+  renderTruckDetail();
+  const rs=S.reminders.map(r=>({r,s:remStatus(r)})).sort((a,b)=>({over:0,soon:1,"":2,ok:3}[a.s.cls]-{over:0,soon:1,"":2,ok:3}[b.s.cls]));
+  $("#remList").innerHTML=rs.length?`<table><thead><tr><th>What</th><th>Truck / person</th><th>Due</th><th>Status</th><th></th></tr></thead><tbody>${rs.map(({r,s})=>`<tr><td><b>${esc(r.title)}</b>${r.cost?`<span class="sub">${aed(r.cost)}</span>`:""}</td><td>${esc(r.truck||"—")}</td><td class="num">${r.type==="km"?NF.format(r.dueKm)+" km":dNice(r.due)}</td><td><span class="pill ${s.cls}">${s.label}</span></td><td class="acts" data-id="${esc(r.id)}"><button class="btn sm ghost" data-r="renew">Done</button> <button class="btn sm ghost" data-r="del">Delete</button></td></tr>`).join("")}</tbody></table>`:`<p class="empty">No reminders yet.</p>`;
+}
+function renderTruckDetail(){
+  const box=$("#truckDetail"),t=S.trucks.find(x=>x.plate===ui.truck);box.hidden=!t;if(!t)return;
+  const y=thisMonth().slice(0,4),L=S.entries.filter(e=>e.truck===t.plate),LY=L.filter(e=>(e.date||"").startsWith(y)),T=totals(LY),TM=totals(L.filter(e=>mOf(e.date)===thisMonth()));
+  const rep=L.filter(e=>e.type==="out"&&REPAIR_CATS.includes(e.category)).sort((a,b)=>b.date.localeCompare(a.date)),fu=fuel(t.plate,daysAgo(90)),loans=S.loans.filter(l=>l.truck===t.plate);
+  const months=[...Array(6)].map((_,i)=>addM(thisMonth(),i-5));
+  box.innerHTML=`<div class="spread"><div><h2 class="disp" style="font-size:22px">${esc(t.plate)}</h2><span class="note">${esc([t.model,t.year,t.price?"bought for "+aed(t.price):""].filter(Boolean).join(" · "))}</span></div><div class="row"><button class="btn sm ghost" id="tdRemove">Remove truck</button><button class="btn sm ghost" id="tdClose">Close</button></div></div>
+  <div class="tiles" style="margin-top:12px">${[["Profit this month",aed(TM.profit),TM.profit<0?"neg":"pos"],["Profit this year",aed(T.profit),T.profit<0?"neg":"pos"],["Repairs this year",aed(sum(rep.filter(e=>e.date.startsWith(y)),e=>e.amount)),""],["Diesel per km",fu?"AED "+NF2.format(fu.perKm):"—",""],["Km per litre",fu?.kmL?NF2.format(fu.kmL):"—",""],["Odometer",latestKm(t.plate)?NF.format(latestKm(t.plate))+" km":"—",""]].map(([l,v,c])=>`<div class="tile"><span class="l">${l}</span><span class="v ${c}">${v}</span></div>`).join("")}</div>
+  <div class="g2" style="margin-top:14px"><div><h3>Last 6 months</h3><div class="tbl"><table><thead><tr><th>Month</th><th class="r">In</th><th class="r">Out</th><th class="r">Profit</th></tr></thead><tbody>${months.map(m=>{const x=totals(L.filter(e=>mOf(e.date)===m));return`<tr><td>${mName(m)}</td><td class="r num">${aed(x.inc)}</td><td class="r num">${aed(x.exp)}</td><td class="r num ${x.profit<0?"neg":""}"><b>${aed(x.profit)}</b></td></tr>`}).join("")}</tbody></table></div></div>
+  <div><h3>Repair history</h3>${rep.length?`<div class="tbl"><table><tbody>${rep.slice(0,12).map(e=>`<tr><td class="num">${esc(e.date)}</td><td>${esc(e.category)}<span class="sub">${esc([e.party,e.note].filter(Boolean).join(" · "))}</span></td><td class="r num">${aed(e.amount)}</td></tr>`).join("")}</tbody></table></div>`:'<p class="note">No repairs recorded.</p>'}
+  ${loans.length?`<h3 style="margin-top:14px">Loan</h3>${loans.map(l=>{const s=loanState(l);return`<p>${esc(l.name)}: <b>${aed(s.balance)}</b> left, ends ${mName(mOf(s.end),true)}</p>`}).join("")}`:""}</div></div>`;
+  $("#tdClose").onclick=()=>{ui.truck=null;renderTruckDetail()};
+  $("#tdRemove").onclick=()=>{$("#tdRemove").outerHTML=`<span class="mut">Remove ${esc(t.plate)}? Entries stay.</span> <button class="btn sm danger" id="tdYes">Remove</button>`;$("#tdYes").onclick=async()=>{await write(()=>db.doc("trucks/"+t.id).delete(),"Truck removed");log("Removed truck "+t.plate);ui.truck=null}};
+}
+$("#tForm").addEventListener("submit",async e=>{e.preventDefault();const p=$("#t-plate").value.trim().toUpperCase();if(!p||S.trucks.some(t=>t.plate===p))return toast("That truck already exists.");
+  const t={plate:p,model:$("#t-model").value.trim(),year:Number($("#t-year").value)||null,price:Number($("#t-price").value)||null,createdAt:Date.now()};
+  if(await write(()=>db.collection("trucks").add(t),"Truck added")){log("Added truck "+p);["#t-plate","#t-model","#t-year","#t-price"].forEach(s=>$(s).value="")}});
+$("#r-type").onchange=()=>{const km=$("#r-type").value==="km";$("#r-kmL").hidden=!km;$("#r-dateL").hidden=km};
+$("#rForm").addEventListener("submit",async e=>{e.preventDefault();const r={title:$("#r-title").value.trim(),truck:$("#r-truck").value,type:$("#r-type").value,createdAt:Date.now()},c=Number($("#r-cost").value);if(c>0)r.cost=c;
+  if(r.type==="km"){r.dueKm=Number($("#r-km").value);if(!(r.dueKm>0))return toast("Enter the due km.")}else{r.due=$("#r-due").value;if(!r.due)return toast("Pick the due date.")}
+  if(await write(()=>db.collection("reminders").add(r),"Reminder added")){log("Added reminder "+r.title);["#r-title","#r-due","#r-km","#r-cost"].forEach(s=>$(s).value="")}});
+$("#remList").addEventListener("click",async ev=>{const b=ev.target.closest("[data-r]");if(!b)return;const cell=b.parentElement,id=cell.dataset.id,r=S.reminders.find(x=>x.id===id);if(!r)return;
+  if(b.dataset.r==="del")cell.innerHTML=`<button class="btn sm danger" data-r="yes">Delete</button> <button class="btn sm ghost" data-r="no">Cancel</button>`;
+  else if(b.dataset.r==="no")renderTrucks();else if(b.dataset.r==="yes"){await write(()=>db.doc("reminders/"+id).delete(),"Deleted");log("Deleted reminder "+r.title)}
+  else if(b.dataset.r==="renew"){const v=r.type==="km"?(r.dueKm||0)+10000:addMonthsDate(r.due,12);cell.innerHTML=`<span class="mut">Next due</span> <input ${r.type==="km"?`type="number" value="${v}"`:`type="date" value="${v}"`} style="width:auto;display:inline-block" aria-label="Next due"> <button class="btn sm" data-r="save">Save</button> <button class="btn sm ghost" data-r="no">Cancel</button>`}
+  else if(b.dataset.r==="save"){const v=cell.querySelector("input").value;await write(()=>db.doc("reminders/"+id).update(r.type==="km"?{dueKm:Number(v)}:{due:v}),"Updated");log("Renewed "+r.title)}});
+
+/* ================= REPORTS ================= */
+function renderReports(){
+  const m=$("#repMonth").value||thisMonth(),ly=addM(m,-12),A=totals(inMonth(m)),B=totals(inMonth(ly));
+  $("#cmpTitle").textContent=`${mName(m,true)} vs ${mName(ly,true)}`;
+  const pc=(a,b)=>b?`<span class="${a>=b?"pos":"neg"}">${a>=b?"▲":"▼"} ${Math.abs(Math.round((a-b)/Math.abs(b)*100))}%</span>`:'<span class="mut">—</span>';
+  $("#cmpTable").innerHTML=`<table><thead><tr><th></th><th class="r">${mName(m)}</th><th class="r">${mName(ly)}</th><th class="r">Change</th></tr></thead><tbody>${[["Income",A.inc,B.inc],["Expenses",A.exp,B.exp],["Profit",A.profit,B.profit]].map(([l,a,b])=>`<tr><td><b>${l}</b></td><td class="r num">${aed(a)}</td><td class="r num">${aed(b)}</td><td class="r num">${pc(l==="Expenses"?-a:a,l==="Expenses"?-b:b)}</td></tr>`).join("")}</tbody></table>${B.inc||B.exp?"":'<p class="note" style="margin-top:8px">No records for last year yet. This fills in as you keep using the app.</p>'}`;
+  const ms=[...new Set(S.entries.filter(isFlow).map(e=>mOf(e.date)))].sort(),cal={};
+  for(const x of ms){const k=x.slice(5),t=totals(inMonth(x));(cal[k]=cal[k]||[]).push(t.profit)}
+  const avg=Object.entries(cal).map(([k,v])=>({k,v:sum(v)/v.length})).sort((a,b)=>b.v-a.v);
+  const mn=k=>new Date(`2000-${k}-01T00:00:00`).toLocaleDateString("en-GB",{month:"long"});
+  $("#seasons").innerHTML=avg.length>=3?`<dl class="kv"><dt>Best month</dt><dd class="pos">${mn(avg[0].k)} · ${aed(avg[0].v)}</dd><dt>Weakest month</dt><dd class="neg">${mn(avg[avg.length-1].k)} · ${aed(avg[avg.length-1].v)}</dd><dt>Months of data</dt><dd>${ms.length}</dd></dl><p class="note" style="margin-top:10px">Save extra in your best months to cover the weakest ones.</p>`:`<p class="note">Needs at least 3 months of records. You have ${ms.length}.</p>`;
+  const last=[...Array(12)].map((_,i)=>addM(m,-i));
+  $("#monthTable").innerHTML=`<table><thead><tr><th>Month</th><th class="r">Income</th><th class="r">Expenses</th><th class="r">Profit</th><th class="r">Margin</th><th>Biggest cost</th></tr></thead><tbody>${last.map(x=>{const L=inMonth(x),t=totals(L),bc=byCat(L,"out")[0];return`<tr><td>${mName(x,true)}</td><td class="r num">${aed(t.inc)}</td><td class="r num">${aed(t.exp)}</td><td class="r num ${t.profit<0?"neg":""}"><b>${aed(t.profit)}</b></td><td class="r num">${t.margin==null?"—":Math.round(t.margin)+"%"}</td><td>${bc?esc(bc[0])+` <span class="mut num">${aed(bc[1])}</span>`:"—"}</td></tr>`}).join("")}</tbody></table>`;
+  renderWhatIf();
+}
+function renderWhatIf(){
+  const b=baseline(),v=k=>Number($("#wi-"+k).value);["inc","dsl","sal","oth"].forEach(k=>$(`#wi-${k}-v`).textContent=(v(k)>0?"+":"")+v(k)+"%");
+  const cs=$("#wi-cust"),cur=cs.value;cs.innerHTML=`<option value="">No</option>`+Object.keys(b.custAvg).map(c=>`<option>${esc(c)}</option>`).join("");cs.value=cur;
+  $("#wiBase").textContent=b.n?`Based on your average month (${b.n} month${b.n>1?"s":""}): income ${aed(b.inc)}, costs ${aed(b.exp)}, profit ${aed(b.profit)}.`:"Add a few months of records to use this.";
+  const dsl=b.catAvg["Diesel"]||0,sal=sum(SALARY_CATS,c=>b.catAvg[c]||0),oth=b.exp-dsl-sal,lost=cs.value?b.custAvg[cs.value]||0:0;
+  const inc=(b.inc-lost)*(1+v("inc")/100),exp=dsl*(1+v("dsl")/100)+sal*(1+v("sal")/100)+oth*(1+v("oth")/100),p=inc-exp,d=p-b.profit;
+  $("#wiOut").innerHTML=[["New monthly income",aed(inc),""],["New monthly costs",aed(exp),""],["New monthly profit",aed(p),p<0?"neg":"pos"],["Change",(d>=0?"+":"")+aed(d),d<0?"neg":"pos"]].map(([l,x,c])=>`<div class="tile"><span class="l">${l}</span><span class="v ${c}">${x}</span></div>`).join("");
+}
+$$("#v-reports input[type=range], #wi-cust").forEach(el=>el.addEventListener("input",renderWhatIf));
+$("#repMonth").value=thisMonth();$("#repMonth").onchange=renderReports;
+$("#pdfBtn").onclick=async()=>{
+  try{await loadScript("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js");await loadScript("https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js")}catch(e){return toast("Couldn't load PDF tools.")}
+  const m=$("#repMonth").value||thisMonth(),L=inMonth(m),T=totals(L),{jsPDF}=window.jspdf,doc=new jsPDF({unit:"pt",format:"a4"}),W=doc.internal.pageSize.getWidth(),a2=t=>String(t||"").replace(/[^\x20-\x7E]/g,"");
+  doc.setFillColor(20,35,43);doc.rect(0,0,W,74,"F");doc.setFillColor(217,102,26);doc.rect(0,74,W,4,"F");
+  doc.setTextColor(255);doc.setFont("helvetica","bold");doc.setFontSize(18);doc.text("KHIZAR FIAZ TRANSPORTS L.L.C",40,38);doc.setFont("helvetica","normal");doc.setFontSize(11);doc.text("Monthly money report  |  "+mName(m,true),40,58);
+  doc.setTextColor(20,35,43);
+  const at=(y,head,body,opts={})=>{doc.autoTable({startY:y,head:[head],body,styles:{fontSize:10},headStyles:{fillColor:[15,106,134]},margin:{left:40,right:40},...opts});return doc.lastAutoTable.finalY+18};
+  let y=at(100,["Summary","AED"],[["Income",NF2.format(T.inc)],["Expenses",NF2.format(T.exp)],["Net profit",NF2.format(T.profit)],["Margin",T.margin==null?"-":Math.round(T.margin)+"%"],["Available cash today",NF2.format(cash().total)],["Fixed costs per month",NF2.format(fixedCosts().total)]],{columnStyles:{1:{halign:"right"}}});
+  y=at(y,["Spending by category","AED","Budget"],byCat(L,"out").map(([k,v])=>[a2(k),NF2.format(v),S.budgets[k]?NF2.format(S.budgets[k]):"-"]),{columnStyles:{1:{halign:"right"},2:{halign:"right"}}});
+  y=at(y,["Truck","Income","Expenses","Profit"],truckStats(L).filter(r=>r.inc||r.exp).map(r=>[a2(r.plate),NF2.format(r.inc),NF2.format(r.exp),NF2.format(r.profit)]),{columnStyles:{1:{halign:"right"},2:{halign:"right"},3:{halign:"right"}}});
+  at(y,["Account","Balance today"],S.accounts.filter(a=>!a.archived).map(a=>[a2(a.name),NF2.format(acctBalance(a))]),{columnStyles:{1:{halign:"right"}}});
+  doc.setFontSize(9);doc.setTextColor(90,106,112);doc.text("Generated "+dNice(today()),40,doc.internal.pageSize.getHeight()-24);
+  if(await saveFile(`KFT-report-${m}.pdf`,doc.output("blob")))log("Saved monthly report "+m);
+};
+
+/* ================= PLAN ================= */
+function fillPlan(){for(const k of PLAN_KEYS){const el=$("#p-"+k);if(el&&document.activeElement!==el&&S.plan[k]!=null)el.value=S.plan[k]}
+  if(document.activeElement!==$("#g-name")&&S.goal.name!=null)$("#g-name").value=S.goal.name;if(document.activeElement!==$("#g-target")&&S.goal.target!=null)$("#g-target").value=S.goal.target}
+function goalHTML(mini){
+  const tg=Number(S.goal.target)||0,C=cash(),b=baseline();if(!tg)return`<p class="note">No goal set. ${mini?'<button class="link" data-go="plan">Set one</button>':"Enter a target above."}</p>`;
+  const p=Math.min(1,Math.max(0,C.total/tg)),left=Math.max(0,tg-C.total),mo=left<=0?0:b.profit>0?Math.ceil(left/b.profit):null;
+  return`<b>${esc(S.goal.name||"Savings goal")}</b><div class="spread num" style="margin:6px 0"><span>${aed(C.total)}</span><span class="mut">of ${aed(tg)}</span></div><span class="track meter"><i class="${p>=1?"":"spend"}" style="width:${p*100}%;${p>=1?"background:var(--good)":""}"></i></span><p class="note" style="margin-top:8px">${left<=0?"Reached. Well done.":mo!=null?`${aed(left)} to go · about ${mName(addM(thisMonth(),mo),true)} at your average profit`:`${aed(left)} to go. The company needs to be profitable to get there.`}</p>`;
+}
+function renderPlan(){
+  fillPlan();const{ b,p,c,checks,cls,head,sub,C}=analysis();
+  $$(".loanf").forEach(el=>el.hidden=p.fin==="cash");
+  $("#p-cash").textContent=C.set?aed(C.total):"Set up accounts first";
+  $("#verdict").innerHTML=`<div class="verdict ${cls}"><div class="k">${VERDICT_K[cls]}</div><div class="h">${head}</div><p>${sub}</p></div>`;
+  $("#baseTitle").textContent=b.n?`Your business today · average of ${b.partial?"this month so far":b.n+" month"+(b.n>1?"s":"")}`:"Your business today";
+  $("#baseTiles").innerHTML=[["Avg monthly profit",aed(b.profit),b.n?"Worst month "+aed(b.low):"No records yet",b.profit<0?"neg":"pos"],["Avg monthly income",aed(b.inc),"",""],["Avg monthly spending",aed(b.exp),"",""],["Fixed costs / month",aed(b.fixed),"Monthly + yearly ÷12 + loans",""]].map(([l,v,s,cc])=>`<div class="tile"><span class="l">${l}</span><span class="v ${cc}">${v}</span><span class="s">${s}</span></div>`).join("");
+  $("#baseTrucks").innerHTML=b.rows.length?`<table><thead><tr><th>Truck</th><th class="r">In / month</th><th class="r">Out / month</th><th class="r">Profit / month</th><th></th></tr></thead><tbody>${b.rows.map(r=>`<tr><td>${esc(r.plate)}</td><td class="r num">${aed(r.mInc)}</td><td class="r num">${aed(r.mExp)}</td><td class="r num ${r.mProfit<0?"neg":"pos"}"><b>${aed(r.mProfit)}</b></td><td><span class="pill ${!r.inc?"":r.mProfit<0?"over":"ok"}">${!r.inc?"No income":r.mProfit<0?"Losing":"Profitable"}</span></td></tr>`).join("")}</tbody></table>`:"";
+  $("#resNote").textContent=`Reserve = ${p.resMonths??3} months × (${aed(b.spend)} spending now + ${aed(c.run+c.inst)} for the new truck) = ${aed(c.reserve)}. This money is never used for the purchase.`;
+  $("#avgHint").innerHTML=b.avgInc?`Your trucks average ${aed(b.avgInc)} in and ${aed(b.avgExp)} out a month. <button type="button" class="link" id="useAvg">Use these</button>`:"Tag entries with trucks to see your own averages.";
+  if($("#useAvg"))$("#useAvg").onclick=()=>{$("#p-newInc").value=Math.round(b.avgInc);$("#p-newExp").value=Math.round(b.avgExp);planChanged()};
+  const row=(l,v,cc="",s="")=>`<tr><td>${l}${s?`<span class="sub">${s}</span>`:""}</td><td class="r num ${cc}"><b>${v}</b></td></tr>`;
+  $("#planNums").innerHTML=`<table><tbody>${row(c.loan?"Down payment":"Truck price",aed(c.down),"",c.loan?`${p.down??20}% of ${aed(c.price)}`:"")}${row("One-time setup",aed(c.setup))}${row("Cash needed to buy",aed(c.upfront))}${row("Emergency reserve",aed(c.reserve))}${row("Total needed",aed(c.need))}${row("Cash available",aed(c.have))}${row(c.short>0?"Still needed":"Spare after purchase",aed(c.short>0?c.short:c.have-c.need),c.short>0?"neg":"pos")}${c.loan?row("Loan instalment",aed(c.inst)+" / month","",`${aed(c.principal)} over ${c.term} months · ${aed(c.interest)} interest`):""}${row("New truck profit / month",aed(c.net),c.net<0?"neg":"pos")}${row(`If income is ${Math.round(c.stress*100)}% lower`,aed(c.netS),c.netS<0?"neg":"pos")}${row("Company profit after buying",aed(c.after),c.after<0?"neg":"pos","slow case")}${row("Upfront cash earned back in",c.payback?c.payback+" months":"Never at these numbers",c.payback?"":"neg")}</tbody></table>`;
+  $("#planChecks").innerHTML=checks.map(x=>`<div class="check"><span class="pill ${x.s}">${{ok:"Yes",soon:"Careful",over:"No","":"—"}[x.s]}</span><div><b>${x.t}</b><p>${x.d}</p></div></div>`).join("");
+  // chart
+  if(!c.price){$("#planChart").innerHTML='<p class="empty">Enter the truck price to see the chart.</p>'}
+  else{const N=24,buy=c.short<=0?0:c.wait,proj=k=>{const o=[];let x=c.have;for(let i=0;i<=N;i++){if(i>0)x+=b.profit+(k!=null&&i>k?c.netS:0);if(k!=null&&i===k)x-=c.upfront;o.push(x)}return o};
+    const A=proj(buy),B=proj(0),vals=[...A,...B,c.reserve,0],lo=Math.min(...vals),hi=Math.max(...vals,1),W=600,H=220,pl=56,pr=8,pt=10,pb=26,span=hi-lo||1,X=i=>pl+(W-pl-pr)*i/N,Y=v=>pt+(H-pt-pb)*(1-(v-lo)/span);
+    let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Projected cash">`;for(let i=0;i<=4;i++){const v=lo+span*i/4;s+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${pl-6}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="var(--muted)">${shortN(v)}</text>`}
+    for(let i=0;i<=N;i+=6)s+=`<text x="${X(i)}" y="${H-8}" text-anchor="middle" font-size="11" fill="var(--muted)">${i?"+"+i+" mo":"Now"}</text>`;
+    s+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(c.reserve)}" y2="${Y(c.reserve)}" stroke="var(--warn)" stroke-width="2" stroke-dasharray="6 4"/>`;if(lo<0)s+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--muted)"/>`;
+    const ln=(a,col,w)=>`<polyline points="${a.map((v,i)=>X(i)+","+Y(v)).join(" ")}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linejoin="round"/>`;
+    if(buy!==0)s+=ln(B,"var(--bad)",2);s+=ln(A,"var(--accent)",2.5);if(buy!=null&&buy<=N)s+=`<circle cx="${X(buy)}" cy="${Y(A[buy])}" r="5" fill="var(--accent)" stroke="var(--surface)" stroke-width="1.5"><title>Buy here</title></circle>`;
+    $("#planChart").innerHTML=s+"</svg>"}
+  $("#goalFull").innerHTML=goalHTML(false);
+}
+let planT=null;
+function planChanged(){for(const k of PLAN_KEYS){const el=$("#p-"+k);if(el.value!=="")S.plan[k]=k==="fin"?el.value:Number(el.value)}S.goal={name:$("#g-name").value,target:Number($("#g-target").value)||0};renderPlan();$("#planSaved").textContent="Saving…";clearTimeout(planT);
+  planT=setTimeout(async()=>{const a=await write(()=>db.doc("plan/newtruck").set({...S.plan,updatedAt:Date.now()})),g=await write(()=>db.doc("plan/goal").set(S.goal));$("#planSaved").textContent=a&&g?"Saved":"Not saved"},900)}
+$$(".plan-in").forEach(f=>f.addEventListener("input",planChanged));
+$("#g-use").onclick=()=>{const A=analysis();if(!A.c.price)return toast("Fill in the new truck details first.");$("#g-name").value="Next truck: cash + reserve";$("#g-target").value=Math.round(A.c.need);planChanged()};
+
+/* ================= TEAM & LOG ================= */
+function renderTeam(){renderPending("#pendingList2");
+  $("#logList").innerHTML=S.log.length?`<table><tbody>${S.log.map(l=>`<tr><td class="num" style="white-space:nowrap">${new Date(l.at).toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</td><td>${esc(l.text)}</td><td class="mut">${esc(l.by===myId?"You":S.names[l.by]?.name||"Team member")}</td></tr>`).join("")}</tbody></table>`:`<p class="empty">Changes you and your team make appear here.</p>`}
+function log(text){if(db&&isManager)db.collection("log").add({at:Date.now(),by:myId||"",text}).catch(()=>{})}
+
+/* ================= selects ================= */
+function opts(sel,list,first,keepFirst){const el=$(sel);if(!el)return;const v=el.value;el.innerHTML=(first!=null?`<option value="">${esc(first)}</option>`:"")+list.map(o=>Array.isArray(o)?`<option value="${esc(o[0])}">${esc(o[1])}</option>`:`<option>${esc(o)}</option>`).join("");if([...el.options].some(o=>o.value===v))el.value=v}
+function fillSelects(force){
+  const plates=isManager?S.trucks.map(t=>t.plate):(S.staffTrucks||[]),accts=isManager?S.accounts.filter(a=>!a.archived).map(a=>[a.id,a.name]):(S.staffAccts||[]).map(a=>[a.id,a.name]);
+  opts("#a-cat",ui.type==="in"?IN_CATS:OUT_CATS);opts("#a-truck",plates,NO_TRUCK);opts("#a-acct",accts,accts.length?null:"—");opts("#a-from",accts);opts("#a-to",accts);
+  if(force||!$("#a-acct").dataset.init){if(accts.length&&!$("#a-acct").value)$("#a-acct").value=defaultAcct()||accts[0][0];$("#a-acct").dataset.init=1}
+  if(accts.length>1&&$("#a-to").value===$("#a-from").value)$("#a-to").selectedIndex=1;
+  if(!isManager)return;
+  for(const s of["#m-cat","#y-cat"]){if(!$(s).options.length)opts(s,OUT_CATS)}
+  if($("#y-cat").dataset.i!=="1"){$("#y-cat").value="Trade licence renewal";$("#y-cat").dataset.i="1"}
+  for(const s of["#m-truck","#y-truck","#l-truck"])opts(s,plates,NO_TRUCK);opts("#r-truck",plates,"Not a truck");
+  for(const s of["#m-acct","#y-acct","#l-acct"])opts(s,accts);
+  opts("#f-acct",accts,"All accounts");opts("#f-truck",[...plates,NO_TRUCK],"All trucks");
+  $("#parties").innerHTML=[...new Set(S.entries.map(e=>e.party).filter(Boolean))].slice(0,200).map(p=>`<option value="${esc(p)}">`).join("");
+}
+
+/* ================= writes ================= */
+async function write(fn,msg){if(!db){toast("Not connected. Open this page on claude.ai while signed in.");return false}
+  try{await fn();if(msg)toast(msg);return true}catch(e){toast(["permission_denied","not_granted","not_writer"].includes(e?.code)?"You don't have permission for this.":e?.code==="quota_exceeded"?"Storage full. Export to Excel and remove old records.":"Couldn't save. Check your connection.");return false}}
+let staffSyncT=null;
+function syncStaffSettings(){if(!isManager||!db||!loaded.trucks||!loaded.accounts)return;clearTimeout(staffSyncT);staffSyncT=setTimeout(()=>{
+  const want={trucks:S.trucks.map(t=>t.plate).sort(),accounts:S.accounts.filter(a=>a.kind==="petty"&&!a.archived).map(a=>({id:a.id,name:a.name}))};
+  if(JSON.stringify(want)!==JSON.stringify(S.staffCfg||{}))db.doc("settings/staff").set(want).catch(()=>{})},1500)}
+
+/* ================= start ================= */
+buildNav();setType("out");go(location.hash.slice(1)||"home");
+(async()=>{
+  const timer=setTimeout(()=>setSync("Can't reach saved data yet"),10000),cl=window.claude;
+  [db,user,assets,downloads]=await Promise.all(["db","user","assets","downloads"].map(n=>cl?.use?.(n)??null));
+  $("#a-receiptL").hidden=!assets;$("#exportBtn").hidden=$("#exportBtn2").hidden=$("#pdfBtn").hidden=!downloads;
+  if(user){try{isManager=await user.canEdit();myId=await user.id?.()}catch(e){}}
+  $$(".mgr").forEach(el=>el.hidden=!isManager);$$(".staff").forEach(el=>el.hidden=isManager);
+  buildNav();setType(ui.type);go(location.hash.slice(1)||(isManager?"home":"add"));
+  if(!db){clearTimeout(timer);setSync("Offline · sign in to save");return}
+  const names=async ids=>{ids=[...new Set(ids)].filter(i=>i&&i!==myId&&!S.names[i]);if(ids.length&&user?.profiles){try{Object.assign(S.names,await user.profiles(ids))}catch(e){}}};
+  db.doc("settings/staff").onSnapshot(s=>{const d=s.exists?s.data():{};S.staffCfg=d;S.staffTrucks=d.trucks||[];S.staffAccts=d.accounts||[];if(!isManager){setType(ui.type)}render()},()=>{});
+  if(!isManager){clearTimeout(timer);setSync("Team member");render();return}
+  const num=x=>({...x,amount:Number(x.amount)||0,km:Number(x.km)||0,litres:Number(x.litres)||0});
+  const sub=(coll,key,map=x=>x,after)=>db.collection(coll).onSnapshot(s=>{S[key]=s.docs.map(d=>map({id:d.id,...d.data()}));if(!s.metadata.fromCache)loaded[key]=true;after?.(s);render();runAuto();syncStaffSettings()},()=>{loaded[key]=true;render()});
+  sub("entries","entries",num,async s=>{if(!s.metadata.fromCache){clearTimeout(timer);setSync("Saved · synced")}await names(S.entries.map(e=>e.by))});
+  sub("accounts","accounts",x=>({...x,opening:Number(x.opening)||0}));
+  sub("trucks","trucks");
+  sub("fixed","fixed",x=>({...x,amount:Number(x.amount)||0,day:Number(x.day)||1}));
+  sub("loans","loans",x=>({...x,inst:Number(x.inst)||0,months:Number(x.months)||0,paidBefore:Number(x.paidBefore)||0}));
+  sub("reminders","reminders");
+  sub("submissions","pending",num,async()=>names(S.pending.map(e=>e.by)));
+  db.collection("log").orderBy("at","desc").limit(100).onSnapshot(s=>{S.log=s.docs.map(d=>d.data());names(S.log.map(l=>l.by));render()},()=>{});
+  for(const[path,key]of[["budgets/main","budgets"],["plan/newtruck","plan"],["plan/goal","goal"],["meta/main","meta"]])db.doc(path).onSnapshot(s=>{S[key]=s.exists?{...s.data()}:{};render()},()=>{});
+})();
+</script>
