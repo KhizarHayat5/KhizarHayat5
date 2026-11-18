@@ -290,8 +290,6 @@ tr.click{cursor:pointer} tr.click:hover td{background:var(--sunk)}
       <label class="t-tr">To account<select id="a-to"></select></label>
       <label class="t-io">Truck<select id="a-truck"></select></label>
       <label class="t-io" id="a-partyL">Paid to<input id="a-party" list="parties" placeholder="Name, shop or company"></label>
-      <label class="t-fuel">Odometer (km)<input type="number" id="a-km" min="0" inputmode="numeric"></label>
-      <label class="t-fuel">Litres<input type="number" id="a-litres" min="0" step="0.01" inputmode="decimal"></label>
       <label class="full" id="a-receiptL">Receipt photo or PDF<input type="file" id="a-receipt" accept="image/*,application/pdf"></label>
       <label class="full">Note<input id="a-note" placeholder="Optional"></label>
     </div>
@@ -419,7 +417,7 @@ tr.click{cursor:pointer} tr.click:hover td{background:var(--sunk)}
     <form class="form" id="rForm" style="margin-top:14px">
       <label>What<input id="r-title" list="rNames" required placeholder="e.g. Service"></label>
       <label>Truck or person<select id="r-truck"></select></label>
-      <label>Due by<select id="r-type"><option value="date">Date</option><option value="km">Odometer km</option></select></label>
+      <label>Due by<select id="r-type"><option value="date">Date</option></select></label>
       <label id="r-dateL">Due date<input type="date" id="r-due"></label>
       <label id="r-kmL" hidden>Due at km<input type="number" id="r-km" min="0" inputmode="numeric"></label>
       <label>Expected cost (AED)<input type="number" id="r-cost" min="0" inputmode="decimal" placeholder="Optional"></label>
@@ -890,7 +888,7 @@ function setType(t){ui.type=t;$$("#typeSeg button").forEach(b=>b.setAttribute("a
   $("#a-acctL").firstChild.textContent=t==="in"?"Into account":"Paid from";$("#a-partyL").firstChild.textContent=t==="in"?"Received from":"Paid to";
   if(!isManager)$("#a-acctL").hidden=!(S.staffAccts||[]).length;
   fillSelects(true);toggleFuel()}
-function toggleFuel(){$$(".t-fuel").forEach(el=>el.hidden=!(ui.type==="out"&&$("#a-cat").value==="Diesel"))}
+function toggleFuel(){}
 $$("#typeSeg button").forEach(b=>b.onclick=()=>setType(b.dataset.v));
 $("#a-cat").onchange=toggleFuel;
 $("#a-date").value=today();
@@ -908,13 +906,13 @@ $("#addForm").addEventListener("submit",async ev=>{ev.preventDefault();
   const e={type:ui.type,date:$("#a-date").value||today(),amount,note:$("#a-note").value.trim(),createdAt:Date.now()};if(myId)e.by=myId;
   if(ui.type==="transfer"){e.account=$("#a-from").value;e.toAccount=$("#a-to").value;e.category="Transfer";if(!e.account||!e.toAccount||e.account===e.toAccount){$("#addMsg").textContent="Pick two different accounts.";return}}
   else{e.category=$("#a-cat").value;e.account=$("#a-acct").value||"";e.truck=$("#a-truck").value;e.party=$("#a-party").value.trim();
-    if(e.category==="Diesel"){const km=Number($("#a-km").value),l=Number($("#a-litres").value);if(km>0)e.km=km;if(l>0)e.litres=l}}
+}
   $("#addBtn").disabled=true;
   const f=$("#a-receipt").files[0];
   if(f&&assets){$("#addMsg").textContent="Uploading receipt…";try{const u=await assets.upload(f);e.receipt={id:u.id,url:u.url}}catch(err){$("#addBtn").disabled=false;$("#addMsg").textContent=err?.code==="too_large"?"File too big (max 20 MB).":"Couldn't upload the receipt. Try again.";return}}
   const ok=await write(()=>db.collection(isManager?"entries":"submissions").add(e),isManager?"Saved":"Sent to the office");
   $("#addBtn").disabled=false;
-  if(ok){["#a-amount","#a-note","#a-km","#a-litres","#a-receipt"].forEach(s=>$(s).value="");$("#addMsg").textContent=`Saved ${aed(amount)} · ${e.category}`;
+  if(ok){["#a-amount","#a-note","#a-receipt"].forEach(s=>$(s).value="");$("#addMsg").textContent=`Saved ${aed(amount)} · ${e.category}`;
     if(isManager)log(`Added ${e.type==="in"?"money in":e.type==="out"?"money out":"transfer"} ${aed(amount)} · ${e.category}`);
     else{const m=ls("kft2-sent")||[];m.unshift({date:e.date,cat:e.category,amount,truck:e.truck});ls("kft2-sent",m.slice(0,30));renderMySent()}
     $("#a-amount").focus()}
@@ -971,7 +969,7 @@ async function saveFile(name,data){if(!downloads){toast("Saving files needs the 
 async function exportExcel(){
   try{await loadScript("https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js")}catch(e){return toast("Couldn't load Excel tools. Check your connection.")}
   const wb=XLSX.utils.book_new(),add=(rows,n)=>XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(rows.length?rows:[{Note:"No data"}]),n);
-  add(S.entries.slice().sort((a,b)=>(a.date||"").localeCompare(b.date||"")).map(e=>({Date:e.date,Type:{in:"Money in",out:"Money out",transfer:"Transfer"}[e.type],Category:e.category,"Amount (AED)":e.amount,Account:acctName(e.account),"To account":e.type==="transfer"?acctName(e.toAccount):"",Truck:e.truck||"",Party:e.party||"","Odometer km":e.km||"",Litres:e.litres||"",Note:e.note||"",Auto:e.src?.kind||"",Receipt:e.receipt?.url?new URL(e.receipt.url,location.href).href:""})),"Records");
+  add(S.entries.slice().sort((a,b)=>(a.date||"").localeCompare(b.date||"")).map(e=>({Date:e.date,Type:{in:"Money in",out:"Money out",transfer:"Transfer"}[e.type],Category:e.category,"Amount (AED)":e.amount,Account:acctName(e.account),"To account":e.type==="transfer"?acctName(e.toAccount):"",Truck:e.truck||"",Party:e.party||"",Note:e.note||"",Auto:e.src?.kind||"",Receipt:e.receipt?.url?new URL(e.receipt.url,location.href).href:""})),"Records");
   const ms=[...new Set(S.entries.map(e=>mOf(e.date)))].filter(Boolean).sort();
   add(ms.map(m=>{const t=totals(inMonth(m));return{Month:m,"Income":t.inc,"Expenses":t.exp,"Profit":t.profit}}),"Monthly");
   add(truckStats(S.entries,0,S.trips).map(r=>({Truck:r.plate,Trips:r.trips,Earned:r.inc,Costs:r.exp,Profit:r.profit,Repairs:r.repair,Diesel:r.fuel})),"Trucks");
@@ -1059,12 +1057,13 @@ let budT=null;$("#budList").addEventListener("input",e=>{const i=e.target.closes
   budT=setTimeout(async()=>{if(await write(()=>db.doc("budgets/main").set(S.budgets)))$("#budSaved").textContent="Saved"},900)});
 
 /* ================= TRUCKS ================= */
+function dieselOf(plate,pred){return sum(S.entries.filter(e=>e.type==="out"&&e.category==="Diesel"&&e.truck===plate&&pred(e.date||"")),e=>e.amount)}
 function fuel(plate,since){const f=S.entries.filter(e=>e.truck===plate&&e.category==="Diesel"&&e.type==="out"&&e.date>=since&&e.km>0).sort((a,b)=>a.km-b.km);
   if(f.length<2)return null;const dist=f[f.length-1].km-f[0].km,after=f.slice(1),cost=sum(after,e=>e.amount),lit=sum(after,e=>e.litres||0);return dist>0?{dist,perKm:cost/dist,kmL:lit&&after.every(e=>e.litres)?dist/lit:null}:null}
 function renderTrucks(){
   const y=thisMonth().slice(0,4),L=inYear(y),dayN=Math.max(1,dayDiff(y+"-01-01")*-1+1),rows=truckStats(L,dayN,S.trips.filter(t=>t.d.startsWith(y))),since=daysAgo(90);
-  $("#fleetList").innerHTML=S.trucks.length?`<table><thead><tr><th>Truck</th><th class="r">Trips</th><th class="r">Earned</th><th class="r">Profit (year)</th><th class="r">Repairs</th><th class="r">Cost / day</th><th class="r">Diesel / km</th><th>Next reminder</th></tr></thead><tbody>${S.trucks.map(t=>{const r=rows.find(x=>x.plate===t.plate)||{profit:0,repair:0,perDay:0,inc:0,trips:0},fu=fuel(t.plate,since),rem=S.reminders.filter(x=>x.truck===t.plate).map(x=>({x,s:remStatus(x)})).sort((a,b)=>(a.s.days??9e9)-(b.s.days??9e9))[0];
-    return`<tr class="click" data-truck="${esc(t.plate)}"><td><b>${esc(t.plate)}</b><span class="sub">${esc([t.model,t.year].filter(Boolean).join(" · "))}</span></td><td class="r num">${r.trips}</td><td class="r num">${aed(r.inc)}</td><td class="r num ${r.profit<0?"neg":"pos"}"><b>${aed(r.profit)}</b></td><td class="r num ${r.inc&&r.repair>r.inc*.15?"warnc":""}">${aed(r.repair)}</td><td class="r num">${aed(r.perDay)}</td><td class="r num">${fu?"AED "+NF2.format(fu.perKm):"—"}</td><td>${rem?`<span class="pill ${rem.s.cls}">${esc(rem.x.title)} · ${rem.s.label}</span>`:'<span class="mut">—</span>'}</td></tr>`}).join("")}</tbody></table><p class="note" style="margin-top:8px">Tap a truck for its full page. Repairs in amber are over 15% of that truck's income.</p>`:`<p class="empty">No trucks yet. Add one below.</p>`;
+  $("#fleetList").innerHTML=S.trucks.length?`<table><thead><tr><th>Truck</th><th class="r">Trips</th><th class="r">Earned</th><th class="r">Profit (year)</th><th class="r">Repairs</th><th class="r">Cost / day</th><th class="r">Diesel this month</th><th>Next reminder</th></tr></thead><tbody>${S.trucks.map(t=>{const r=rows.find(x=>x.plate===t.plate)||{profit:0,repair:0,perDay:0,inc:0,trips:0},dsl=dieselOf(t.plate,d=>mOf(d)===thisMonth()),rem=S.reminders.filter(x=>x.truck===t.plate).map(x=>({x,s:remStatus(x)})).sort((a,b)=>(a.s.days??9e9)-(b.s.days??9e9))[0];
+    return`<tr class="click" data-truck="${esc(t.plate)}"><td><b>${esc(t.plate)}</b><span class="sub">${esc([t.model,t.year].filter(Boolean).join(" · "))}</span></td><td class="r num">${r.trips}</td><td class="r num">${aed(r.inc)}</td><td class="r num ${r.profit<0?"neg":"pos"}"><b>${aed(r.profit)}</b></td><td class="r num ${r.inc&&r.repair>r.inc*.15?"warnc":""}">${aed(r.repair)}</td><td class="r num">${aed(r.perDay)}</td><td class="r num">${aed(dsl)}</td><td>${rem?`<span class="pill ${rem.s.cls}">${esc(rem.x.title)} · ${rem.s.label}</span>`:'<span class="mut">—</span>'}</td></tr>`}).join("")}</tbody></table><p class="note" style="margin-top:8px">Tap a truck for its full page and its diesel cost month by month. Repairs in amber are over 15% of that truck's income.</p>`:`<p class="empty">No trucks yet. Add one below.</p>`;
   renderTruckDetail();
   const rs=S.reminders.map(r=>({r,s:remStatus(r)})).sort((a,b)=>({over:0,soon:1,"":2,ok:3}[a.s.cls]-{over:0,soon:1,"":2,ok:3}[b.s.cls]));
   $("#remList").innerHTML=rs.length?`<table><thead><tr><th>What</th><th>Truck / person</th><th>Due</th><th>Status</th><th></th></tr></thead><tbody>${rs.map(({r,s})=>`<tr><td><b>${esc(r.title)}</b>${r.cost?`<span class="sub">${aed(r.cost)}</span>`:""}</td><td>${esc(r.truck||"—")}</td><td class="num">${r.type==="km"?NF.format(r.dueKm)+" km":dNice(r.due)}</td><td><span class="pill ${s.cls}">${s.label}</span></td><td class="acts" data-id="${esc(r.id)}"><button class="btn sm ghost" data-r="renew">Done</button> <button class="btn sm ghost" data-r="del">Delete</button></td></tr>`).join("")}</tbody></table>`:`<p class="empty">No reminders yet.</p>`;
@@ -1074,11 +1073,11 @@ function renderTruckDetail(){
   const y=thisMonth().slice(0,4),L=S.entries.filter(e=>e.truck===t.plate),TR=S.trips.filter(x=>isOwnT(x)&&x.v===t.plate);
   const tm=(pred)=>{const inc=sum(TR.filter(x=>pred(x.d)),x=>x.r)+sum(L.filter(e=>e.type==="in"&&e.category!=="Customer payment"&&pred(e.date)),e=>e.amount),exp=sum(L.filter(e=>e.type==="out"&&pred(e.date)),e=>e.amount);return{inc,exp,profit:inc-exp}};
   const T_=tm(d=>d.startsWith(y)),TM=tm(d=>mOf(d)===thisMonth());const T={...T_};
-  const rep=L.filter(e=>e.type==="out"&&REPAIR_CATS.includes(e.category)).sort((a,b)=>b.date.localeCompare(a.date)),fu=fuel(t.plate,daysAgo(90)),loans=S.loans.filter(l=>l.truck===t.plate);
+  const rep=L.filter(e=>e.type==="out"&&REPAIR_CATS.includes(e.category)).sort((a,b)=>b.date.localeCompare(a.date)),loans=S.loans.filter(l=>l.truck===t.plate);
   const months=[...Array(6)].map((_,i)=>addM(thisMonth(),i-5));
   box.innerHTML=`<div class="spread"><div><h2 class="disp" style="font-size:22px">${esc(t.plate)}</h2><span class="note">${esc([t.model,t.year,t.price?"bought for "+aed(t.price):""].filter(Boolean).join(" · "))}</span></div><div class="row"><button class="btn sm ghost" id="tdRemove">Remove truck</button><button class="btn sm ghost" id="tdClose">Close</button></div></div>
-  <div class="tiles" style="margin-top:12px">${[["Profit this month",aed(TM.profit),TM.profit<0?"neg":"pos"],["Profit this year",aed(T.profit),T.profit<0?"neg":"pos"],["Repairs this year",aed(sum(rep.filter(e=>e.date.startsWith(y)),e=>e.amount)),""],["Diesel per km",fu?"AED "+NF2.format(fu.perKm):"—",""],["Km per litre",fu?.kmL?NF2.format(fu.kmL):"—",""],["Odometer",latestKm(t.plate)?NF.format(latestKm(t.plate))+" km":"—",""]].map(([l,v,c])=>`<div class="tile"><span class="l">${l}</span><span class="v ${c}">${v}</span></div>`).join("")}</div>
-  <div class="g2" style="margin-top:14px"><div><h3>Last 6 months</h3><div class="tbl"><table><thead><tr><th>Month</th><th class="r">Earned</th><th class="r">Costs</th><th class="r">Profit</th></tr></thead><tbody>${months.map(m=>{const x=tm(d=>mOf(d)===m),n=TR.filter(z=>tYm(z)===m).length;return`<tr><td>${mName(m)}<span class="sub">${n} trips</span></td><td class="r num">${aed(x.inc)}</td><td class="r num">${aed(x.exp)}</td><td class="r num ${x.profit<0?"neg":""}"><b>${aed(x.profit)}</b></td></tr>`}).join("")}</tbody></table></div></div>
+  <div class="tiles" style="margin-top:12px">${[["Profit this month",aed(TM.profit),TM.profit<0?"neg":"pos"],["Profit this year",aed(T.profit),T.profit<0?"neg":"pos"],["Repairs this year",aed(sum(rep.filter(e=>e.date.startsWith(y)),e=>e.amount)),""],["Diesel this month",aed(dieselOf(t.plate,d=>mOf(d)===thisMonth())),""],["Diesel this year",aed(dieselOf(t.plate,d=>d.startsWith(y))),""]].map(([l,v,c])=>`<div class="tile"><span class="l">${l}</span><span class="v ${c}">${v}</span></div>`).join("")}</div>
+  <div class="g2" style="margin-top:14px"><div><h3>Last 6 months</h3><div class="tbl"><table><thead><tr><th>Month</th><th class="r">Earned</th><th class="r">Diesel</th><th class="r">All costs</th><th class="r">Profit</th></tr></thead><tbody>${months.map(m=>{const x=tm(d=>mOf(d)===m),n=TR.filter(z=>tYm(z)===m).length;return`<tr><td>${mName(m)}<span class="sub">${n} trips</span></td><td class="r num">${aed(x.inc)}</td><td class="r num">${aed(dieselOf(t.plate,d=>mOf(d)===m))}</td><td class="r num">${aed(x.exp)}</td><td class="r num ${x.profit<0?"neg":""}"><b>${aed(x.profit)}</b></td></tr>`}).join("")}</tbody></table></div></div>
   <div><h3>Repair history</h3>${rep.length?`<div class="tbl"><table><tbody>${rep.slice(0,12).map(e=>`<tr><td class="num">${esc(e.date)}</td><td>${esc(e.category)}<span class="sub">${esc([e.party,e.note].filter(Boolean).join(" · "))}</span></td><td class="r num">${aed(e.amount)}</td></tr>`).join("")}</tbody></table></div>`:'<p class="note">No repairs recorded.</p>'}
   <h3 style="margin-top:14px">Latest trips</h3>${TR.length?`<ul class="tlist">${TR.slice().sort((a,b)=>b.d.localeCompare(a.d)).slice(0,6).map(x=>tRow(x,"")).join("")}</ul>`:'<p class="note">No trips with this vehicle number.</p>'}
   ${loans.length?`<h3 style="margin-top:14px">Loan</h3>${loans.map(l=>{const s=loanState(l);return`<p>${esc(l.name)}: <b>${aed(s.balance)}</b> left, ends ${mName(mOf(s.end),true)}</p>`}).join("")}`:""}</div></div>`;
