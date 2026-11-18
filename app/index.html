@@ -101,7 +101,7 @@ p{margin:0}
 .pos{color:var(--good)} .neg{color:var(--bad)} .warnc{color:var(--warn)} .mut{color:var(--muted)}
 
 /* controls */
-input,select{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:9px 10px;width:100%;min-width:0}
+input,select,textarea{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:9px 10px;width:100%;min-width:0}
 input[type=file]{padding:7px}
 input[type=range]{padding:0;accent-color:var(--accent)}
 label{display:grid;gap:4px;font-size:12.5px;font-weight:700;color:var(--muted)}
@@ -318,7 +318,7 @@ tr.click{cursor:pointer} tr.click:hover td{background:var(--sunk)}
 
 <!-- ================= TRIPS ================= -->
 <section class="view" id="v-trips" hidden>
-  <div class="head"><div><h1 class="disp">Trips</h1><p class="lead">Every job: who gave it, which vehicle did it, and whether the money came in or went out.</p></div><button class="btn sig" data-add-trip>+ Add trip</button></div>
+  <div class="head"><div><h1 class="disp">Trips</h1><p class="lead">Every job: who gave it, which vehicle did it, and whether the money came in or went out.</p></div><div class="row"><button class="btn ghost" id="tImport">Import from Excel</button><button class="btn sig" data-add-trip>+ Add trip</button></div></div>
   <div id="tripState"></div>
   <div class="tiles" id="tripTiles"></div>
   <div class="card">
@@ -341,6 +341,23 @@ tr.click{cursor:pointer} tr.click:hover td{background:var(--sunk)}
     <label class="chk"><input type="checkbox" id="partyCash"> When I mark trips received or paid, also record the money in Accounts</label>
     <label style="margin-top:10px;max-width:320px">Account<select id="partyAcct"></select></label>
     <p class="note" style="margin-top:8px">Received trips become a “Customer payment” money-in entry; paid trips become a “Provider payment” money-out entry. This keeps your cash balance right without typing it twice. <span id="partyCashNote"></span></p></div>
+</section>
+
+<!-- ================= CASH FORECAST ================= -->
+<section class="view" id="v-forecast" hidden>
+  <div class="head"><div><h1 class="disp">Cash forecast</h1><p class="lead">The next 60 days: what should come in from dispatchers and what has to go out, week by week.</p></div></div>
+  <div class="card form">
+    <label>Dispatchers usually pay after (days)<input type="number" id="fcDays" min="0" max="180" value="45"></label>
+    <label class="chk" style="align-self:end"><input type="checkbox" id="fcOverdue"> Count overdue dispatcher money as arriving this week</label>
+    <p class="note full" id="fcNote"></p>
+  </div>
+  <div id="fcAlert"></div>
+  <div class="tiles" id="fcTiles"></div>
+  <div class="card chart"><h3>Cash balance, week by week</h3><div id="fcChart"></div></div>
+  <div class="g2">
+    <div class="card"><h3>Week by week</h3><div class="tbl" id="fcTable"></div></div>
+    <div class="card"><h3>What's coming</h3><div class="tbl" id="fcItems"></div></div>
+  </div>
 </section>
 
 <!-- ================= ACCOUNTS ================= -->
@@ -621,7 +638,7 @@ const NO_TRUCK="General";
 const VIEWS=[
  ["home","Dashboard","i-home"],["add","Add entry","i-plus"],["records","Records","i-list"],
  ["g","Trips"],["trips","Trips","i-route"],["parties","Dispatchers & providers","i-book"],
- ["g","Money"],["accounts","Accounts","i-wallet"],["costs","Fixed costs & loans","i-cal"],["budgets","Budgets","i-target"],
+ ["g","Money"],["accounts","Accounts","i-wallet"],["forecast","Cash forecast","i-chart"],["costs","Fixed costs & loans","i-cal"],["budgets","Budgets","i-target"],
  ["g","Fleet"],["trucks","Trucks","i-truck"],["plan","Next truck","i-flag"],
  ["g","Insight"],["reports","Reports","i-chart"],["team","Team","i-team"]];
 const STAFF_VIEWS=["add"];
@@ -659,7 +676,7 @@ function buildNav(){
   const bottom=isManager?[["home","Home","i-home"],["trips","Trips","i-route"],["addmenu","Add","i-plus"],["records","Records","i-list"],["more","More","i-more"]]:[["add","Add","i-plus"]];
   $("#bottomNav").style.gridTemplateColumns=`repeat(${bottom.length},1fr)`;
   $("#bottomNav").innerHTML=bottom.map(([k,l,i])=>k==="add"||k==="addmenu"?`<button class="add" data-go="${k}"><span class="fab">${icon(i)}</span>${l}</button>`:`<button data-go="${k}">${icon(i)}${l}${k==="records"?`<span class="badge pendBadge" hidden></span>`:""}</button>`).join("");
-  $("#moreIn").innerHTML=[["parties","Dispatchers","i-book"],["accounts","Accounts","i-wallet"],["costs","Fixed costs","i-cal"],["budgets","Budgets","i-target"],["trucks","Trucks","i-truck"],["plan","Next truck","i-flag"],["reports","Reports","i-chart"],["team","Team","i-team"]].map(([k,l,i])=>`<button data-go="${k}">${icon(i)}${l}</button>`).join("");
+  $("#moreIn").innerHTML=[["parties","Dispatchers","i-book"],["accounts","Accounts","i-wallet"],["forecast","Forecast","i-chart"],["costs","Fixed costs","i-cal"],["budgets","Budgets","i-target"],["trucks","Trucks","i-truck"],["plan","Next truck","i-flag"],["reports","Reports","i-chart"],["team","Team","i-team"]].map(([k,l,i])=>`<button data-go="${k}">${icon(i)}${l}</button>`).join("");
 }
 function go(v,keepParty){
   if(v==="more"){$("#moreSheet").hidden=false;return}
@@ -798,7 +815,7 @@ function render(){if(renderQ)return;renderQ=true;requestAnimationFrame(()=>{rend
 function renderView(){
   if(!isManager){renderMySent();fillSelects();return}
   fillSelects();
-  ({home:renderHome,add:renderQuick,records:renderRecords,trips:renderTrips,parties:renderParties,accounts:renderAccounts,costs:renderCosts,budgets:renderBudgets,trucks:renderTrucks,reports:renderReports,plan:renderPlan,team:renderTeam})[ui.view]?.();
+  ({home:renderHome,add:renderQuick,records:renderRecords,trips:renderTrips,parties:renderParties,forecast:renderForecast,accounts:renderAccounts,costs:renderCosts,budgets:renderBudgets,trucks:renderTrucks,reports:renderReports,plan:renderPlan,team:renderTeam})[ui.view]?.();
 }
 function renderBadges(){
   const p=S.pending.length;$$(".pendBadge").forEach(b=>{b.hidden=!p;b.textContent=p});
@@ -834,6 +851,7 @@ function renderHome(){
   const al=[];
   const old=S.trips.filter(t=>!t.rc&&t.r>0&&dayDiff(t.d)<-60);if(old.length){const by={};old.forEach(t=>by[t.dp||"?"]=(by[t.dp||"?"]||0)+t.r);const top=Object.entries(by).sort((a,b)=>b[1]-a[1]).slice(0,3);
     al.push(["bad",`<b>${aed(sum(old,t=>t.r))}</b> from ${old.length} trips is unpaid for over 60 days: ${top.map(([k,v])=>esc(k)+" "+aed(v)).join(", ")}`,"parties","Chase"])}
+  if(cash().set){const F=forecastData();if(F.low.bal<0)al.push(["bad",`<b>Cash forecast:</b> about ${aed(-F.low.bal)} short in the week of ${dNice(F.low.s)}.`,"forecast","Forecast"])}
   if(S.pending.length)al.push(["info",`<b>${S.pending.length} entr${S.pending.length>1?"ies":"y"}</b> from your team waiting for approval.`,"records","Review"]);
   const od=up.filter(u=>u.days!=null&&u.days<0);if(od.length)al.push(["bad",`<b>Overdue:</b> ${od.map(u=>esc(u.name)).join(", ")}`,"trucks","View"]);
   const bud=budgetRows(thisMonth()).filter(r=>r.limit&&r.spent>=r.limit*.8);
@@ -1321,7 +1339,7 @@ function renderParty(){
   box.innerHTML=`<button class="link" data-party-back>‹ All dispatchers & providers</button>
   <div class="card"><h2 class="disp" style="font-size:22px">${esc(name)}</h2><p class="note">${A.both?"Dispatcher and provider":d?"Dispatcher":"Provider"}</p>
     <div class="verdict ${A.net>0?"wait":A.net<0?"no":"yes"}" style="margin-top:12px"><div class="h">${A.net>0?esc(name)+" owes you "+aed(A.net):A.net<0?"You owe "+esc(name)+" "+aed(-A.net):"Nothing pending either way"}</div>
-    <dl class="kv" style="max-width:420px"><dt>${esc(name)} owes you (not received)</dt><dd>${NF.format(A.theyOwe)}</dd><dt>You owe ${esc(name)} (not paid)</dt><dd>− ${NF.format(A.iOwe)}</dd></dl></div></div>
+    <dl class="kv" style="max-width:420px"><dt>${esc(name)} owes you (not received)</dt><dd>${NF.format(A.theyOwe)}</dd><dt>You owe ${esc(name)} (not paid)</dt><dd>− ${NF.format(A.iOwe)}</dd></dl></div><div class="row" style="margin-top:14px">${d&&A.theyOwe?`<button type="button" class="btn sm" data-pay="rc" data-name="${esc(name)}">${esc(name)} paid me</button>`:""}${p&&A.iOwe?`<button type="button" class="btn sm" data-pay="pd" data-name="${esc(name)}">I paid ${esc(name)}</button>`:""}${d&&A.theyOwe?`<button type="button" class="btn ghost sm" data-stmt data-name="${esc(name)}">Statement PDF</button>`:""}</div></div>
   ${ms.length?`<div class="card"><h3>Pending, month by month</h3><div class="tbl"><table><thead><tr><th>Month</th><th class="r">Owes you</th><th class="r">You owe</th><th class="r">Balance</th></tr></thead><tbody>${ms.map(m=>{t1+=m.theyOwe;t2+=m.iOwe;const n=m.theyOwe-m.iOwe;return`<tr><td><button type="button" class="link" data-settle="${m.ym}" data-name="${esc(name)}">${mName(m.ym,true)}</button></td><td class="r num ${m.theyOwe?"warnc":""}">${NF.format(m.theyOwe)}</td><td class="r num ${m.iOwe?"neg":""}">${NF.format(m.iOwe)}</td><td class="r num">${n<0?"− ":""}${NF.format(Math.abs(n))}</td></tr>`}).join("")}</tbody><tfoot><tr><td>Total</td><td class="r num">${NF.format(t1)}</td><td class="r num">${NF.format(t2)}</td><td class="r num">${t1-t2<0?"− ":""}${NF.format(Math.abs(t1-t2))}</td></tr></tfoot></table></div><p class="note" style="margin-top:8px">Tap a month to settle all its trips in one go.</p></div>`:""}
   <div class="card"><h3>All trips so far</h3><div class="split">${d?`<div><span class="l">Jobs ${esc(name)} gave you</span><b class="num">${aed(d.billed)}</b><span class="sub">${d.n} trips · received ${NF.format(d.received)}</span></div>`:""}${p?`<div><span class="l">Trips ${esc(name)} did for you</span><b class="num">${aed(p.owed)}</b><span class="sub">${p.n} trips · paid ${NF.format(p.paid)} · your cut ${NF.format(p.rent-p.owed)}</span></div>`:""}</div></div>
   <div class="card"><div class="spread" style="margin-bottom:8px"><h3 style="margin:0">${T.showSettled?"All trips":"Pending trips"} (${show.length})</h3><span class="row"><label class="row" style="font-weight:600;color:var(--muted)"><input type="checkbox" id="tShowSettled" style="width:18px;height:18px" ${T.showSettled?"checked":""}> Show settled</label>${tTools()}</span></div>${tList(show,name)}</div>`;
@@ -1342,13 +1360,13 @@ function showTrip(id){
     <dt>From dispatcher</dt><dd><span class="pill ${t.rc?"ok":"soon"}">${t.rc?"Received":"Pending"}</span></dd>${own?"":`<dt>To provider</dt><dd><span class="pill ${t.pd?"ok":"over"}">${t.pd?"Paid":"Not paid"}</span></dd>`}${t.n?`<dt>Note</dt><dd>${esc(t.n)}</dd>`:""}</dl>
     <div class="mstack"><button type="button" class="btn ${t.rc?"ghost":""}" data-tact="rc" data-id="${esc(t.id)}">${t.rc?"Change back to pending":"Mark received from "+esc(t.dp||"dispatcher")}</button>${own?"":`<button type="button" class="btn ${t.pd?"ghost":""}" data-tact="pd" data-id="${esc(t.id)}">${t.pd?"Change back to not paid":"Mark paid to "+esc(t.dr||"provider")}</button>`}</div>
     ${tripCashOn()&&(!t.rc||(!own&&!t.pd))?`<p class="note">Marking received or paid also records the money in ${esc(acctName(tripCashAcct()))}.</p>`:""}
-    <div class="row end"><button type="button" class="btn ghost danger-t" id="tDel" data-id="${esc(t.id)}">Delete</button><button type="button" class="btn ghost" id="tEdit" data-id="${esc(t.id)}">Edit trip</button><button type="button" class="btn ghost" data-close>Close</button></div>`);
+    <div class="row end"><button type="button" class="btn ghost danger-t" id="tDel" data-id="${esc(t.id)}">Delete</button><button type="button" class="btn ghost" id="tRepeat" data-id="${esc(t.id)}">Repeat</button><button type="button" class="btn ghost" id="tEdit" data-id="${esc(t.id)}">Edit trip</button><button type="button" class="btn ghost" data-close>Close</button></div>`);
 }
 function tUniq(k){const c={};S.trips.forEach(t=>{if(t[k])c[t[k]]=(c[t[k]]||0)+1});return Object.keys(c).sort((a,b)=>c[b]-c[a])}
-function showTripForm(id){
-  const t=id?tById(id):null,e=t||{d:today(),f:"",t:"",v:"",r:"",x:"",dr:OWN,dp:"",rc:0,pd:0,n:""};
+function showTripForm(id,copy){
+  const t=id?tById(id):null,e=t||(copy?{...copy,d:today(),rc:0,pd:0}:{d:today(),f:"",t:"",v:"",r:"",x:"",dr:OWN,dp:"",rc:0,pd:0,n:""});
   const dl=(n,k)=>`<datalist id="dl-${n}">${tUniq(k).slice(0,80).map(v=>`<option value="${esc(v)}">`).join("")}</datalist>`;
-  openModal(`<h2>${t?"Edit trip":"Add a trip"}</h2><form id="tripForm" class="form" data-id="${esc(id||"")}">
+  openModal(`<h2>${t?"Edit trip":copy?"Repeat trip":"Add a trip"}</h2><form id="tripForm" class="form" data-id="${esc(id||"")}">
     <label>Date<input id="fD" type="date" required value="${esc(e.d)}"></label><label>Rent (AED)<input id="fR" type="number" inputmode="decimal" min="0" step="any" required value="${esc(e.r)}"></label>
     <label>From<input id="fF" list="dl-f" required value="${esc(e.f)}" autocomplete="off"></label><label>To<input id="fT" list="dl-t" required value="${esc(e.t)}" autocomplete="off"></label>
     <label>Dispatcher<input id="fDp" list="dl-dp" required value="${esc(e.dp)}" autocomplete="off"></label><label>Vehicle no<input id="fV" list="dl-v" value="${esc(e.v)}" autocomplete="off"></label>
@@ -1358,8 +1376,8 @@ function showTripForm(id){
     <label class="full chk"><input id="fRc" type="checkbox" ${e.rc?"checked":""}> Received from dispatcher</label><label class="full chk" id="pdWrap"><input id="fPd" type="checkbox" ${e.pd?"checked":""}> Paid to provider</label>
     <label class="full">Note<input id="fN" value="${esc(e.n)}" autocomplete="off"></label>
     ${dl("f","f")}${dl("t","t")}${dl("dp","dp")}${dl("v","v")}${dl("dr","dr")}${dl("x","x")}
-    <p class="neg full" id="formErr" role="alert"></p><div class="row end full"><button type="button" class="btn ghost" data-close>Cancel</button><button type="submit" class="btn sig">${t?"Save changes":"Add trip"}</button></div></form>`);
-  syncOwn();$("#fDr").addEventListener("input",syncOwn);
+    <div class="full" id="rateNote"></div><p class="neg full" id="formErr" role="alert"></p><div class="row end full"><button type="button" class="btn ghost" data-close>Cancel</button><button type="submit" class="btn sig">${t?"Save changes":"Add trip"}</button></div></form>`);
+  syncOwn();$("#fDr").addEventListener("input",syncOwn);$("#tripForm").addEventListener("input",rateCheck);rateCheck();
   $("#tripForm").addEventListener("submit",ev=>{ev.preventDefault();submitTrip(ev.target)});
 }
 function syncOwn(){const own=KF.up($("#fDr").value)===OWN;$("#paWrap").hidden=own;$("#pdWrap").hidden=own}
@@ -1463,6 +1481,123 @@ document.addEventListener("click",async ev=>{
   else if(el.id==="tDel"){if(el.dataset.sure!=="1"){el.dataset.sure="1";el.textContent="Tap again to delete";return}const t=tById(el.dataset.id);el.disabled=true;
     try{await tMutate(tYm(t),l=>l.filter(x=>x.id!==t.id));closeModal();toast("Trip deleted");log(`Deleted trip ${t.f} → ${t.t} ${aed(t.r)}`)}catch(e){el.disabled=false;toast("Not deleted: "+(e?.message||"try again"))}}
 });
+
+/* ================= UPGRADES: statements, payments, forecast, rate check, repeat, import ================= */
+const addDays=(d,n)=>ymd(new Date(new Date(d+"T00:00:00").getTime()+n*864e5));
+const pendingFor=(name,kind)=>S.trips.filter(t=>kind==="rc"?((t.dp||"(NO DISPATCHER)")===name&&!t.rc&&t.r>0):(!isOwnT(t)&&(t.dr||"(NO DRIVER)")===name&&!t.pd&&pAmt(t)>0)).sort((a,b)=>a.d.localeCompare(b.d)||String(a.id).localeCompare(String(b.id)));
+
+/* ---- 1. dispatcher statement PDF ---- */
+async function dispatcherStatement(name){
+  const rows=pendingFor(name,"rc");if(!rows.length)return toast(name+" has no unpaid trips.");
+  const age=t=>-dayDiff(t.d),b=[0,0,0,0];rows.forEach(t=>{const a=age(t);b[a>90?0:a>60?1:a>30?2:3]+=t.r});
+  const D={rows,title:name+" · unpaid trips statement",cols:[["Date",20,t=>{const p=t.d.split("-");return p[2]+"/"+p[1]+"/"+p[0]}],["From",42,t=>t.f],["To",42,t=>t.t],["Vehicle",26,t=>t.v],["Extra",18,t=>t.x],["Days",14,age,1],["Rent AED",28,t=>t.r,1]],
+    tot:[["Total unpaid",sum(rows,t=>t.r)],["Over 90 days",b[0]],["61-90 days",b[1]],["31-60 days",b[2]],["Up to 30 days",b[3]]]};
+  try{await loadScript("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js")}catch(e){return toast("Couldn't load the PDF maker. Check your connection.")}
+  if(await saveFile(`KF-statement-${tSlug(name)}-${today()}.pdf`,makeTripPdf(D)))log("Saved statement for "+name);
+}
+
+/* ---- 3. partial payments: oldest trips first ---- */
+function payPlan(name,kind,amount){const list=pendingFor(name,kind),val=t=>kind==="rc"?t.r:pAmt(t);let left=amount;const cover=[];
+  for(const t of list){const v=val(t);if(v<=left+.005){cover.push(t);left-=v}else break}return{list,cover,left:Math.max(0,left),next:list[cover.length]||null,val}}
+function showPay(name,kind){
+  const owed=sum(pendingFor(name,kind),t=>kind==="rc"?t.r:pAmt(t)),C=cash();
+  openModal(`<h2>${kind==="rc"?esc(name)+" paid you":"You paid "+esc(name)}</h2><p class="note">Enter the amount. The oldest unpaid trips are ticked off first until the money runs out. Unpaid now: ${aed(owed)}.</p>
+  <form class="form" id="payForm" data-name="${esc(name)}" data-kind="${kind}"><label>Amount (AED)<input type="number" id="payAmt" min="0" step="0.01" inputmode="decimal" required></label><label>Date<input type="date" id="payDate" value="${today()}"></label>
+  ${C.set?`<label>${kind==="rc"?"Into account":"Paid from"}<select id="payAcct">${S.accounts.filter(a=>!a.archived).map(a=>`<option value="${esc(a.id)}" ${a.id===tripCashAcct()?"selected":""}>${esc(a.name)}</option>`).join("")}</select></label>`:""}
+  <div class="full" id="payPrev"></div><div class="row end full"><button type="button" class="btn ghost" data-close>Cancel</button><button type="submit" class="btn sig" id="payGo" disabled>Record payment</button></div></form>`);
+  const upd=()=>{const a=Number($("#payAmt").value)||0,P=payPlan(name,kind,a);$("#payGo").disabled=!(a>0);
+    $("#payPrev").innerHTML=a>0?`<div class="alert ${P.cover.length?"info":""}">${P.cover.length?`Covers the <b>${P.cover.length} oldest trip${P.cover.length>1?"s":""}</b> (${tDate(P.cover[0].d)} to ${tDate(P.cover[P.cover.length-1].d)}) = ${aed(a-P.left)}.`:"Not enough to cover the oldest trip."}${P.left>0.005?` <b>${aed(P.left)}</b> is left over${P.next?` (next trip ${tDate(P.next.d)} is ${aed(P.val(P.next))})`:""} and is noted on the money entry.`:""}</div>`:""};
+  $("#payAmt").addEventListener("input",upd);
+  $("#payForm").addEventListener("submit",async ev=>{ev.preventDefault();const a=Number($("#payAmt").value)||0;if(!(a>0))return;const P=payPlan(name,kind,a),d=$("#payDate").value||today();$("#payGo").disabled=true;
+    try{if(P.cover.length)await tPatch(P.cover.map(t=>t.id),{[kind]:1});
+      let extra="";if(C.set&&S.meta.tripCash!==false){const acct=$("#payAcct")?.value||tripCashAcct();
+        await write(()=>db.collection("entries").add({type:kind==="rc"?"in":"out",date:d,amount:a,category:kind==="rc"?"Customer payment":"Provider payment",party:name,account:acct,truck:"",note:`${P.cover.length} trip${P.cover.length===1?"":"s"} settled${P.left>0.005?` · ${aed(P.left)} not matched to trips`:""}`,trips:P.cover.map(t=>t.id).slice(0,200),createdAt:Date.now(),by:myId||""}));extra=` Recorded in ${acctName(acct)}.`}
+      closeModal();toast(`${P.cover.length} trip${P.cover.length===1?"":"s"} marked ${kind==="rc"?"received":"paid"}.${extra}`);log(`${kind==="rc"?name+" paid":"Paid "+name} ${aed(a)} (${P.cover.length} trips)`)}
+    catch(e){$("#payGo").disabled=false;toast("Not saved: "+(e?.message||"try again"))}});
+}
+
+/* ---- 7. 60-day cash forecast ---- */
+function forecastData(){
+  const C=cash(),lag=Number(S.meta.fcDays)||45,incOver=!!S.meta.fcOverdue,t0=today(),end=addDays(t0,62),items=[];let overdueIn=0;
+  const push=(date,amount,name,kind)=>{if(date<t0)date=t0;if(date<=end)items.push({date,amount,name,kind})};
+  for(const t of S.trips){
+    if(!t.rc&&t.r>0){const d=addDays(t.d,lag);if(d<t0){if(incOver)push(t0,t.r,t.dp||"Dispatcher","in");else overdueIn+=t.r}else push(d,t.r,t.dp||"Dispatcher","in")}
+    if(!isOwnT(t)&&!t.pd&&pAmt(t)>0)push(addDays(t.d,lag),-pAmt(t),t.dr||"Provider","prov");
+  }
+  for(const f of S.fixed){if(f.active===false)continue;
+    if(f.freq==="month"){for(let k=0;k<3;k++){const m=addM(thisMonth(),k),d=`${m}-${String(f.day).padStart(2,"0")}`;if(d<t0||S.entries.some(e=>e.id===`fx_${f.id}_${m}`)||(f.skipped||[]).includes(m))continue;push(d,-f.amount,f.name,"fixed")}}
+    else{const d=nextYearly(f);if(d>=t0)push(d,-f.amount,f.name,"fixed")}}
+  for(const l of S.loans){if(l.active===false)continue;const total=Math.max(0,l.months-(l.paidBefore||0));for(let k=0;k<total;k++){const d=addMonthsDate(l.next,k);if(d>end)break;if(d<t0||S.entries.some(e=>e.id===`ln_${l.id}_${k}`)||(l.skipped||[]).includes(String(k)))continue;push(d,-l.inst,l.name,"fixed")}}
+  for(const r of S.reminders)if(r.cost&&r.type!=="km")push(r.due,-r.cost,r.title,"fixed");
+  const since=daysAgo(60),daily=sum(S.entries.filter(e=>e.type==="out"&&!e.src&&e.date>=since&&e.date<=t0&&!["Provider payment","Truck loan instalment","Owner withdrawal"].includes(e.category)),e=>e.amount)/60;
+  const weeks=[...Array(9)].map((_,i)=>{const s=addDays(t0,i*7),e=addDays(t0,i*7+6);const its=items.filter(x=>x.date>=s&&x.date<=e);
+    return{s,e,inn:sum(its.filter(x=>x.amount>0),x=>x.amount),out:-sum(its.filter(x=>x.amount<0),x=>x.amount)+daily*7,its}});
+  let bal=C.total;weeks.forEach(w=>{bal+=w.inn-w.out;w.bal=bal});
+  const low=weeks.reduce((a,w)=>w.bal<a.bal?w:a,weeks[0]);
+  return{C,lag,incOver,overdueIn,daily,weeks,low,inn:sum(weeks,w=>w.inn),out:sum(weeks,w=>w.out),endBal:weeks[weeks.length-1].bal};
+}
+function renderForecast(){
+  const F=forecastData();
+  if(document.activeElement!==$("#fcDays"))$("#fcDays").value=F.lag;$("#fcOverdue").checked=F.incOver;
+  $("#fcAlert").innerHTML=!F.C.set?`<div class="alert">Set up your bank and cash accounts on the dashboard first. The forecast starts from today's balance.</div>`:F.low.bal<0?`<div class="alert bad"><b>Cash runs short in the week of ${dNice(F.low.s)}:</b> about ${aed(-F.low.bal)} below zero. Chase dispatchers or move payments before then.</div>`:`<div class="alert info">Cash stays above zero for the next 60 days. Lowest point: ${aed(F.low.bal)} in the week of ${dNice(F.low.s)}.</div>`;
+  $("#fcTiles").innerHTML=[["Cash now",aed(F.C.total),"","hero"],["Expected in",aed(F.inn),`dispatchers paying after ~${F.lag} days`],["Expected out",aed(F.out),`incl. ${aed(F.daily*7)}/week everyday spending`],["Cash in 60 days",aed(F.endBal),F.endBal<0?"below zero":"",F.endBal<0?"neg":""]]
+    .map(([l,v,s,c=""])=>`<div class="tile ${c==="hero"?"hero":""}"><span class="l">${l}</span><span class="v ${c==="neg"?"neg":""}">${v}</span><span class="s">${s}</span></div>`).join("");
+  $("#fcNote").textContent=F.overdueIn&&!F.incOver?`${aed(F.overdueIn)} of overdue dispatcher money is not counted, because nobody knows when it will arrive. Tick the box above to count it this week.`:"";
+  const W=600,H=230,pl=56,pr=10,pt=12,pb=28,vals=[F.C.total,...F.weeks.map(w=>w.bal),0],lo=Math.min(...vals),hi=Math.max(...vals,1),span=hi-lo||1,n=F.weeks.length;
+  const X=i=>pl+(W-pl-pr)*i/n,Y=v=>pt+(H-pt-pb)*(1-(v-lo)/span),pts=[[X(0),Y(F.C.total)],...F.weeks.map((w,i)=>[X(i+1),Y(w.bal)])];
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Projected cash balance by week">`;
+  for(let i=0;i<=4;i++){const v=lo+span*i/4;s+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${pl-6}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="var(--muted)">${shortN(v)}</text>`}
+  if(lo<0)s+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--bad)" stroke-dasharray="5 4"/>`;
+  s+=`<path d="M${pts.map(p=>p.join(",")).join(" L")} L${X(n)},${Y(Math.max(lo,0))} L${X(0)},${Y(Math.max(lo,0))} Z" fill="var(--accent)" opacity=".1"/><polyline points="${pts.map(p=>p.join(",")).join(" ")}" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round"/>`;
+  pts.forEach((p,i)=>{const v=i?F.weeks[i-1].bal:F.C.total;s+=`<circle cx="${p[0]}" cy="${p[1]}" r="${i===0?5:3.5}" fill="${v<0?"var(--bad)":"var(--accent)"}" stroke="var(--surface)" stroke-width="1.5"><title>${i?"Week of "+dNice(F.weeks[i-1].s):"Today"}: ${aed(v)}</title></circle>`;
+    if(i%2===0)s+=`<text x="${p[0]}" y="${H-8}" text-anchor="middle" font-size="11" fill="var(--muted)">${i?new Date(F.weeks[i-1].s+"T00:00:00").toLocaleDateString("en-GB",{day:"numeric",month:"short"}):"Today"}</text>`});
+  $("#fcChart").innerHTML=s+"</svg>";
+  $("#fcTable").innerHTML=`<table><thead><tr><th>Week</th><th class="r">Money in</th><th class="r">Money out</th><th class="r">Cash at week end</th></tr></thead><tbody>${F.weeks.map(w=>`<tr><td class="num">${dNice(w.s)}</td><td class="r num pos">${aed(w.inn)}</td><td class="r num">${aed(w.out)}</td><td class="r num ${w.bal<0?"neg":""}"><b>${aed(w.bal)}</b></td></tr>`).join("")}</tbody></table>`;
+  const agg={};F.weeks.forEach(w=>w.its.forEach(x=>{const k=x.kind+"|"+x.name;(agg[k]=agg[k]||{name:x.name,kind:x.kind,amount:0,first:x.date}).amount+=x.amount;if(x.date<agg[k].first)agg[k].first=x.date}));
+  const list=Object.values(agg).sort((a,b)=>a.first.localeCompare(b.first));
+  $("#fcItems").innerHTML=list.length?`<table><thead><tr><th>From</th><th>What</th><th class="r">Amount</th></tr></thead><tbody>${list.map(x=>`<tr><td class="num">${dNice(x.first)}</td><td><b>${esc(x.name)}</b><span class="sub">${{in:"Dispatcher payment expected",prov:"Provider to be paid",fixed:"Fixed cost / loan / reminder"}[x.kind]}</span></td><td class="r num ${x.amount<0?"":"pos"}">${x.amount<0?"−":"+"}${aed(Math.abs(x.amount))}</td></tr>`).join("")}</tbody></table>`:`<p class="empty">Nothing scheduled in the next 60 days.</p>`;
+}
+let fcT=null;
+$("#fcDays").addEventListener("input",()=>{clearTimeout(fcT);fcT=setTimeout(()=>{const v=Math.max(0,Math.min(180,Number($("#fcDays").value)||45));S.meta={...S.meta,fcDays:v};renderForecast();write(()=>db.doc("meta/main").set(S.meta))},600)});
+$("#fcOverdue").addEventListener("change",e=>{S.meta={...S.meta,fcOverdue:e.target.checked};renderForecast();write(()=>db.doc("meta/main").set(S.meta))});
+
+/* ---- 8. rate check in the trip form ---- */
+function rateCheck(){
+  const el=$("#rateNote");if(!el)return;const r=KF.num($("#fR").value),v=KF.up($("#fV").value),dr=KF.up($("#fDr").value),f=KF.up($("#fF").value),to=KF.up($("#fT").value),pa=$("#fPa").value,out=[];
+  if(r>0){
+    if(dr===OWN&&v){const since=daysAgo(90),n=S.trips.filter(t=>isOwnT(t)&&t.v===v&&t.d>=since).length,cost=sum(S.entries.filter(e=>e.type==="out"&&e.truck===v&&e.date>=since),e=>e.amount);
+      if(n>=3&&cost>0){const per=cost/n;out.push(r<per?["bad",`<b>Below cost.</b> ${esc(v)} costs about ${aed(per)} per trip (last 90 days).`]:["info",`Covers cost: ${esc(v)} costs about ${aed(per)} per trip.`])}}
+    if(dr!==OWN&&dr&&pa!==""&&KF.num(pa)>=r)out.push(["bad",`<b>No margin.</b> You pay the provider ${aed(KF.num(pa))}, which is not less than the rent.`]);
+    if(f&&to){const same=S.trips.filter(t=>t.f===f&&t.t===to&&t.r>0&&t.id!==$("#tripForm").dataset.id);if(same.length>=3){const avg=sum(same,t=>t.r)/same.length;out.push(r<avg*.85?["",`<b>Lower than usual.</b> ${esc(f)} → ${esc(to)} averages ${aed(avg)} over ${same.length} trips.`]:["info",`Route average ${aed(avg)} over ${same.length} trips.`])}}
+  }
+  el.innerHTML=out.map(([c,t])=>`<div class="alert ${c}" style="padding:8px 12px;margin-top:6px">${t}</div>`).join("");
+}
+
+/* ---- 10. import trips from Excel / pasted rows ---- */
+let impTrips=[];
+function showImport(){impTrips=[];openModal(`<h2>Import trips</h2><p class="note">Use a sheet whose header row has DATE, FROM, TO, VEHICLE NO, RENT, DRIVER and DISPATCHER. RECIEVED, PAID, EXTRA, DESCRIPTION and PROVIDER AMOUNT are read too if present. Trips already in the app are skipped.</p>
+  <label>Excel or CSV file<input type="file" id="impFile" accept=".xlsx,.xls,.csv"></label>
+  <label>…or paste rows copied from Excel (include the header row)<textarea id="impText" rows="6"></textarea></label>
+  <div id="impPrev"></div><div class="row end"><button type="button" class="btn ghost" data-close>Cancel</button><button type="button" class="btn" id="impCheck">Check</button><button type="button" class="btn sig" id="impGo" hidden>Add trips</button></div>`)}
+async function impCheck(){
+  const box=$("#impPrev"),f=$("#impFile").files[0],txt=$("#impText").value;let rows=null;$("#impGo").hidden=true;impTrips=[];
+  try{if(f){await loadScript("https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js");const wb=XLSX.read(await f.arrayBuffer(),{type:"array"});rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:true,defval:""})}
+    else if(txt.trim())rows=txt.replace(/\r/g,"").split("\n").map(l=>l.split("\t"))}catch(e){box.innerHTML=`<div class="alert bad">That file could not be read.</div>`;return}
+  if(!rows){box.innerHTML=`<div class="alert">Choose a file or paste some rows first.</div>`;return}
+  const res=KF.rowsToTrips(rows);if(res.error){box.innerHTML=`<div class="alert bad">${esc(res.error)}</div>`;return}
+  const have={};S.trips.forEach(t=>{const k=KF.baseSig(t);have[k]=(have[k]||0)+1});const seen={};let dup=0;
+  for(const t of res.trips){const k=KF.baseSig(t);seen[k]=(seen[k]||0)+1;if(seen[k]<=(have[k]||0)){dup++;continue}impTrips.push(t)}
+  const ms=[...new Set(impTrips.map(tYm))].sort();
+  box.innerHTML=`<div class="alert ${impTrips.length?"info":""}"><b>${impTrips.length} new trip${impTrips.length===1?"":"s"}</b>${impTrips.length?` worth ${aed(sum(impTrips,t=>t.r))}${ms.length?`, ${mName(ms[0],true)}${ms.length>1?" to "+mName(ms[ms.length-1],true):""}`:""}`:""}.${dup?` ${dup} already in the app, skipped.`:""}${res.skipped?` ${res.skipped} row${res.skipped>1?"s":""} without a readable date skipped.`:""}</div>`;
+  $("#impGo").hidden=!impTrips.length;$("#impGo").textContent=`Add ${impTrips.length} trip${impTrips.length===1?"":"s"}`;
+}
+async function impGo(){const b=$("#impGo");b.disabled=true;const by={};impTrips.forEach((t,i)=>{t.id=tNewId()+i;(by[tYm(t)]=by[tYm(t)]||[]).push(tClean(t))});
+  try{for(const ym of Object.keys(by).sort())await tMutate(ym,l=>l.concat(by[ym]));closeModal();toast(`${impTrips.length} trips imported`);log(`Imported ${impTrips.length} trips`)}catch(e){b.disabled=false;toast("Import stopped: "+(e?.message||"try again"))}}
+
+document.addEventListener("click",ev=>{const el=ev.target.closest("[data-pay],[data-stmt],#tImport,#impCheck,#impGo,#tRepeat");if(!el)return;
+  if(el.dataset.pay)showPay(el.dataset.name,el.dataset.pay);else if(el.hasAttribute("data-stmt"))dispatcherStatement(el.dataset.name);
+  else if(el.id==="tImport")showImport();else if(el.id==="impCheck")impCheck();else if(el.id==="impGo")impGo();
+  else if(el.id==="tRepeat"){const t=tById(el.dataset.id);if(t)showTripForm("",t)}});
 
 /* ================= start ================= */
 $("#railLogo").src=$("#brandLogo").src;
