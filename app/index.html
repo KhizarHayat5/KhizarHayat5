@@ -343,23 +343,6 @@ tr.click{cursor:pointer} tr.click:hover td{background:var(--sunk)}
     <p class="note" style="margin-top:8px">Received trips become a “Customer payment” money-in entry; paid trips become a “Provider payment” money-out entry. This keeps your cash balance right without typing it twice. <span id="partyCashNote"></span></p></div>
 </section>
 
-<!-- ================= CASH FORECAST ================= -->
-<section class="view" id="v-forecast" hidden>
-  <div class="head"><div><h1 class="disp">Cash forecast</h1><p class="lead">The next 60 days: what should come in from dispatchers and what has to go out, week by week.</p></div></div>
-  <div class="card form">
-    <label>Dispatchers usually pay after (days)<input type="number" id="fcDays" min="0" max="180" value="45"></label>
-    <label class="chk" style="align-self:end"><input type="checkbox" id="fcOverdue"> Count overdue dispatcher money as arriving this week</label>
-    <p class="note full" id="fcNote"></p>
-  </div>
-  <div id="fcAlert"></div>
-  <div class="tiles" id="fcTiles"></div>
-  <div class="card chart"><h3>Cash balance, week by week</h3><div id="fcChart"></div></div>
-  <div class="g2">
-    <div class="card"><h3>Week by week</h3><div class="tbl" id="fcTable"></div></div>
-    <div class="card"><h3>What's coming</h3><div class="tbl" id="fcItems"></div></div>
-  </div>
-</section>
-
 <!-- ================= ACCOUNTS ================= -->
 <section class="view" id="v-accounts" hidden>
   <div class="head"><div><h1 class="disp">Accounts</h1><p class="lead">Bank, cash and driver petty cash. Move money between them with Add entry → Transfer.</p></div></div>
@@ -638,7 +621,7 @@ const NO_TRUCK="General";
 const VIEWS=[
  ["home","Dashboard","i-home"],["add","Add entry","i-plus"],["records","Records","i-list"],
  ["g","Trips"],["trips","Trips","i-route"],["parties","Dispatchers & providers","i-book"],
- ["g","Money"],["accounts","Accounts","i-wallet"],["forecast","Cash forecast","i-chart"],["costs","Fixed costs & loans","i-cal"],["budgets","Budgets","i-target"],
+ ["g","Money"],["accounts","Accounts","i-wallet"],["costs","Fixed costs & loans","i-cal"],["budgets","Budgets","i-target"],
  ["g","Fleet"],["trucks","Trucks","i-truck"],["plan","Next truck","i-flag"],
  ["g","Insight"],["reports","Reports","i-chart"],["team","Team","i-team"]];
 const STAFF_VIEWS=["add"];
@@ -676,7 +659,7 @@ function buildNav(){
   const bottom=isManager?[["home","Home","i-home"],["trips","Trips","i-route"],["addmenu","Add","i-plus"],["records","Records","i-list"],["more","More","i-more"]]:[["add","Add","i-plus"]];
   $("#bottomNav").style.gridTemplateColumns=`repeat(${bottom.length},1fr)`;
   $("#bottomNav").innerHTML=bottom.map(([k,l,i])=>k==="add"||k==="addmenu"?`<button class="add" data-go="${k}"><span class="fab">${icon(i)}</span>${l}</button>`:`<button data-go="${k}">${icon(i)}${l}${k==="records"?`<span class="badge pendBadge" hidden></span>`:""}</button>`).join("");
-  $("#moreIn").innerHTML=[["parties","Dispatchers","i-book"],["accounts","Accounts","i-wallet"],["forecast","Forecast","i-chart"],["costs","Fixed costs","i-cal"],["budgets","Budgets","i-target"],["trucks","Trucks","i-truck"],["plan","Next truck","i-flag"],["reports","Reports","i-chart"],["team","Team","i-team"]].map(([k,l,i])=>`<button data-go="${k}">${icon(i)}${l}</button>`).join("");
+  $("#moreIn").innerHTML=[["parties","Dispatchers","i-book"],["accounts","Accounts","i-wallet"],["costs","Fixed costs","i-cal"],["budgets","Budgets","i-target"],["trucks","Trucks","i-truck"],["plan","Next truck","i-flag"],["reports","Reports","i-chart"],["team","Team","i-team"]].map(([k,l,i])=>`<button data-go="${k}">${icon(i)}${l}</button>`).join("");
 }
 function go(v,keepParty){
   if(v==="more"){$("#moreSheet").hidden=false;return}
@@ -815,7 +798,7 @@ function render(){if(renderQ)return;renderQ=true;requestAnimationFrame(()=>{rend
 function renderView(){
   if(!isManager){renderMySent();fillSelects();return}
   fillSelects();
-  ({home:renderHome,add:renderQuick,records:renderRecords,trips:renderTrips,parties:renderParties,forecast:renderForecast,accounts:renderAccounts,costs:renderCosts,budgets:renderBudgets,trucks:renderTrucks,reports:renderReports,plan:renderPlan,team:renderTeam})[ui.view]?.();
+  ({home:renderHome,add:renderQuick,records:renderRecords,trips:renderTrips,parties:renderParties,accounts:renderAccounts,costs:renderCosts,budgets:renderBudgets,trucks:renderTrucks,reports:renderReports,plan:renderPlan,team:renderTeam})[ui.view]?.();
 }
 function renderBadges(){
   const p=S.pending.length;$$(".pendBadge").forEach(b=>{b.hidden=!p;b.textContent=p});
@@ -851,7 +834,6 @@ function renderHome(){
   const al=[];
   const old=S.trips.filter(t=>!t.rc&&t.r>0&&dayDiff(t.d)<-60);if(old.length){const by={};old.forEach(t=>by[t.dp||"?"]=(by[t.dp||"?"]||0)+t.r);const top=Object.entries(by).sort((a,b)=>b[1]-a[1]).slice(0,3);
     al.push(["bad",`<b>${aed(sum(old,t=>t.r))}</b> from ${old.length} trips is unpaid for over 60 days: ${top.map(([k,v])=>esc(k)+" "+aed(v)).join(", ")}`,"parties","Chase"])}
-  if(cash().set){const F=forecastData();if(F.low.bal<0)al.push(["bad",`<b>Cash forecast:</b> about ${aed(-F.low.bal)} short in the week of ${dNice(F.low.s)}.`,"forecast","Forecast"])}
   if(S.pending.length)al.push(["info",`<b>${S.pending.length} entr${S.pending.length>1?"ies":"y"}</b> from your team waiting for approval.`,"records","Review"]);
   const od=up.filter(u=>u.days!=null&&u.days<0);if(od.length)al.push(["bad",`<b>Overdue:</b> ${od.map(u=>esc(u.name)).join(", ")}`,"trucks","View"]);
   const bud=budgetRows(thisMonth()).filter(r=>r.limit&&r.spent>=r.limit*.8);
@@ -1482,7 +1464,7 @@ document.addEventListener("click",async ev=>{
     try{await tMutate(tYm(t),l=>l.filter(x=>x.id!==t.id));closeModal();toast("Trip deleted");log(`Deleted trip ${t.f} → ${t.t} ${aed(t.r)}`)}catch(e){el.disabled=false;toast("Not deleted: "+(e?.message||"try again"))}}
 });
 
-/* ================= UPGRADES: statements, payments, forecast, rate check, repeat, import ================= */
+/* ================= UPGRADES: statements, payments, rate check, repeat, import ================= */
 const addDays=(d,n)=>ymd(new Date(new Date(d+"T00:00:00").getTime()+n*864e5));
 const pendingFor=(name,kind)=>S.trips.filter(t=>kind==="rc"?((t.dp||"(NO DISPATCHER)")===name&&!t.rc&&t.r>0):(!isOwnT(t)&&(t.dr||"(NO DRIVER)")===name&&!t.pd&&pAmt(t)>0)).sort((a,b)=>a.d.localeCompare(b.d)||String(a.id).localeCompare(String(b.id)));
 
@@ -1515,51 +1497,6 @@ function showPay(name,kind){
       closeModal();toast(`${P.cover.length} trip${P.cover.length===1?"":"s"} marked ${kind==="rc"?"received":"paid"}.${extra}`);log(`${kind==="rc"?name+" paid":"Paid "+name} ${aed(a)} (${P.cover.length} trips)`)}
     catch(e){$("#payGo").disabled=false;toast("Not saved: "+(e?.message||"try again"))}});
 }
-
-/* ---- 7. 60-day cash forecast ---- */
-function forecastData(){
-  const C=cash(),lag=Number(S.meta.fcDays)||45,incOver=!!S.meta.fcOverdue,t0=today(),end=addDays(t0,62),items=[];let overdueIn=0;
-  const push=(date,amount,name,kind)=>{if(date<t0)date=t0;if(date<=end)items.push({date,amount,name,kind})};
-  for(const t of S.trips){
-    if(!t.rc&&t.r>0){const d=addDays(t.d,lag);if(d<t0){if(incOver)push(t0,t.r,t.dp||"Dispatcher","in");else overdueIn+=t.r}else push(d,t.r,t.dp||"Dispatcher","in")}
-    if(!isOwnT(t)&&!t.pd&&pAmt(t)>0)push(addDays(t.d,lag),-pAmt(t),t.dr||"Provider","prov");
-  }
-  for(const f of S.fixed){if(f.active===false)continue;
-    if(f.freq==="month"){for(let k=0;k<3;k++){const m=addM(thisMonth(),k),d=`${m}-${String(f.day).padStart(2,"0")}`;if(d<t0||S.entries.some(e=>e.id===`fx_${f.id}_${m}`)||(f.skipped||[]).includes(m))continue;push(d,-f.amount,f.name,"fixed")}}
-    else{const d=nextYearly(f);if(d>=t0)push(d,-f.amount,f.name,"fixed")}}
-  for(const l of S.loans){if(l.active===false)continue;const total=Math.max(0,l.months-(l.paidBefore||0));for(let k=0;k<total;k++){const d=addMonthsDate(l.next,k);if(d>end)break;if(d<t0||S.entries.some(e=>e.id===`ln_${l.id}_${k}`)||(l.skipped||[]).includes(String(k)))continue;push(d,-l.inst,l.name,"fixed")}}
-  for(const r of S.reminders)if(r.cost&&r.type!=="km")push(r.due,-r.cost,r.title,"fixed");
-  const since=daysAgo(60),daily=sum(S.entries.filter(e=>e.type==="out"&&!e.src&&e.date>=since&&e.date<=t0&&!["Provider payment","Truck loan instalment","Owner withdrawal"].includes(e.category)),e=>e.amount)/60;
-  const weeks=[...Array(9)].map((_,i)=>{const s=addDays(t0,i*7),e=addDays(t0,i*7+6);const its=items.filter(x=>x.date>=s&&x.date<=e);
-    return{s,e,inn:sum(its.filter(x=>x.amount>0),x=>x.amount),out:-sum(its.filter(x=>x.amount<0),x=>x.amount)+daily*7,its}});
-  let bal=C.total;weeks.forEach(w=>{bal+=w.inn-w.out;w.bal=bal});
-  const low=weeks.reduce((a,w)=>w.bal<a.bal?w:a,weeks[0]);
-  return{C,lag,incOver,overdueIn,daily,weeks,low,inn:sum(weeks,w=>w.inn),out:sum(weeks,w=>w.out),endBal:weeks[weeks.length-1].bal};
-}
-function renderForecast(){
-  const F=forecastData();
-  if(document.activeElement!==$("#fcDays"))$("#fcDays").value=F.lag;$("#fcOverdue").checked=F.incOver;
-  $("#fcAlert").innerHTML=!F.C.set?`<div class="alert">Set up your bank and cash accounts on the dashboard first. The forecast starts from today's balance.</div>`:F.low.bal<0?`<div class="alert bad"><b>Cash runs short in the week of ${dNice(F.low.s)}:</b> about ${aed(-F.low.bal)} below zero. Chase dispatchers or move payments before then.</div>`:`<div class="alert info">Cash stays above zero for the next 60 days. Lowest point: ${aed(F.low.bal)} in the week of ${dNice(F.low.s)}.</div>`;
-  $("#fcTiles").innerHTML=[["Cash now",aed(F.C.total),"","hero"],["Expected in",aed(F.inn),`dispatchers paying after ~${F.lag} days`],["Expected out",aed(F.out),`incl. ${aed(F.daily*7)}/week everyday spending`],["Cash in 60 days",aed(F.endBal),F.endBal<0?"below zero":"",F.endBal<0?"neg":""]]
-    .map(([l,v,s,c=""])=>`<div class="tile ${c==="hero"?"hero":""}"><span class="l">${l}</span><span class="v ${c==="neg"?"neg":""}">${v}</span><span class="s">${s}</span></div>`).join("");
-  $("#fcNote").textContent=F.overdueIn&&!F.incOver?`${aed(F.overdueIn)} of overdue dispatcher money is not counted, because nobody knows when it will arrive. Tick the box above to count it this week.`:"";
-  const W=600,H=230,pl=56,pr=10,pt=12,pb=28,vals=[F.C.total,...F.weeks.map(w=>w.bal),0],lo=Math.min(...vals),hi=Math.max(...vals,1),span=hi-lo||1,n=F.weeks.length;
-  const X=i=>pl+(W-pl-pr)*i/n,Y=v=>pt+(H-pt-pb)*(1-(v-lo)/span),pts=[[X(0),Y(F.C.total)],...F.weeks.map((w,i)=>[X(i+1),Y(w.bal)])];
-  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Projected cash balance by week">`;
-  for(let i=0;i<=4;i++){const v=lo+span*i/4;s+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${pl-6}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="var(--muted)">${shortN(v)}</text>`}
-  if(lo<0)s+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--bad)" stroke-dasharray="5 4"/>`;
-  s+=`<path d="M${pts.map(p=>p.join(",")).join(" L")} L${X(n)},${Y(Math.max(lo,0))} L${X(0)},${Y(Math.max(lo,0))} Z" fill="var(--accent)" opacity=".1"/><polyline points="${pts.map(p=>p.join(",")).join(" ")}" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round"/>`;
-  pts.forEach((p,i)=>{const v=i?F.weeks[i-1].bal:F.C.total;s+=`<circle cx="${p[0]}" cy="${p[1]}" r="${i===0?5:3.5}" fill="${v<0?"var(--bad)":"var(--accent)"}" stroke="var(--surface)" stroke-width="1.5"><title>${i?"Week of "+dNice(F.weeks[i-1].s):"Today"}: ${aed(v)}</title></circle>`;
-    if(i%2===0)s+=`<text x="${p[0]}" y="${H-8}" text-anchor="middle" font-size="11" fill="var(--muted)">${i?new Date(F.weeks[i-1].s+"T00:00:00").toLocaleDateString("en-GB",{day:"numeric",month:"short"}):"Today"}</text>`});
-  $("#fcChart").innerHTML=s+"</svg>";
-  $("#fcTable").innerHTML=`<table><thead><tr><th>Week</th><th class="r">Money in</th><th class="r">Money out</th><th class="r">Cash at week end</th></tr></thead><tbody>${F.weeks.map(w=>`<tr><td class="num">${dNice(w.s)}</td><td class="r num pos">${aed(w.inn)}</td><td class="r num">${aed(w.out)}</td><td class="r num ${w.bal<0?"neg":""}"><b>${aed(w.bal)}</b></td></tr>`).join("")}</tbody></table>`;
-  const agg={};F.weeks.forEach(w=>w.its.forEach(x=>{const k=x.kind+"|"+x.name;(agg[k]=agg[k]||{name:x.name,kind:x.kind,amount:0,first:x.date}).amount+=x.amount;if(x.date<agg[k].first)agg[k].first=x.date}));
-  const list=Object.values(agg).sort((a,b)=>a.first.localeCompare(b.first));
-  $("#fcItems").innerHTML=list.length?`<table><thead><tr><th>From</th><th>What</th><th class="r">Amount</th></tr></thead><tbody>${list.map(x=>`<tr><td class="num">${dNice(x.first)}</td><td><b>${esc(x.name)}</b><span class="sub">${{in:"Dispatcher payment expected",prov:"Provider to be paid",fixed:"Fixed cost / loan / reminder"}[x.kind]}</span></td><td class="r num ${x.amount<0?"":"pos"}">${x.amount<0?"−":"+"}${aed(Math.abs(x.amount))}</td></tr>`).join("")}</tbody></table>`:`<p class="empty">Nothing scheduled in the next 60 days.</p>`;
-}
-let fcT=null;
-$("#fcDays").addEventListener("input",()=>{clearTimeout(fcT);fcT=setTimeout(()=>{const v=Math.max(0,Math.min(180,Number($("#fcDays").value)||45));S.meta={...S.meta,fcDays:v};renderForecast();write(()=>db.doc("meta/main").set(S.meta))},600)});
-$("#fcOverdue").addEventListener("change",e=>{S.meta={...S.meta,fcOverdue:e.target.checked};renderForecast();write(()=>db.doc("meta/main").set(S.meta))});
 
 /* ---- 8. rate check in the trip form ---- */
 function rateCheck(){
