@@ -294,6 +294,14 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--accent-soft);bor
   .hero-band::after{width:160px;right:-60px}
 }
 @media (prefers-reduced-motion:reduce){.btn:hover{transform:none}}
+</style>
+
+<style>
+.rail{overflow-y:auto}.rail nav button{padding:7px 10px}.rail nav .grp{padding:12px 10px 3px}
+.rcgrid{display:grid;gap:16px;grid-template-columns:minmax(0,280px) minmax(0,1fr)}
+@media (max-width:900px){.rcgrid{grid-template-columns:minmax(0,1fr)}#rcMenu{max-height:320px;overflow:auto}}
+#v-pnl td,#v-pnl th{padding:7px 8px}
+.modal .tbl input{padding:6px 8px}
 .mpick{position:relative;display:grid;gap:4px;min-width:0}
 .mlbl{font-size:12.5px;font-weight:700;color:var(--muted)}
 .msel{text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:9px 32px 9px 10px;font:inherit;color:var(--ink);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;position:relative}
@@ -307,7 +315,6 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--accent-soft);bor
 .mchip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .mchip small{display:block;font-weight:500;font-size:10.5px;opacity:.75}
 </style>
-
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
@@ -325,6 +332,15 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--accent-soft);bor
   <symbol id="i-out" viewBox="0 0 24 24"><path d="M12 20V8M6 14l6-6 6 6M5 4h14"/></symbol>
   <symbol id="i-coins" viewBox="0 0 24 24"><ellipse cx="9" cy="7" rx="6" ry="3"/><path d="M3 7v5c0 1.7 2.7 3 6 3s6-1.3 6-3V7"/><path d="M15 11.5c3.4 0 6 1.3 6 3v4c0 1.7-2.7 3-6 3-2.3 0-4.3-.6-5.3-1.6"/></symbol>
   <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h7"/></symbol>
+  <symbol id="i-cheque" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 14h6M15 14h3M6 10h3"/></symbol>
+  <symbol id="i-id" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2.2"/><path d="M5.8 16c.6-1.6 1.8-2.4 3.2-2.4s2.6.8 3.2 2.4M14 10h4M14 14h3"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M15 8l2 2"/></symbol>
+  <symbol id="i-percent" viewBox="0 0 24 24"><path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></symbol>
+  <symbol id="i-pay" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 21c0-4 3-6.5 7-6.5s7 2.5 7 6.5"/><path d="M17 3.5h4M19 1.5v4"/></symbol>
+  <symbol id="i-pnl" viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></symbol>
+  <symbol id="i-files" viewBox="0 0 24 24"><path d="M8 3h8l4 4v12H8z"/><path d="M4 7v14h12"/></symbol>
   <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></symbol>
 </svg>
 
@@ -361,7 +377,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--accent-soft);bor
   <div class="card"><div class="spread" style="margin-bottom:12px"><h3 style="margin:0" id="tripCardTitle">Trips</h3><span class="row"><button class="link" data-go="trips">All trips</button><button class="link" data-go="parties">Who owes what</button></span></div><div class="split" id="tripMini"></div></div>
   <div class="g2">
     <div class="card"><div class="spread" style="margin-bottom:8px"><h3 style="margin:0">Upcoming payments · 30 days</h3><b class="num" id="upTotal"></b></div><div class="tbl" id="upList"></div></div>
-    <div class="card" id="readyCard"></div>
+    <div class="card" id="readyCard" hidden></div>
   </div>
   <div class="g2">
     <div class="card chart"><div class="spread" style="margin-bottom:8px"><h3 style="margin:0">Last 12 months</h3><div class="legend"><span style="--c:var(--good)">In</span><span style="--c:var(--bad)">Out</span><span style="--c:var(--accent)">Profit</span></div></div><div id="homeChart"></div></div>
@@ -370,7 +386,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--accent-soft);bor
   <div class="g3">
     <div class="card"><h3>Last 7 days</h3><div id="weekCard"></div></div>
     <div class="card"><div class="spread" style="margin-bottom:10px"><h3 style="margin:0">Where the cash is</h3><button class="link" data-go="accounts">Accounts</button></div><div id="acctMini"></div></div>
-    <div class="card"><div class="spread" style="margin-bottom:10px"><h3 style="margin:0">Savings goal</h3><button class="link" data-go="plan">Edit</button></div><div id="goalMini"></div></div>
+    <div class="card" hidden><div class="spread" style="margin-bottom:10px"><h3 style="margin:0">Savings goal</h3><button class="link" data-go="plan">Edit</button></div><div id="goalMini"></div></div>
   </div>
   <div class="card"><h3 id="truckTitle">Profit by truck</h3><div class="tbl" id="truckProfit"></div></div>
 </section>
@@ -609,6 +625,101 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--accent-soft);bor
     <p class="lead">Open the Share menu on this page and invite them. As a <b>Contributor</b> (Team plans) they only see “Add entry” and cannot see balances or profit. As an <b>Editor</b> they see and can change everything.</p></div>
 </section>
 
+
+<!-- ================= INVOICES ================= -->
+<section class="view" id="v-invoices" hidden>
+  <div class="head"><div><h1 class="disp">Invoices</h1><p class="lead">Tax invoices with 5% VAT, or cash invoices, made straight from your trips.</p></div><div class="row"><button class="btn ghost" data-x="company">Company details</button><button class="btn sig" data-x="inv-new">+ New invoice</button></div></div>
+  <div class="tiles" id="invTiles"></div>
+  <div class="card">
+    <div class="form" style="margin-bottom:12px"><label>Search<input id="invQ" type="search" placeholder="Number or customer" autocomplete="off"></label><label>Show<select id="invF"><option value="">All invoices</option><option value="unpaid">Unpaid</option><option value="overdue">Overdue</option><option value="paid">Paid</option></select></label></div>
+    <div class="tbl" id="invList"></div>
+  </div>
+</section>
+
+<!-- ================= PDC ================= -->
+<section class="view" id="v-pdc" hidden>
+  <div class="head"><div><h1 class="disp">PDC cheques</h1><p class="lead">Post-dated cheques you received from customers and gave to others. Clear one and it goes into your account balance.</p></div><button class="btn sig" data-x="pdc-new">+ Add cheque</button></div>
+  <div class="tiles" id="pdcTiles"></div>
+  <div class="card">
+    <div class="form" style="margin-bottom:12px"><label>Direction<select id="pdcDir"><option value="">All</option><option value="in">Received</option><option value="out">Issued</option></select></label><label>Status<select id="pdcSt"><option value="open">Not cleared yet</option><option value="">All</option><option value="cleared">Cleared</option><option value="bounced">Bounced</option><option value="cancelled">Cancelled</option></select></label></div>
+    <div class="tbl" id="pdcList"></div>
+  </div>
+</section>
+
+<!-- ================= PAYROLL ================= -->
+<section class="view" id="v-payroll" hidden>
+  <div class="head"><div><h1 class="disp">Payroll</h1><p class="lead">Monthly salaries for your drivers. Paying records the salary against the driver's truck.</p></div><div class="row end"><input type="month" id="payMonth" style="width:auto" aria-label="Month"><button class="btn ghost sm" data-x="payslips">Payslips PDF</button><button class="btn sig sm" data-x="pay-all">Pay all unpaid</button></div></div>
+  <div class="alerts" id="payWarn"></div>
+  <div class="tiles" id="payTiles"></div>
+  <div class="card"><div class="tbl" id="payList"></div><p class="note" style="margin-top:8px">Basic and allowance come from each driver's profile. Change any amount for this month only; it saves by itself.</p></div>
+</section>
+
+<!-- ================= DRIVERS ================= -->
+<section class="view" id="v-drivers" hidden>
+  <div class="head"><div><h1 class="disp">Drivers</h1><p class="lead">Licence, visa, Emirates ID, passport and labour card dates, with warnings 30 days before they expire.</p></div><button class="btn sig" data-x="drv-new">+ Add driver</button></div>
+  <div class="tiles" id="drvTiles"></div>
+  <div class="card"><div class="tbl" id="drvList"></div></div>
+</section>
+
+<!-- ================= FLEET LINK ================= -->
+<section class="view" id="v-fleet" hidden>
+  <div class="head"><div><h1 class="disp">Trailers & fleet link</h1><p class="lead">Which trailer and driver go with each truck, plus Mulkiya and insurance dates.</p></div><button class="btn sig" data-x="trl-new">+ Add trailer</button></div>
+  <div class="tiles" id="fleetTiles"></div>
+  <div class="card"><h3>Fleet link</h3><div class="tbl" id="linkList"></div><p class="note" style="margin-top:8px">Changes save as soon as you pick them. Add trucks on the Trucks page.</p></div>
+  <div class="card"><h3>Trailers</h3><div class="tbl" id="trlList"></div></div>
+</section>
+
+<!-- ================= RENTED FLEET ================= -->
+<section class="view" id="v-rented" hidden>
+  <div class="head"><div><h1 class="disp">Rented fleet</h1><p class="lead">Trucks and trailers you hire in from others, or rent out to others, with monthly rent tracking.</p></div><button class="btn sig" data-x="rnt-new">+ Add rented vehicle</button></div>
+  <div class="tiles" id="rntTiles"></div>
+  <div class="card"><div class="tbl" id="rntList"></div></div>
+</section>
+
+<!-- ================= P&L ================= -->
+<section class="view" id="v-pnl" hidden>
+  <div class="head"><div><h1 class="disp">Profit & loss</h1><p class="lead">Trips count on the trip date. Costs count on the day you paid them. Settlements, loans and owner money are left out.</p></div>
+    <div class="row end"><select id="pnlYear" style="width:auto" aria-label="Year"></select><div class="seg" id="pnlSeg"><button data-v="year" aria-pressed="true">Year</button><button data-v="q" aria-pressed="false">Quarters</button></div><button class="btn ghost sm" data-x="pnl-xlsx">Excel</button><button class="btn ghost sm" data-x="pnl-pdf">PDF</button></div></div>
+  <div class="tiles" id="pnlTiles"></div>
+  <div class="card"><div class="tbl" id="pnlTable"></div></div>
+</section>
+
+<!-- ================= VAT & TAX ================= -->
+<section class="view" id="v-tax" hidden>
+  <div class="head"><div><h1 class="disp">VAT & corporate tax</h1><p class="lead">Estimates to prepare your FTA returns. Check the final figures with your accountant.</p></div><select id="taxYear" style="width:auto" aria-label="Year"></select></div>
+  <div class="alerts" id="taxWarn"></div>
+  <div class="tiles" id="taxTiles"></div>
+  <div class="g2">
+    <div class="card"><h3>VAT by quarter</h3><div class="tbl" id="vatTable"></div></div>
+    <div class="card"><h3>Corporate tax</h3><div id="ctBox"></div></div>
+  </div>
+  <form class="card form" id="taxForm" onsubmit="return false">
+    <h3 class="full" style="margin:0">Tax settings</h3>
+    <label class="chk full"><input type="checkbox" id="tx-reg"> The company is registered for VAT</label>
+    <label>Company TRN<input id="tx-trn" placeholder="15 digits" inputmode="numeric"></label>
+    <label>VAT rate (%)<input type="number" id="tx-rate" min="0" max="20" step="0.5" value="5"></label>
+    <label>First VAT quarter starts in<select id="tx-q"><option value="1">January</option><option value="2">February</option><option value="3">March</option></select></label>
+    <div class="full"><span class="note">Spending that includes 5% VAT you can claim back (input VAT is worked out as 5/105 of these):</span><div class="chips" id="tx-cats" style="margin-top:6px"></div></div>
+    <p class="note full" id="txSaved"></p>
+  </form>
+</section>
+
+<!-- ================= REPORT CENTRE ================= -->
+<section class="view" id="v-reportc" hidden>
+  <div class="head"><div><h1 class="disp">Report centre</h1><p class="lead" id="rcLead">Pick a report, choose the months, then save it as Excel or PDF.</p></div></div>
+  <div class="rcgrid" id="rcGrid">
+    <div class="card" id="rcMenu" style="align-self:start"></div>
+    <div class="stack">
+      <div class="card">
+        <div class="spread" style="margin-bottom:10px"><h2 id="rcTitle">Report</h2><span class="row"><button class="btn ghost sm" data-x="rc-xlsx">Excel</button><button class="btn ghost sm" data-x="rc-pdf">PDF</button></span></div>
+        <div class="form" id="rcPeriod" style="margin-bottom:12px"><label>From month<input type="month" id="rcFrom"></label><label>To month<input type="month" id="rcTo"></label></div>
+        <p class="note" id="rcNote" style="margin-bottom:8px"></p>
+        <div class="tbl" id="rcTable"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
   </main>
 </div>
 <nav class="bottom" id="bottomNav"></nav>
@@ -720,10 +831,10 @@ const SALARY_CATS=["Driver salary","Driver allowance"];
 const NO_TRUCK="General";
 const VIEWS=[
  ["home","Dashboard","i-home"],["add","Add entry","i-plus"],["records","Records","i-list"],
- ["g","Trips"],["trips","Trips","i-route"],["parties","Dispatchers & providers","i-book"],
- ["g","Money"],["accounts","Accounts","i-wallet"],["costs","Fixed costs & loans","i-cal"],["budgets","Budgets","i-target"],
- ["g","Fleet"],["trucks","Trucks","i-truck"],["plan","Next truck","i-flag"],
- ["g","Insight"],["reports","Reports","i-chart"],["team","Team","i-team"]];
+ ["g","Trips & billing"],["trips","Trips","i-route"],["parties","Dispatchers & providers","i-book"],["invoices","Invoices","i-doc"],["pdc","PDC cheques","i-cheque"],
+ ["g","Money"],["accounts","Accounts","i-wallet"],["costs","Fixed costs & loans","i-cal"],["payroll","Payroll","i-pay"],["budgets","Budgets","i-target"],
+ ["g","Fleet"],["trucks","Trucks","i-truck"],["fleet","Trailers & fleet link","i-link"],["drivers","Drivers","i-id"],["rented","Rented fleet","i-key"],
+ ["g","Insight"],["pnl","Profit & loss","i-pnl"],["tax","VAT & tax","i-percent"],["reports","Reports","i-chart"],["reportc","Report centre","i-files"],["team","Team","i-team"]];
 const STAFF_VIEWS=["add"];
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const NF=new Intl.NumberFormat("en-AE",{maximumFractionDigits:0}), NF2=new Intl.NumberFormat("en-AE",{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -759,7 +870,7 @@ function buildNav(){
   const bottom=isManager?[["home","Home","i-home"],["trips","Trips","i-route"],["addmenu","Add","i-plus"],["records","Records","i-list"],["more","More","i-more"]]:[["add","Add","i-plus"]];
   $("#bottomNav").style.gridTemplateColumns=`repeat(${bottom.length},1fr)`;
   $("#bottomNav").innerHTML=bottom.map(([k,l,i])=>k==="add"||k==="addmenu"?`<button class="add" data-go="${k}"><span class="fab">${icon(i)}</span>${l}</button>`:`<button data-go="${k}">${icon(i)}${l}${k==="records"?`<span class="badge pendBadge" hidden></span>`:""}</button>`).join("");
-  $("#moreIn").innerHTML=[["parties","Dispatchers","i-book"],["accounts","Accounts","i-wallet"],["costs","Fixed costs","i-cal"],["budgets","Budgets","i-target"],["trucks","Trucks","i-truck"],["plan","Next truck","i-flag"],["reports","Reports","i-chart"],["team","Team","i-team"]].map(([k,l,i])=>`<button data-go="${k}">${icon(i)}${l}</button>`).join("");
+  $("#moreIn").innerHTML=[["parties","Dispatchers","i-book"],["invoices","Invoices","i-doc"],["pdc","PDC cheques","i-cheque"],["accounts","Accounts","i-wallet"],["costs","Fixed costs","i-cal"],["payroll","Payroll","i-pay"],["budgets","Budgets","i-target"],["trucks","Trucks","i-truck"],["fleet","Trailers","i-link"],["drivers","Drivers","i-id"],["rented","Rented fleet","i-key"],["pnl","Profit & loss","i-pnl"],["tax","VAT & tax","i-percent"],["reports","Reports","i-chart"],["reportc","Report centre","i-files"],["team","Team","i-team"]].map(([k,l,i])=>`<button data-go="${k}">${icon(i)}${l}</button>`).join("");
 }
 function go(v,keepParty){
   if(v==="more"){$("#moreSheet").hidden=false;return}
@@ -898,7 +1009,7 @@ function render(){if(renderQ)return;renderQ=true;requestAnimationFrame(()=>{rend
 function renderView(){
   if(!isManager){renderMySent();fillSelects();return}
   fillSelects();
-  ({home:renderHome,add:renderQuick,records:renderRecords,trips:renderTrips,parties:renderParties,accounts:renderAccounts,costs:renderCosts,budgets:renderBudgets,trucks:renderTrucks,reports:renderReports,plan:renderPlan,team:renderTeam})[ui.view]?.();
+  ({...EXT_RENDER,home:()=>{renderHome();extHomeAlerts()},add:renderQuick,records:renderRecords,trips:renderTrips,parties:renderParties,accounts:renderAccounts,costs:renderCosts,budgets:renderBudgets,trucks:renderTrucks,reports:renderReports,plan:renderPlan,team:renderTeam})[ui.view]?.();
 }
 function renderBadges(){
   const p=S.pending.length;$$(".pendBadge").forEach(b=>{b.hidden=!p;b.textContent=p});
@@ -925,8 +1036,7 @@ function renderHome(){
     tile("Net profit",aed(T.profit),T.margin==null?pl:"Margin "+Math.round(T.margin)+"%","",T.profit<0?"neg":"pos"),
     tile("Monthly fixed costs",aed(fc.total),`${aed(fc.monthly)} monthly · ${aed(fc.yearShare)} yearly ÷12 · ${aed(fc.loanM)} loans`),
     tile("Upcoming · 30 days",aed(upT),up.length?`${up.length} payment${up.length>1?"s":""}${over?` · <span class="neg">${over} overdue</span>`:""}`:"Nothing due"),
-    tile("Trucks",String(S.trucks.length),S.trucks.length?`${earning} earning this month`:"Add on the Trucks page"),
-    tile("Fleet expansion",{yes:"Ready now",wait:A.c.wait!=null?`~${A.c.wait} months`:"Save first",no:"Not yet",info:"Not set up"}[A.cls],`<button class="link" data-go="plan">Open plan</button>`,"state "+A.cls)
+    tile("Trucks",String(S.trucks.length),S.trucks.length?`${earning} earning this month`:"Add on the Trucks page")
   ].join("");
   // trips
   const PT=periodTrips(),ps=tsum(PT),all=tsum();
@@ -934,13 +1044,13 @@ function renderHome(){
   $("#tripMini").innerHTML=`<div><span class="l">Turnover</span><b class="num">${aed(ps.turnover)}</b><span class="sub">${NF.format(ps.n)} trips</span></div><div><span class="l">My trucks earned</span><b class="num">${aed(ps.ownAmt)}</b><span class="sub">${NF.format(ps.ownN)} trips</span></div><div><span class="l">My cut, other vehicles</span><b class="num">${aed(ps.cut)}</b><span class="sub">${NF.format(ps.otherN)} trips</span></div><div class="pend"><span class="l">Dispatchers owe you</span><b class="num">${aed(all.pendingIn)}</b><span class="sub">all unpaid trips</span></div><div><span class="l">You owe providers</span><b class="num neg">${aed(all.provUnpaid)}</b><span class="sub">all unpaid trips</span></div>`;
   // alerts
   const al=[];
-  const old=S.trips.filter(t=>!t.rc&&t.r>0&&dayDiff(t.d)<-60);if(old.length){const by={};old.forEach(t=>by[t.dp||"?"]=(by[t.dp||"?"]||0)+t.r);const top=Object.entries(by).sort((a,b)=>b[1]-a[1]).slice(0,3);
+  const old=[];if(old.length){const by={};old.forEach(t=>by[t.dp||"?"]=(by[t.dp||"?"]||0)+t.r);const top=Object.entries(by).sort((a,b)=>b[1]-a[1]).slice(0,3);
     al.push(["bad",`<b>${aed(sum(old,t=>t.r))}</b> from ${old.length} trips is unpaid for over 60 days: ${top.map(([k,v])=>esc(k)+" "+aed(v)).join(", ")}`,"parties","Chase"])}
   if(S.pending.length)al.push(["info",`<b>${S.pending.length} entr${S.pending.length>1?"ies":"y"}</b> from your team waiting for approval.`,"records","Review"]);
   const od=up.filter(u=>u.days!=null&&u.days<0);if(od.length)al.push(["bad",`<b>Overdue:</b> ${od.map(u=>esc(u.name)).join(", ")}`,"trucks","View"]);
   const bud=budgetRows(thisMonth()).filter(r=>r.limit&&r.spent>=r.limit*.8);
   if(bud.length)al.push([bud.some(r=>r.spent>r.limit)?"bad":"",`<b>Budget:</b> ${bud.map(r=>`${esc(r.cat)} ${Math.round(r.spent/r.limit*100)}%`).join(", ")}`,"budgets","Budgets"]);
-  if(S.entries.length>5&&(!S.meta.lastExport||dayDiff(S.meta.lastExport)<-30))al.push(["",`<b>Backup:</b> ${S.meta.lastExport?"last Excel export was "+dNice(S.meta.lastExport):"you haven't exported to Excel yet"}. Keep a copy every month.`,null,"Export now","export"]);
+  if(false)al.push(["",`<b>Backup:</b> ${S.meta.lastExport?"last Excel export was "+dNice(S.meta.lastExport):"you haven't exported to Excel yet"}. Keep a copy every month.`,null,"Export now","export"]);
   $("#homeAlerts").innerHTML=al.map(([c,t,g,b,act])=>`<div class="alert ${c}"><span>${t}</span>${act?`<button class="btn sm ghost" data-act="${act}">${b}</button>`:`<button class="btn sm ghost" data-go="${g}">${b}</button>`}</div>`).join("");
   // upcoming
   $("#upTotal").textContent=up.length?aed(upT):"";
@@ -1662,6 +1772,391 @@ document.addEventListener("click",ev=>{const el=ev.target.closest("[data-pay],[d
   else if(el.id==="tImport")showImport();else if(el.id==="impCheck")impCheck();else if(el.id==="impGo")impGo();
   else if(el.id==="tRepeat"){const t=tById(el.dataset.id);if(t)showTripForm("",t)}});
 
+
+/* ================= BUSINESS MODULES: drivers, trailers & fleet link, rented fleet, invoices, PDC, payroll, P&L, VAT & tax, report centre ================= */
+OUT_CATS.splice(OUT_CATS.indexOf("Other"),0,"Hired vehicle rent");
+IN_CATS.splice(IN_CATS.indexOf("Other income"),0,"Vehicle rental income");
+Object.assign(S,{drivers:[],trailers:[],rented:[],invoices:[],pdc:[],payroll:{},company:{},taxcfg:{}});
+const XS={invQ:"",invF:"",pdcDir:"",pdcSt:"open",payMonth:thisMonth(),pnlYear:today().slice(0,4),pnlMode:"year",taxYear:today().slice(0,4),rc:"trips-all",rcFrom:today().slice(0,4)+"-01",rcTo:thisMonth()};
+const JSPDF="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js",AUTOT="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js",XLSXJS="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js";
+const CO_DEF={name:"KHIZAR FIAZ TRANSPORTS L.L.C",address:"",city:"Dubai, UAE",phone:"+971-552405234",email:"khizar@kftransport.ae",bank:"NBD Bank",accName:"Khizar Hayat",accNo:"1015885085401",iban:"AE46 0260 0010 1588 5085 401",signer:"KHIZAR HAYAT",title:"MANAGER",prefix:"KFT-",nextNo:1001,dueDays:30};
+const co=()=>({...CO_DEF,...S.company});
+const TAX_DEF={reg:false,trn:"",rate:5,q:1,cats:["Diesel","Maintenance & tyres","Curtain & trailer repair","Office & rent","Phone & internet","Hired vehicle rent"]};
+const tx=()=>({...TAX_DEF,...S.taxcfg});
+const r2=n=>Math.round((n||0)*100)/100;
+const a2=s=>String(s??"").replace(/[^\x20-\x7E]/g,"");
+const inRange=(d,m1,m2)=>{const m=mOf(d);return m>=m1&&m<=m2};
+const plateOpts=first=>[["",first||"—"],...S.trucks.map(t=>[t.plate,t.plate])];
+const acctOpts=()=>S.accounts.filter(a=>!a.archived).map(a=>[a.id,a.name]);
+const monthsBetween=(m1,m2)=>{const o=[];let m=m1;while(m<=m2&&o.length<240){o.push(m);m=addM(m,1)}return o};
+const quiet=el=>el&&el.contains(document.activeElement)&&document.activeElement.matches("input,select,textarea");
+
+/* ---------- small UI helpers ---------- */
+function expPill(d){if(!d)return`<span class="pill">Not set</span>`;const n=dayDiff(d);return`<span class="pill ${n<0?"over":n<=30?"soon":"ok"}" title="${esc(dNice(d))}">${n<0?Math.abs(n)+"d expired":n===0?"Today":n<=60?n+" days":dNice(d)}</span>`}
+function xtile(l,v,s,c){return`<div class="tile"><span class="l">${l}</span><span class="v ${c||""}">${v}</span><span class="s">${s||""}</span></div>`}
+function xopen(html,wide){$("#modalBody").style.maxWidth=wide?"860px":"";openModal(html)}
+function fld([k,l,t,o,x],v){x=x||{};const full=x.full?" full":"";const id="xf-"+k;v=v??x.def??"";
+  if(t==="select")return`<label class="${full}">${esc(l)}<select id="${id}">${(o||[]).map(op=>{const[a,b]=Array.isArray(op)?op:[op,op];return`<option value="${esc(a)}"${String(a)===String(v)?" selected":""}>${esc(b)}</option>`}).join("")}</select></label>`;
+  if(t==="check")return`<label class="chk full"><input type="checkbox" id="${id}"${v?" checked":""}> ${esc(l)}</label>`;
+  if(t==="area")return`<label class="full">${esc(l)}<textarea id="${id}" rows="2" placeholder="${esc(x.ph||"")}">${esc(v)}</textarea></label>`;
+  return`<label class="${full}">${esc(l)}<input id="${id}" type="${t||"text"}" value="${esc(v)}"${t==="number"?' step="any" inputmode="decimal"':""}${o?` list="${o}"`:""} placeholder="${esc(x.ph||"")}"></label>`}
+function fmodal(title,fields,val,onSave,onDel,extra){
+  xopen(`<h2>${esc(title)}</h2><form id="xf" class="form" onsubmit="return false">${fields.map(f=>fld(f,(val||{})[f[0]])).join("")}</form>${extra||""}<div class="spread"><span>${onDel?`<button type="button" class="btn sm danger" id="xfDel">Delete</button>`:""}</span><span class="row"><button type="button" class="btn ghost" id="xfCancel">Cancel</button><button type="button" class="btn sig" id="xfSave">Save</button></span></div>`);
+  $("#xfCancel").onclick=closeModal;
+  $("#xfSave").onclick=async()=>{const o={};for(const f of fields){const el=$("#xf-"+f[0]);if(!el)continue;let v=f[2]==="check"?el.checked:el.value.trim();if(f[2]==="number")v=v===""?null:Number(v);o[f[0]]=v}
+    for(const f of fields)if(f[4]?.req&&(o[f[0]]==null||o[f[0]]===""))return toast(f[1]+" is needed.");
+    $("#xfSave").disabled=true;const ok=await onSave(o);$("#xfSave").disabled=false;if(ok!==false)closeModal()};
+  if(onDel)$("#xfDel").onclick=async e=>{const b=e.currentTarget;if(b.dataset.sure){await onDel();closeModal()}else{b.dataset.sure=1;b.textContent="Tap again to delete"}};
+}
+async function xput(coll,id,o,msg){return write(()=>id?db.doc(coll+"/"+id).update(o):db.collection(coll).add({...o,createdAt:Date.now()}),msg||"Saved")}
+async function xdel(coll,id,msg){return write(()=>db.doc(coll+"/"+id).delete(),msg||"Deleted")}
+const entryIds=()=>new Set(S.entries.map(e=>e.id));
+async function putEntry(id,e){return write(()=>db.doc("entries/"+id).set({...e,createdAt:Date.now(),by:myId||""}))}
+
+/* ---------- documents & expiries ---------- */
+const DRV_DOCS=[["licenceExp","Driving licence"],["visaExp","Visa"],["eidExp","Emirates ID"],["passportExp","Passport"],["labourExp","Labour card"]];
+const VEH_DOCS=[["mulkiyaExp","Mulkiya"],["insExp","Insurance"]];
+function allDocs(){const o=[];
+  for(const d of S.drivers)if(d.active!==false)for(const[k,l]of DRV_DOCS)if(d[k])o.push({who:d.name,kind:"Driver",what:l,date:d[k],no:k==="licenceExp"?d.licenceNo:"",go:"drivers"});
+  for(const t of S.trucks)for(const[k,l]of VEH_DOCS)if(t[k])o.push({who:t.plate,kind:"Truck",what:l,date:t[k],go:"fleet"});
+  for(const t of S.trailers)for(const[k,l]of VEH_DOCS)if(t[k])o.push({who:t.plate,kind:"Trailer",what:l,date:t[k],go:"fleet"});
+  return o.sort((a,b)=>a.date.localeCompare(b.date))}
+
+/* ---------- DRIVERS ---------- */
+const DRV_FIELDS=()=>[["name","Name","text",null,{req:1}],["phone","Phone"],["truck","Usual truck","select",plateOpts("No fixed truck")],["licenceNo","Licence number"],["licenceExp","Licence expiry","date"],["visaExp","Visa expiry","date"],["eidExp","Emirates ID expiry","date"],["passportExp","Passport expiry","date"],["labourExp","Labour card expiry","date"],["joined","Joined","date"],["salary","Basic salary / month (AED)","number"],["allowance","Allowance / month (AED)","number"],["active","Still working here","check",null,{def:true}],["note","Note","area"]];
+function drvForm(d){fmodal(d?"Edit driver":"Add driver",DRV_FIELDS(),d||{active:true},async o=>{o.name=up(o.name);const ok=await xput("drivers",d?.id,o,d?"Driver updated":"Driver added");if(ok)log((d?"Updated":"Added")+" driver "+o.name);return ok},d?async()=>{if(await xdel("drivers",d.id))log("Deleted driver "+d.name)}:null)}
+const up=s=>KF.up(s);
+function renderDrivers(){
+  const act=S.drivers.filter(d=>d.active!==false),docs=allDocs().filter(x=>x.kind==="Driver"),soon=docs.filter(x=>dayDiff(x.date)>=0&&dayDiff(x.date)<=30).length,exp=docs.filter(x=>dayDiff(x.date)<0).length;
+  $("#drvTiles").innerHTML=xtile("Active drivers",act.length,S.drivers.length-act.length?`${S.drivers.length-act.length} left`:"")+xtile("Monthly salaries",aed(sum(act,d=>(+d.salary||0)+(+d.allowance||0))),"basic + allowance")+xtile("Expiring in 30 days",soon,"documents",soon?"warnc":"")+xtile("Expired",exp,"documents",exp?"neg":"");
+  const list=S.drivers.slice().sort((a,b)=>(a.active===false)-(b.active===false)||a.name.localeCompare(b.name));
+  $("#drvList").innerHTML=list.length?`<table><thead><tr><th>Driver</th><th>Truck</th>${DRV_DOCS.map(d=>`<th>${d[1]}</th>`).join("")}<th class="r">Salary</th></tr></thead><tbody>${list.map(d=>`<tr class="click" data-x="drv-edit" data-id="${d.id}"><td><b>${esc(d.name)}</b>${d.active===false?' <span class="pill">Left</span>':""}<span class="sub">${esc(d.phone||"")}</span></td><td>${esc(d.truck||"—")}</td>${DRV_DOCS.map(([k])=>`<td>${expPill(d[k])}</td>`).join("")}<td class="r num">${aed((+d.salary||0)+(+d.allowance||0))}</td></tr>`).join("")}</tbody></table>`:`<p class="empty">No drivers yet. Add your drivers to track their documents and salaries.</p>`;
+}
+
+/* ---------- TRAILERS & FLEET LINK ---------- */
+const TRL_FIELDS=()=>[["plate","Trailer plate","text",null,{req:1}],["type","Type","select",["Curtain side","Flatbed","Box","Low bed","Reefer","Tipper","Other"]],["axles","Axles","number"],["truck","Linked truck","select",plateOpts("Not linked")],["mulkiyaExp","Mulkiya expiry","date"],["insExp","Insurance expiry","date"],["owned","Owned (not rented)","check",null,{def:true}],["note","Note","area"]];
+function trlForm(t){fmodal(t?"Edit trailer":"Add trailer",TRL_FIELDS(),t||{owned:true},async o=>{o.plate=up(o.plate);const ok=await xput("trailers",t?.id,o,t?"Trailer updated":"Trailer added");if(ok){if(o.truck)await unlinkOthers("trailers",o.truck,t?.id);log((t?"Updated":"Added")+" trailer "+o.plate)}return ok},t?async()=>{if(await xdel("trailers",t.id))log("Deleted trailer "+t.plate)}:null)}
+async function unlinkOthers(coll,plate,keepId){for(const x of S[coll])if(x.truck===plate&&x.id!==keepId)await write(()=>db.doc(coll+"/"+x.id).update({truck:""}))}
+function renderFleet(){
+  const docs=allDocs().filter(x=>x.kind!=="Driver"),soon=docs.filter(x=>dayDiff(x.date)<=30).length,linked=S.trucks.filter(t=>S.trailers.some(r=>r.truck===t.plate)).length;
+  $("#fleetTiles").innerHTML=xtile("Trucks",S.trucks.length,"")+xtile("Trailers",S.trailers.length,"")+xtile("Trucks with a trailer",linked+" / "+S.trucks.length,"")+xtile("Documents due",soon,"expired or within 30 days",soon?"warnc":"");
+  if(!quiet($("#linkList")))$("#linkList").innerHTML=S.trucks.length?`<table><thead><tr><th>Truck</th><th>Trailer</th><th>Driver</th><th>Mulkiya expiry</th><th>Insurance expiry</th></tr></thead><tbody>${S.trucks.map(t=>{const tr=S.trailers.find(r=>r.truck===t.plate),dr=S.drivers.find(d=>d.truck===t.plate&&d.active!==false);
+    return`<tr><td><b>${esc(t.plate)}</b><span class="sub">${esc(t.model||"")}</span></td><td><select data-link="trailer" data-plate="${esc(t.plate)}"><option value="">—</option>${S.trailers.map(r=>`<option value="${r.id}"${tr?.id===r.id?" selected":""}>${esc(r.plate)}${r.type?" · "+esc(r.type):""}</option>`).join("")}</select></td><td><select data-link="driver" data-plate="${esc(t.plate)}"><option value="">—</option>${S.drivers.filter(d=>d.active!==false).map(d=>`<option value="${d.id}"${dr?.id===d.id?" selected":""}>${esc(d.name)}</option>`).join("")}</select></td><td><input type="date" data-tdoc="mulkiyaExp" data-id="${t.id}" value="${esc(t.mulkiyaExp||"")}"> ${t.mulkiyaExp?expPill(t.mulkiyaExp):""}</td><td><input type="date" data-tdoc="insExp" data-id="${t.id}" value="${esc(t.insExp||"")}"> ${t.insExp?expPill(t.insExp):""}</td></tr>`}).join("")}</tbody></table>`:`<p class="empty">Add your trucks on the Trucks page first.</p>`;
+  $("#trlList").innerHTML=S.trailers.length?`<table><thead><tr><th>Trailer</th><th>Type</th><th>Linked truck</th><th>Mulkiya</th><th>Insurance</th></tr></thead><tbody>${S.trailers.map(r=>`<tr class="click" data-x="trl-edit" data-id="${r.id}"><td><b>${esc(r.plate)}</b>${r.owned===false?' <span class="pill tr">Rented</span>':""}</td><td>${esc(r.type||"")}${r.axles?` · ${r.axles} axles`:""}</td><td>${esc(r.truck||"—")}</td><td>${expPill(r.mulkiyaExp)}</td><td>${expPill(r.insExp)}</td></tr>`).join("")}</tbody></table>`:`<p class="empty">No trailers yet.</p>`;
+}
+document.addEventListener("change",async e=>{const el=e.target;
+  if(el.dataset.link){const plate=el.dataset.plate,coll=el.dataset.link==="trailer"?"trailers":"drivers";await unlinkOthers(coll,plate,el.value);if(el.value)await write(()=>db.doc(coll+"/"+el.value).update({truck:plate}),"Linked");else toast("Unlinked");log(`Fleet link ${plate}: ${el.selectedOptions[0]?.textContent||"none"}`)}
+  else if(el.dataset.tdoc){await write(()=>db.doc("trucks/"+el.dataset.id).update({[el.dataset.tdoc]:el.value}),"Date saved")}});
+
+/* ---------- RENTED FLEET ---------- */
+const RNT_FIELDS=()=>[["plate","Plate","text",null,{req:1}],["kind","Vehicle","select",["Truck","Trailer","Truck + trailer","Other"]],["dir","Arrangement","select",[["in","I hire it in (I pay rent)"],["out","I rent it out (I get rent)"]]],["party","Owner / hirer","text",null,{req:1}],["rent","Monthly rent (AED)","number",null,{req:1}],["start","Start date","date",null,{req:1}],["end","End date","date",null,{ph:"Leave empty if ongoing"}],["account","Paid from / into","select",acctOpts()],["note","Note","area"]];
+function rntForm(r){fmodal(r?"Edit rented vehicle":"Add rented vehicle",RNT_FIELDS(),r||{dir:"in",start:today(),account:defaultAcct()},async o=>{o.plate=up(o.plate);o.party=up(o.party);const ok=await xput("rented",r?.id,o,r?"Updated":"Added");if(ok)log((r?"Updated":"Added")+" rented vehicle "+o.plate);return ok},r?async()=>{if(await xdel("rented",r.id))log("Deleted rented vehicle "+r.plate)}:null)}
+function rntState(r){const ids=entryIds(),m1=mOf(r.start||today()),m2=r.end&&mOf(r.end)<thisMonth()?mOf(r.end):thisMonth(),ms=monthsBetween(m1,m2);
+  const unpaid=ms.filter(m=>!ids.has(`rn_${r.id}_${m}`));return{unpaid,paid:ms.length-unpaid.length,cur:!unpaid.includes(thisMonth())||m2<thisMonth(),ended:r.end&&r.end<today()}}
+function renderRented(){
+  const act=S.rented.filter(r=>!(r.end&&r.end<today())),rin=act.filter(r=>r.dir!=="out"),rout=act.filter(r=>r.dir==="out");
+  const owe=sum(S.rented.filter(r=>r.dir!=="out"),r=>rntState(r).unpaid.length*(+r.rent||0)),due=sum(S.rented.filter(r=>r.dir==="out"),r=>rntState(r).unpaid.length*(+r.rent||0));
+  $("#rntTiles").innerHTML=xtile("Hired in",rin.length,aed(sum(rin,r=>+r.rent||0))+" / month")+xtile("Rented out",rout.length,aed(sum(rout,r=>+r.rent||0))+" / month")+xtile("Rent you owe",aed(owe),"unpaid months",owe?"neg":"")+xtile("Rent owed to you",aed(due),"not received yet",due?"warnc":"");
+  $("#rntList").innerHTML=S.rented.length?`<table><thead><tr><th>Vehicle</th><th>Owner / hirer</th><th class="r">Monthly rent</th><th>Period</th><th>Status</th><th></th></tr></thead><tbody>${S.rented.map(r=>{const st=rntState(r);return`<tr><td class="click" data-x="rnt-edit" data-id="${r.id}"><b>${esc(r.plate)}</b> <span class="pill ${r.dir==="out"?"in":"out"}">${r.dir==="out"?"Rented out":"Hired in"}</span><span class="sub">${esc(r.kind||"")}</span></td><td>${esc(r.party)}</td><td class="r num">${aed(r.rent)}</td><td class="num">${dNice(r.start)}${r.end?" – "+dNice(r.end):" – ongoing"}</td><td>${st.unpaid.length?`<span class="pill over">${st.unpaid.length} month${st.unpaid.length>1?"s":""} ${r.dir==="out"?"not received":"unpaid"}</span><span class="sub">${st.unpaid.slice(0,4).map(m=>mName(m)).join(", ")}${st.unpaid.length>4?"…":""}</span>`:`<span class="pill ok">Up to date</span>`}</td><td class="acts">${st.unpaid.length?`<button class="btn sm" data-x="rnt-pay" data-id="${r.id}">${r.dir==="out"?"Received":"Pay"}</button>`:""}</td></tr>`}).join("")}</tbody></table>`:`<p class="empty">Nothing rented yet. Add trucks or trailers you hire in, or rent out.</p>`;
+}
+function rntPay(r){const st=rntState(r);fmodal(`${r.dir==="out"?"Rent received":"Pay rent"} · ${r.plate}`,[["month","Month","select",st.unpaid.map(m=>[m,mName(m,true)])],["amount","Amount (AED)","number"],["date","Date","date"],["account",r.dir==="out"?"Into account":"From account","select",acctOpts()]],{month:st.unpaid[0],amount:r.rent,date:today(),account:r.account||defaultAcct()},async o=>{if(!(o.amount>0))return toast("Enter the amount."),false;
+  const ok=await putEntry(`rn_${r.id}_${o.month}`,{type:r.dir==="out"?"in":"out",date:o.date,amount:o.amount,category:r.dir==="out"?"Vehicle rental income":"Hired vehicle rent",party:r.party,account:o.account,truck:isFleet(r.plate)?r.plate:"",note:`${r.plate} rent · ${mName(o.month,true)}`,src:{kind:"rent",id:r.id,period:o.month}});
+  if(ok){toast("Recorded");log(`Rent ${r.plate} ${mName(o.month)} ${aed(o.amount)}`)}return ok})}
+
+/* ---------- INVOICES ---------- */
+const invInvoiced=()=>{const s=new Set();for(const i of S.invoices)for(const l of i.lines||[])if(l.trip)s.add(l.trip);return s};
+const invStatus=i=>i.status==="paid"?"paid":i.due&&i.due<today()?"overdue":"unpaid";
+function renderInvoices(){
+  const L=S.invoices.slice().sort((a,b)=>(b.date||"").localeCompare(a.date||"")||String(b.no).localeCompare(String(a.no)));
+  const un=L.filter(i=>i.status!=="paid"),ov=un.filter(i=>invStatus(i)==="overdue"),yr=L.filter(i=>(i.date||"").startsWith(today().slice(0,4))),q=vatQuarters(today().slice(0,4)).find(x=>x.months.includes(thisMonth()));
+  $("#invTiles").innerHTML=xtile("Unpaid",aed(sum(un,i=>i.total)),`${un.length} invoice${un.length===1?"":"s"}`,un.length?"warnc":"")+xtile("Overdue",aed(sum(ov,i=>i.total)),`${ov.length} past due date`,ov.length?"neg":"")+xtile("Invoiced this year",aed(sum(yr,i=>i.total)),`${yr.length} invoices`)+xtile("VAT this quarter",aed(q?q.out:0),q?q.label:"");
+  if(!co().name||(tx().reg&&!tx().trn)){}
+  const qq=XS.invQ.toLowerCase(),list=L.filter(i=>(!XS.invF||invStatus(i)===XS.invF)&&(!qq||(String(i.no)+" "+i.customer).toLowerCase().includes(qq)));
+  $("#invList").innerHTML=list.length?`<table><thead><tr><th>Invoice</th><th>Customer</th><th>Type</th><th class="r">Total</th><th>Status</th><th></th></tr></thead><tbody>${list.map(i=>{const st=invStatus(i);return`<tr><td class="click" data-x="inv-view" data-id="${i.id}"><b>${esc(i.no)}</b><span class="sub">${dNice(i.date)}</span></td><td>${esc(i.customer)}<span class="sub">${(i.lines||[]).length} line${(i.lines||[]).length===1?"":"s"}</span></td><td>${i.kind==="tax"?"Tax · VAT "+i.rate+"%":"Cash"}</td><td class="r num"><b>${aed(i.total)}</b>${i.vat?`<span class="sub">VAT ${NF2.format(i.vat)}</span>`:""}</td><td><span class="pill ${st==="paid"?"ok":st==="overdue"?"over":"soon"}">${st==="paid"?"Paid "+dNice(i.paidDate):st==="overdue"?Math.abs(dayDiff(i.due))+" days overdue":"Due "+dNice(i.due)}</span></td><td class="acts"><button class="btn sm ghost" data-x="inv-pdf" data-id="${i.id}">PDF</button>${st!=="paid"?` <button class="btn sm" data-x="inv-paid" data-id="${i.id}">Paid</button>`:""}</td></tr>`}).join("")}</tbody></table>`:`<p class="empty">${L.length?"No invoices match.":"No invoices yet. Make one from a dispatcher's trips."}</p>`;
+}
+let INV=null;
+function invNew(src){const C=co(),T_=tx();INV=src?JSON.parse(JSON.stringify(src)):{kind:T_.reg?"tax":"cash",customer:"",custTrn:"",custAddr:"",date:today(),due:addDays(today(),+C.dueDays||0),rate:T_.rate,incl:false,lines:[],note:"",pickMonth:""};INV.pickMonth=INV.pickMonth||"";invDraw()}
+function invCalc(i){const sub=r2(sum(i.lines,l=>+l.amount||0)),vat=i.kind==="tax"?r2(sub*(+i.rate||0)/100):0;return{sub,vat,total:r2(sub+vat)}}
+function invDraw(){const i=INV,done=invInvoiced(),c=invCalc(i),disp=[...new Set(S.trips.map(t=>t.dp).filter(Boolean))].sort();
+  const cand=i.customer?S.trips.filter(t=>t.dp===up(i.customer)&&(!done.has(t.id)||i.lines.some(l=>l.trip===t.id))&&(!i.pickMonth||tYm(t)===i.pickMonth)).sort((a,b)=>a.d.localeCompare(b.d)):[];
+  const months=[...new Set(S.trips.filter(t=>t.dp===up(i.customer)).map(tYm))].sort().reverse();
+  xopen(`<h2>${i.id?"Edit invoice "+esc(i.no):"New invoice"}</h2>
+  <div class="form">
+    <label>Type<select id="iv-kind"><option value="tax"${i.kind==="tax"?" selected":""}>Tax invoice (VAT)</option><option value="cash"${i.kind==="cash"?" selected":""}>Cash invoice (no VAT)</option></select></label>
+    <label>Customer / dispatcher<input id="iv-cust" list="iv-dl" value="${esc(i.customer)}" autocomplete="off"></label><datalist id="iv-dl">${disp.map(d=>`<option value="${esc(d)}">`).join("")}</datalist>
+    <label>Customer TRN<input id="iv-trn" value="${esc(i.custTrn)}" inputmode="numeric"></label>
+    <label>Invoice date<input type="date" id="iv-date" value="${esc(i.date)}"></label>
+    <label>Due date<input type="date" id="iv-due" value="${esc(i.due)}"></label>
+    ${i.kind==="tax"?`<label>VAT rate (%)<input type="number" id="iv-rate" value="${esc(i.rate)}" step="0.5" min="0"></label>`:""}
+    <label class="full">Customer address<input id="iv-addr" value="${esc(i.custAddr)}" placeholder="Optional"></label>
+  </div>
+  <div class="card flat" style="padding:12px"><div class="spread" style="margin-bottom:6px"><b>Trips for ${esc(i.customer||"this customer")}</b>${months.length?`<select id="iv-pm" style="width:auto"><option value="">All months</option>${months.map(m=>`<option value="${m}"${m===i.pickMonth?" selected":""}>${mName(m,true)}</option>`).join("")}</select>`:""}</div>
+    <div style="max-height:220px;overflow:auto">${!i.customer?`<p class="note">Type or pick the dispatcher above to see their trips that are not invoiced yet.</p>`:cand.length?`<table><tbody>${cand.map(t=>{const on=i.lines.some(l=>l.trip===t.id);return`<tr><td style="width:28px"><input type="checkbox" data-ivt="${t.id}"${on?" checked":""} style="width:18px;height:18px"></td><td class="num">${tDate(t.d)}</td><td>${esc(t.f)} → ${esc(t.t)}<span class="sub">${esc(t.v||"")}${t.rc?" · received":""}</span></td><td class="r num">${aed(t.r)}</td></tr>`}).join("")}</tbody></table><div class="row" style="margin-top:6px"><button type="button" class="link" id="iv-all">Select all shown</button></div>`:`<p class="note">No trips left to invoice for this customer${i.pickMonth?" in this month":""}.</p>`}</div></div>
+  <div class="tbl"><table><thead><tr><th>Date</th><th>Description</th><th>Vehicle</th><th class="r">Amount</th><th></th></tr></thead><tbody>${i.lines.map((l,k)=>`<tr><td><input type="date" data-ivl="${k}" data-f="date" value="${esc(l.date||"")}" style="min-width:130px"></td><td><input data-ivl="${k}" data-f="desc" value="${esc(l.desc)}"></td><td><input data-ivl="${k}" data-f="vehicle" value="${esc(l.vehicle||"")}" style="min-width:90px"></td><td><input type="number" data-ivl="${k}" data-f="amount" value="${esc(l.amount)}" step="any" style="min-width:90px;text-align:right"></td><td><button type="button" class="link danger-t" data-ivx="${k}">✕</button></td></tr>`).join("")||`<tr><td colspan="5" class="empty">No lines yet.</td></tr>`}</tbody></table></div>
+  <div class="spread"><button type="button" class="btn ghost sm" id="iv-add">+ Add a line</button>${i.kind==="tax"?`<label class="chk" style="font-size:13px"><input type="checkbox" id="iv-incl"${i.incl?" checked":""}> Amounts I type include VAT</label>`:""}</div>
+  <dl class="kv" style="max-width:320px;margin-left:auto"><dt>Subtotal</dt><dd>AED ${NF2.format(c.sub)}</dd>${i.kind==="tax"?`<dt>VAT ${i.rate}%</dt><dd>AED ${NF2.format(c.vat)}</dd>`:""}<dt><b>Total</b></dt><dd><b>AED ${NF2.format(c.total)}</b></dd></dl>
+  <label>Note on invoice<input id="iv-note" value="${esc(i.note)}" placeholder="Optional, e.g. LPO number"></label>
+  ${i.kind==="tax"&&!tx().trn?`<div class="alert">Add your company TRN on the VAT & tax page so it prints on tax invoices.</div>`:""}
+  <div class="row end"><button type="button" class="btn ghost" id="iv-cancel">Cancel</button><button type="button" class="btn sig" id="iv-save">${i.id?"Save changes":"Create invoice"}</button></div>`,true);
+  const grab=()=>{i.kind=$("#iv-kind").value;i.customer=up($("#iv-cust").value);i.custTrn=$("#iv-trn").value.trim();i.date=$("#iv-date").value;i.due=$("#iv-due").value;i.custAddr=$("#iv-addr").value.trim();i.note=$("#iv-note").value.trim();if($("#iv-rate"))i.rate=+$("#iv-rate").value||0;if($("#iv-incl"))i.incl=$("#iv-incl").checked;
+    $$("[data-ivl]").forEach(el=>{const l=i.lines[+el.dataset.ivl];if(l)l[el.dataset.f]=el.dataset.f==="amount"?(+el.value||0):el.value})};
+  $("#iv-kind").onchange=()=>{grab();invDraw()};$("#iv-cust").onchange=()=>{grab();i.pickMonth="";const p=S.invoices.find(x=>x.customer===i.customer);if(p&&!i.custTrn){i.custTrn=p.custTrn||"";i.custAddr=p.custAddr||""}invDraw()};
+  if($("#iv-pm"))$("#iv-pm").onchange=e=>{grab();i.pickMonth=e.target.value;invDraw()};
+  $$("[data-ivt]").forEach(cb=>cb.onchange=()=>{grab();const t=tById(cb.dataset.ivt);if(cb.checked){if(t)i.lines.push({trip:t.id,date:t.d,desc:`${t.f} to ${t.t}${t.x?" ("+t.x+")":""}`,vehicle:t.v||"",amount:t.r})}else i.lines=i.lines.filter(l=>l.trip!==cb.dataset.ivt);i.lines.sort((a,b)=>(a.date||"").localeCompare(b.date||""));invDraw()});
+  if($("#iv-all"))$("#iv-all").onclick=()=>{grab();for(const t of cand)if(!i.lines.some(l=>l.trip===t.id))i.lines.push({trip:t.id,date:t.d,desc:`${t.f} to ${t.t}${t.x?" ("+t.x+")":""}`,vehicle:t.v||"",amount:t.r});i.lines.sort((a,b)=>(a.date||"").localeCompare(b.date||""));invDraw()};
+  $$("[data-ivx]").forEach(b=>b.onclick=()=>{grab();i.lines.splice(+b.dataset.ivx,1);invDraw()});
+  $$("[data-ivl]").forEach(el=>el.onchange=()=>{grab();if(el.dataset.f==="amount")invDraw()});
+  $("#iv-add").onclick=()=>{grab();i.lines.push({date:i.date,desc:"",vehicle:"",amount:0});invDraw()};
+  if($("#iv-incl"))$("#iv-incl").onchange=()=>{grab()};
+  $("#iv-cancel").onclick=closeModal;
+  $("#iv-save").onclick=async()=>{grab();if(!i.customer)return toast("Enter the customer.");if(!i.lines.length)return toast("Add at least one line.");
+    let lines=i.lines.map(l=>({...l,amount:r2(+l.amount||0)}));if(i.kind==="tax"&&i.incl)lines=lines.map(l=>({...l,amount:r2(l.amount*100/(100+i.rate))}));
+    const body={kind:i.kind,customer:i.customer,custTrn:i.custTrn,custAddr:i.custAddr,date:i.date,due:i.due,rate:i.kind==="tax"?i.rate:0,lines,note:i.note};Object.assign(body,(c=>({subtotal:c.sub,vat:c.vat,total:c.total}))(invCalc({...body})));
+    $("#iv-save").disabled=true;let ok;
+    if(i.id)ok=await write(()=>db.doc("invoices/"+i.id).update(body),"Invoice saved");
+    else{const C=co(),used=new Set(S.invoices.map(x=>String(x.no)));let n=+C.nextNo||1;while(used.has(C.prefix+n))n++;body.no=C.prefix+n;body.status="unpaid";body.createdAt=Date.now();
+      ok=await write(()=>db.collection("invoices").add(body),"Invoice "+body.no+" created");if(ok)await write(()=>db.doc("company/main").set({...S.company,nextNo:n+1}))}
+    if(ok){log(`${i.id?"Edited":"Created"} invoice ${body.no||i.no} for ${body.customer} ${aed(body.total)}`);closeModal()}else $("#iv-save").disabled=false};
+}
+function invView(i){const st=invStatus(i);xopen(`<h2>${esc(i.no)} · ${esc(i.customer)}</h2>
+  <dl class="kv"><dt>Type</dt><dd>${i.kind==="tax"?"Tax invoice, VAT "+i.rate+"%":"Cash invoice"}</dd><dt>Date</dt><dd>${dNice(i.date)}</dd><dt>Due</dt><dd>${dNice(i.due)}</dd>${i.custTrn?`<dt>Customer TRN</dt><dd>${esc(i.custTrn)}</dd>`:""}<dt>Subtotal</dt><dd>${NF2.format(i.subtotal)}</dd><dt>VAT</dt><dd>${NF2.format(i.vat)}</dd><dt>Total</dt><dd><b>AED ${NF2.format(i.total)}</b></dd><dt>Status</dt><dd>${st==="paid"?"Paid on "+dNice(i.paidDate):st==="overdue"?"Overdue":"Unpaid"}</dd></dl>
+  <div class="tbl"><table><tbody>${(i.lines||[]).map(l=>`<tr><td class="num">${l.date?dNice(l.date):""}</td><td>${esc(l.desc)}<span class="sub">${esc(l.vehicle||"")}</span></td><td class="r num">${NF2.format(l.amount)}</td></tr>`).join("")}</tbody></table></div>
+  <div class="spread"><span class="row"><button class="btn sm danger" id="ivDel">Delete</button>${st==="paid"?`<button class="btn sm ghost" id="ivUnpay">Mark unpaid</button>`:""}</span><span class="row"><button class="btn ghost" id="ivEdit">Edit</button><button class="btn ghost" data-x="inv-pdf" data-id="${i.id}">PDF</button>${st!=="paid"?`<button class="btn sig" data-x="inv-paid" data-id="${i.id}">Mark paid</button>`:""}</span></div>`);
+  $("#ivEdit").onclick=()=>invNew(i);
+  $("#ivDel").onclick=async e=>{const b=e.currentTarget;if(!b.dataset.sure){b.dataset.sure=1;b.textContent="Tap again to delete";return}if(await xdel("invoices",i.id,"Invoice deleted")){log("Deleted invoice "+i.no);closeModal()}};
+  if($("#ivUnpay"))$("#ivUnpay").onclick=async()=>{if(await write(()=>db.doc("invoices/"+i.id).update({status:"unpaid",paidDate:""}),"Marked unpaid")){if(entryIds().has("inv_"+i.id))await write(()=>db.doc("entries/inv_"+i.id).delete());closeModal()}};
+}
+function invPaid(i){const tr=(i.lines||[]).filter(l=>l.trip).map(l=>tById(l.trip)).filter(Boolean),open=tr.filter(t=>!t.rc);
+  fmodal(`Payment for ${i.no}`,[["date","Date received","date"],["account","Into account","select",acctOpts()],["rec","Record AED "+NF2.format(i.total)+" in Accounts","check"],...(open.length?[["trips",`Also mark ${open.length} trip${open.length>1?"s":""} received from ${i.customer}`,"check"]]:[])],{date:today(),account:tripCashAcct(),rec:cash().set,trips:true},async o=>{
+    const ok=await write(()=>db.doc("invoices/"+i.id).update({status:"paid",paidDate:o.date,account:o.account}),"Invoice paid");if(!ok)return false;
+    if(o.rec)await putEntry("inv_"+i.id,{type:"in",date:o.date,amount:i.total,category:"Customer payment",party:i.customer,account:o.account,truck:"",note:`Invoice ${i.no}${i.vat?" (incl. VAT "+NF2.format(i.vat)+")":""}`,trips:tr.map(t=>t.id).slice(0,200),src:{kind:"invoice",id:i.id}});
+    if(o.trips&&open.length){try{await tPatch(open.map(t=>t.id),{rc:1})}catch(e){toast("Invoice paid, but trips could not be updated: "+(e?.message||""))}}
+    log(`Invoice ${i.no} paid ${aed(i.total)}`)},null,`<p class="note">Turn off "Record" if this money is already in Accounts, for example from a cleared PDC cheque.</p>`)}
+function amountWords(n){const a=["","One","Two","Three","Four","Five","Six","Seven","Eight","Nine","Ten","Eleven","Twelve","Thirteen","Fourteen","Fifteen","Sixteen","Seventeen","Eighteen","Nineteen"],b=["","","Twenty","Thirty","Forty","Fifty","Sixty","Seventy","Eighty","Ninety"];
+  const w=x=>x<20?a[x]:x<100?b[Math.floor(x/10)]+(x%10?" "+a[x%10]:""):x<1000?a[Math.floor(x/100)]+" Hundred"+(x%100?" "+w(x%100):""):x<1e6?w(Math.floor(x/1000))+" Thousand"+(x%1000?" "+w(x%1000):""):w(Math.floor(x/1e6))+" Million"+(x%1e6?" "+w(x%1e6):"");
+  const d=Math.floor(n+1e-9),f=Math.round((n-d)*100);return"UAE Dirhams "+(d?w(d):"Zero")+(f?" and "+w(f)+" Fils":"")+" Only"}
+async function pdfLibs(){try{await loadScript(JSPDF);await loadScript(AUTOT);return true}catch(e){toast("Couldn't load the PDF maker. Check your connection.");return false}}
+async function invPdf(i){if(!(await pdfLibs()))return;const C=co(),TX=tx(),doc=new window.jspdf.jsPDF({unit:"mm",format:"a4"}),L=12,W=186,R=L+W;let y=pdfBrand(doc,L,W,8);
+  doc.setTextColor(21,84,166);doc.setFont("helvetica","bold");doc.setFontSize(17);doc.text(i.kind==="tax"?"TAX INVOICE":"CASH INVOICE",L,y+5);
+  doc.setTextColor(19,33,58);doc.setFontSize(9);doc.setFont("helvetica","normal");
+  const me=[a2(C.name),[C.address,C.city].filter(Boolean).map(a2).join(", "),[C.phone,C.email].filter(Boolean).map(a2).join("  |  ")];if(i.kind==="tax"&&TX.trn)me.push("TRN: "+a2(TX.trn));
+  me.forEach((s,k)=>{if(s){doc.setFont("helvetica",k===0?"bold":"normal");doc.text(s,L,y+11+k*4.5)}});
+  [["Invoice No",i.no],["Date",dNice(i.date)],["Due date",dNice(i.due)]].forEach(([k,v],n)=>{doc.setFont("helvetica","bold");doc.text(k,R-62,y+2+n*5.5);doc.setFont("helvetica","normal");doc.text(a2(v),R,y+2+n*5.5,{align:"right"})});
+  y+=13+me.length*4.5;doc.setFillColor(230,234,241);doc.roundedRect(L,y,W,i.custAddr||i.custTrn?22:13,2,2,"F");doc.setFont("helvetica","bold");doc.text("BILL TO",L+4,y+5.5);doc.setFontSize(10.5);doc.text(a2(i.customer),L+4,y+10.5);doc.setFontSize(9);doc.setFont("helvetica","normal");
+  let yy=y+15;if(i.custAddr){doc.text(doc.splitTextToSize(a2(i.custAddr),170)[0],L+4,yy);yy+=4.5}if(i.custTrn)doc.text("TRN: "+a2(i.custTrn),L+4,yy);y+=(i.custAddr||i.custTrn?22:13)+5;
+  const vt=i.kind==="tax",rows=(i.lines||[]).map((l,k)=>{const v=vt?l.amount*i.rate/100:0;return[k+1,l.date?dNice(l.date):"",a2(l.desc),a2(l.vehicle||""),NF2.format(l.amount)].concat(vt?[NF2.format(v),NF2.format(l.amount+v)]:[])});
+  doc.autoTable({startY:y,head:[["#","Date","Description","Vehicle","Amount"].concat(vt?[`VAT ${i.rate}%`,"Total"]:[])],body:rows,margin:{left:L,right:L,bottom:22},styles:{fontSize:8.5,cellPadding:1.8,textColor:[19,33,58]},headStyles:{fillColor:[21,84,166],textColor:255},alternateRowStyles:{fillColor:[244,246,250]},columnStyles:{0:{cellWidth:8},1:{cellWidth:24},4:{halign:"right"},5:{halign:"right"},6:{halign:"right"}}});
+  y=doc.lastAutoTable.finalY+5;if(y>215){doc.addPage();y=20}
+  const tot=[["Subtotal",i.subtotal]].concat(vt?[[`VAT ${i.rate}%`,i.vat]]:[]).concat([["TOTAL (AED)",i.total]]);
+  tot.forEach(([k,v],n)=>{const last=n===tot.length-1;if(last){doc.setFillColor(234,111,28);doc.rect(R-75,y+n*7-4.8,75,7,"F");doc.setTextColor(255)}doc.setFont("helvetica",last?"bold":"normal");doc.text(k,R-72,y+n*7);doc.text(NF2.format(v),R-3,y+n*7,{align:"right"});doc.setTextColor(19,33,58)});
+  doc.setFontSize(8.5);doc.setFont("helvetica","italic");doc.text(doc.splitTextToSize(amountWords(i.total),105),L,y);doc.setFont("helvetica","normal");
+  y+=tot.length*7+6;if(i.note){doc.text(doc.splitTextToSize("Note: "+a2(i.note),W),L,y);y+=6}
+  doc.setFont("helvetica","bold");doc.text("Bank details",L,y);doc.setFont("helvetica","normal");[["Account name",C.accName],["Bank",C.bank],["Account no",C.accNo],["IBAN",C.iban]].forEach(([k,v],n)=>{if(v)doc.text(`${k}: ${a2(v)}`,L,y+5+n*4.5)});
+  doc.text("For "+a2(C.name),R,y,{align:"right"});doc.line(R-60,y+19,R,y+19);doc.setFont("helvetica","bold");doc.text(a2(C.signer),R,y+24,{align:"right"});doc.setFont("helvetica","normal");doc.text(a2(C.title),R,y+28.5,{align:"right"});
+  for(let p=1;p<=doc.getNumberOfPages();p++){doc.setPage(p);pdfFoot(doc,10,190)}
+  await saveFile(`${a2(i.no)} ${a2(i.customer)}.pdf`,doc.output("blob"));
+}
+function companyForm(){fmodal("Company details (printed on invoices)",[["name","Company name"],["address","Address"],["city","City"],["phone","Phone"],["email","Email"],["bank","Bank"],["accName","Account name"],["accNo","Account number"],["iban","IBAN"],["signer","Signed by"],["title","Title"],["prefix","Invoice number prefix"],["nextNo","Next invoice number","number"],["dueDays","Days to pay","number"]],co(),async o=>write(()=>db.doc("company/main").set(o),"Company details saved"),null,`<p class="note">The company TRN is set on the VAT & tax page.</p>`)}
+
+/* ---------- PDC CHEQUES ---------- */
+const PDC_ST={pending:["Pending","soon"],deposited:["Deposited","tr"],cleared:["Cleared","ok"],bounced:["Bounced","over"],cancelled:["Cancelled",""]};
+const PDC_FIELDS=()=>[["dir","Cheque","select",[["in","Received from a customer"],["out","Issued by me"]]],["party","Customer / payee","text","parties",{req:1}],["amount","Amount (AED)","number",null,{req:1}],["date","Cheque date","date",null,{req:1}],["chequeNo","Cheque number"],["bank","Bank"],["account","Bank account it goes through","select",acctOpts()],["got","Received / issued on","date"],["note","For (invoice, trips, rent…)","area"]];
+function pdcForm(c){fmodal(c?"Edit cheque":"Add PDC cheque",PDC_FIELDS(),c||{dir:"in",got:today(),account:defaultAcct()},async o=>{o.party=up(o.party);if(!(o.amount>0))return toast("Enter the amount."),false;if(!c)o.status="pending";const ok=await xput("pdc",c?.id,o,c?"Cheque updated":"Cheque added");if(ok)log(`${c?"Updated":"Added"} PDC ${o.chequeNo||""} ${o.party} ${aed(o.amount)}`);return ok},c?async()=>{if(entryIds().has("pdc_"+c.id))await write(()=>db.doc("entries/pdc_"+c.id).delete());if(await xdel("pdc",c.id))log("Deleted PDC "+c.party)}:null)}
+function renderPdc(){
+  const open=S.pdc.filter(c=>["pending","deposited"].includes(c.status||"pending")),inn=open.filter(c=>c.dir!=="out"),out=open.filter(c=>c.dir==="out"),wk=open.filter(c=>dayDiff(c.date)<=7),bn=S.pdc.filter(c=>c.status==="bounced");
+  $("#pdcTiles").innerHTML=xtile("To collect",aed(sum(inn,c=>c.amount)),`${inn.length} cheque${inn.length===1?"":"s"} received`,"pos")+xtile("To pay",aed(sum(out,c=>c.amount)),`${out.length} cheque${out.length===1?"":"s"} issued`,"neg")+xtile("Due within 7 days",wk.length,aed(sum(wk.filter(c=>c.dir!=="out"),c=>c.amount))+" in · "+aed(sum(wk.filter(c=>c.dir==="out"),c=>c.amount))+" out",wk.length?"warnc":"")+xtile("Bounced",bn.length,aed(sum(bn,c=>c.amount)),bn.length?"neg":"");
+  const L=S.pdc.filter(c=>(!XS.pdcDir||(c.dir||"in")===XS.pdcDir)&&(XS.pdcSt==="open"?["pending","deposited"].includes(c.status||"pending"):!XS.pdcSt||c.status===XS.pdcSt)).sort((a,b)=>a.date.localeCompare(b.date));
+  $("#pdcList").innerHTML=L.length?`<table><thead><tr><th>Cheque date</th><th>Party</th><th>Cheque</th><th class="r">Amount</th><th>Status</th><th></th></tr></thead><tbody>${L.map(c=>{const st=c.status||"pending",[sl,sc]=PDC_ST[st],d=dayDiff(c.date),openC=["pending","deposited"].includes(st);return`<tr><td class="click num" data-x="pdc-edit" data-id="${c.id}"><b>${dNice(c.date)}</b><span class="sub">${openC?(d<0?Math.abs(d)+" days ago":d===0?"Today":"in "+d+" days"):""}</span></td><td>${esc(c.party)} <span class="pill ${c.dir==="out"?"out":"in"}">${c.dir==="out"?"Issued":"Received"}</span>${c.note?`<span class="sub">${esc(c.note)}</span>`:""}</td><td>${esc(c.bank||"")}<span class="sub">${esc(c.chequeNo||"")}</span></td><td class="r num"><b>${aed(c.amount)}</b></td><td><span class="pill ${sc}">${sl}</span></td><td class="acts">${openC?`${st==="pending"&&c.dir!=="out"?`<button class="btn sm ghost" data-x="pdc-st" data-st="deposited" data-id="${c.id}">Deposited</button> `:""}<button class="btn sm" data-x="pdc-clear" data-id="${c.id}">Cleared</button> <button class="btn sm ghost" data-x="pdc-st" data-st="bounced" data-id="${c.id}">Bounced</button>`:st==="bounced"?`<button class="btn sm ghost" data-x="pdc-st" data-st="pending" data-id="${c.id}">Re-present</button>`:""}</td></tr>`}).join("")}</tbody></table>`:`<p class="empty">${S.pdc.length?"No cheques match.":"No cheques yet."}</p>`;
+}
+function pdcClear(c){const inn=c.dir!=="out";fmodal(`Cheque cleared · ${aed(c.amount)}`,[["date","Cleared on","date"],["rec","Record it in Accounts","check"],["account","Account","select",acctOpts()],["category","Category","select",inn?IN_CATS:OUT_CATS]],{date:c.date>today()?today():c.date,rec:cash().set,account:c.account||defaultAcct(),category:inn?"Customer payment":"Provider payment"},async o=>{
+  const ok=await write(()=>db.doc("pdc/"+c.id).update({status:"cleared",cleared:o.date}),"Cheque cleared");if(!ok)return false;
+  if(o.rec)await putEntry("pdc_"+c.id,{type:inn?"in":"out",date:o.date,amount:c.amount,category:o.category,party:c.party,account:o.account,truck:"",note:`PDC ${c.chequeNo||""} ${c.bank||""}`.trim(),src:{kind:"pdc",id:c.id}});
+  log(`PDC cleared ${c.party} ${aed(c.amount)}`)},null,`<p class="note">If you also mark the matching trips "received", turn off the money option there so it isn't counted twice.</p>`)}
+async function pdcSt(c,st){if(await write(()=>db.doc("pdc/"+c.id).update({status:st}),PDC_ST[st][0])){if(st!=="cleared"&&entryIds().has("pdc_"+c.id))await write(()=>db.doc("entries/pdc_"+c.id).delete());log(`PDC ${c.party} ${aed(c.amount)}: ${PDC_ST[st][0]}`)}}
+
+/* ---------- PAYROLL ---------- */
+function payRows(ym){const doc=S.payroll[ym]?.rows||{},ids=new Set([...S.drivers.filter(d=>d.active!==false).map(d=>d.id),...Object.keys(doc)]);
+  return[...ids].map(id=>{const d=S.drivers.find(x=>x.id===id)||{id,name:doc[id]?.name||"(removed)"},r=doc[id]||{};const basic=r.basic??(+d.salary||0),allow=r.allow??(+d.allowance||0),ot=+r.ot||0,ded=+r.ded||0;
+    return{id,d,name:d.name,truck:r.truck??d.truck??"",basic:+basic||0,allow:+allow||0,ot,ded,net:(+basic||0)+(+allow||0)+ot-ded,paid:!!r.paid,paidDate:r.paidDate,account:r.account,note:r.note||""}}).sort((a,b)=>a.name.localeCompare(b.name))}
+let payT=null;
+function paySave(ym,id,patch){const doc=S.payroll[ym]||{rows:{}},rows={...(doc.rows||{})};rows[id]={...(rows[id]||{}),...patch};S.payroll[ym]={...doc,rows};clearTimeout(payT);payT=setTimeout(async()=>{await write(()=>db.doc("payroll/"+ym).set({rows:S.payroll[ym].rows}));payT=null},700)}
+function renderPayroll(){const ym=XS.payMonth;$("#payMonth").value=ym;const R=payRows(ym),un=R.filter(r=>!r.paid);
+  const dup=S.fixed.filter(f=>f.active!==false&&SALARY_CATS.includes(f.category));
+  $("#payWarn").innerHTML=dup.length?`<div class="alert"><span><b>Watch for double counting:</b> Fixed costs also records ${dup.map(f=>esc(f.name)).join(", ")} every month. Pause those once you pay salaries here.</span><button class="btn sm ghost" data-go="costs">Fixed costs</button></div>`:"";
+  $("#payTiles").innerHTML=xtile("Drivers",R.length,mName(ym,true))+xtile("Total payroll",aed(sum(R,r=>r.net)),"net this month")+xtile("Paid",aed(sum(R.filter(r=>r.paid),r=>r.net)),`${R.length-un.length} paid`,"pos")+xtile("Still to pay",aed(sum(un,r=>r.net)),`${un.length} driver${un.length===1?"":"s"}`,un.length?"warnc":"");
+  if(quiet($("#payList")))return;
+  const inp=(r,f)=>r.paid?`<span class="num">${NF.format(r[f])}</span>`:`<input type="number" data-pay="${f}" data-id="${r.id}" value="${r[f]||""}" step="any" min="0" style="min-width:84px;text-align:right" placeholder="0">`;
+  $("#payList").innerHTML=R.length?`<table><thead><tr><th>Driver</th><th class="r">Basic</th><th class="r">Allowance</th><th class="r">Overtime / bonus</th><th class="r">Advances / deductions</th><th class="r">Net</th><th></th></tr></thead><tbody>${R.map(r=>`<tr><td><b>${esc(r.name)}</b><span class="sub">${esc(r.truck||"No truck")}</span></td><td class="r">${inp(r,"basic")}</td><td class="r">${inp(r,"allow")}</td><td class="r">${inp(r,"ot")}</td><td class="r">${inp(r,"ded")}</td><td class="r num"><b>${aed(r.net)}</b></td><td class="acts">${r.paid?`<span class="pill ok">Paid ${dNice(r.paidDate)}</span> <button class="link" data-x="pay-undo" data-id="${r.id}">Undo</button>`:`<button class="btn sm" data-x="pay-one" data-id="${r.id}">Pay</button>`}</td></tr>`).join("")}</tbody><tfoot><tr><td>Total</td><td class="r num">${NF.format(sum(R,r=>r.basic))}</td><td class="r num">${NF.format(sum(R,r=>r.allow))}</td><td class="r num">${NF.format(sum(R,r=>r.ot))}</td><td class="r num">${NF.format(sum(R,r=>r.ded))}</td><td class="r num">${aed(sum(R,r=>r.net))}</td><td></td></tr></tfoot></table>`:`<p class="empty">Add drivers with their salary on the Drivers page.</p>`;
+}
+document.addEventListener("input",e=>{const el=e.target;if(el.dataset.pay){const ym=XS.payMonth;paySave(ym,el.dataset.id,{[el.dataset.pay]:+el.value||0});const r=payRows(ym).find(x=>x.id===el.dataset.id);const cell=el.closest("tr")?.querySelector("td:nth-child(6) b");if(cell&&r)cell.textContent=aed(r.net)}});
+document.addEventListener("focusout",e=>{if(e.target.dataset?.pay)setTimeout(()=>{if(!quiet($("#payList")))renderPayroll()},50)});
+function payModal(rows){const ym=XS.payMonth,total=sum(rows,r=>r.net);fmodal(rows.length>1?`Pay ${rows.length} drivers · ${aed(total)}`:`Pay ${rows[0].name} · ${aed(total)}`,[["date","Paid on","date"],["account","From account","select",acctOpts()]],{date:today(),account:defaultAcct()},async o=>{
+  for(const r of rows){const base={date:o.date,party:r.name,account:o.account,truck:r.truck||"",src:{kind:"payroll",id:r.id,period:ym}};
+    const sal=r.basic+r.ot-r.ded;if(sal>0)await putEntry(`pr_${r.id}_${ym}_s`,{...base,type:"out",amount:r2(sal),category:"Driver salary",note:`Salary ${mName(ym,true)}${r.ot?" · OT/bonus "+NF.format(r.ot):""}${r.ded?" · less "+NF.format(r.ded):""}`});
+    if(r.allow>0)await putEntry(`pr_${r.id}_${ym}_a`,{...base,type:"out",amount:r2(r.allow),category:"Driver allowance",note:`Allowance ${mName(ym,true)}`});
+    paySave(ym,r.id,{basic:r.basic,allow:r.allow,ot:r.ot,ded:r.ded,truck:r.truck,name:r.name,paid:true,paidDate:o.date,account:o.account})}
+  toast("Salaries recorded");log(`Payroll ${mName(ym)}: paid ${rows.length} driver(s) ${aed(total)}`)})}
+async function payUndo(id){const ym=XS.payMonth,ids=entryIds();for(const k of["s","a"]){const eid=`pr_${id}_${ym}_${k}`;if(ids.has(eid))await write(()=>db.doc("entries/"+eid).delete())}paySave(ym,id,{paid:false,paidDate:"",account:""});toast("Payment undone");render()}
+async function payslips(){const R=payRows(XS.payMonth);if(!R.length)return toast("No drivers this month.");if(!(await pdfLibs()))return;const C=co(),doc=new window.jspdf.jsPDF({unit:"mm",format:"a4"});
+  R.forEach((r,k)=>{if(k)doc.addPage();let y=pdfBrand(doc,12,186,8);doc.setTextColor(19,33,58);doc.setFont("helvetica","bold");doc.setFontSize(15);doc.text("PAYSLIP · "+mName(XS.payMonth,true).toUpperCase(),12,y+5);doc.setFontSize(10);doc.setFont("helvetica","normal");
+    doc.text(`Employee: ${a2(r.name)}`,12,y+14);doc.text(`Truck: ${a2(r.truck||"-")}`,12,y+20);if(r.d.licenceNo)doc.text(`Licence: ${a2(r.d.licenceNo)}`,12,y+26);
+    doc.autoTable({startY:y+32,head:[["Item","Amount (AED)"]],body:[["Basic salary",NF2.format(r.basic)],["Allowance",NF2.format(r.allow)],["Overtime / bonus",NF2.format(r.ot)],["Advances / deductions","-"+NF2.format(r.ded)],[{content:"NET PAY",styles:{fontStyle:"bold"}},{content:NF2.format(r.net),styles:{fontStyle:"bold"}}]],margin:{left:12,right:12},styles:{fontSize:10},headStyles:{fillColor:[21,84,166]},columnStyles:{1:{halign:"right"}}});
+    let yy=doc.lastAutoTable.finalY+8;doc.setFontSize(9);doc.text(doc.splitTextToSize(amountWords(r.net),186),12,yy);doc.text(r.paid?`Paid on ${dNice(r.paidDate)}${r.account?" from "+a2(acctName(r.account)):""}`:"Not paid yet",12,yy+6);
+    doc.line(12,yy+30,72,yy+30);doc.line(136,yy+30,198,yy+30);doc.text("Employee signature",12,yy+35);doc.text("For "+a2(C.name),136,yy+35);pdfFoot(doc,10,190)});
+  await saveFile(`Payslips ${XS.payMonth}.pdf`,doc.output("blob"))}
+
+/* ---------- P&L ---------- */
+const PNL_SKIP_IN=["Customer payment","Loan received","Owner investment"],PNL_SKIP_OUT=["Provider payment","Owner withdrawal"];
+const DIRECT=["Diesel","Salik & tolls","Driver salary","Driver allowance","Maintenance & tyres","Curtain & trailer repair","Hired vehicle rent","Fines"],FINANCE=["Truck loan instalment"];
+function pnl(m1,m2){const tr=S.trips.filter(t=>inRange(t.d,m1,m2)),own=tr.filter(isOwnT),oth=tr.filter(t=>!isOwnT(t));
+  const E=S.entries.filter(e=>isFlow(e)&&inRange(e.date,m1,m2)),oi={},ex={};
+  for(const e of E){if(e.type==="in"){if(!PNL_SKIP_IN.includes(e.category))oi[e.category]=(oi[e.category]||0)+e.amount}else if(!PNL_SKIP_OUT.includes(e.category))ex[e.category]=(ex[e.category]||0)+e.amount}
+  const P={ownRev:sum(own,t=>t.r),othRev:sum(oth,t=>t.r),prov:sum(oth,pAmt),oi,ex,n:tr.length,draw:sum(E.filter(e=>e.type==="out"&&e.category==="Owner withdrawal"),e=>e.amount)};
+  P.rev=P.ownRev+P.othRev;P.gross=P.rev-P.prov;P.oiT=sum(Object.values(oi));P.direct=sum(DIRECT,c=>ex[c]||0);P.fin=sum(FINANCE,c=>ex[c]||0);P.exT=sum(Object.values(ex));P.over=P.exT-P.direct-P.fin;P.op=P.gross+P.oiT-P.direct-P.over;P.net=P.op-P.fin;return P}
+function pnlCols(){const y=XS.pnlYear;return XS.pnlMode==="q"?[1,2,3,4].map(q=>[`Q${q}`,`${y}-${String(q*3-2).padStart(2,"0")}`,`${y}-${String(q*3).padStart(2,"0")}`]):monthsBetween(y+"-01",y+"-12").map(m=>[mName(m).split(" ")[0],m,m])}
+function pnlMatrix(){const cols=pnlCols(),y=XS.pnlYear,Ps=cols.map(c=>pnl(c[1],c[2])),Tt=pnl(y+"-01",y+"-12");
+  const cats=[...new Set([...OUT_CATS,...Object.keys(Tt.ex)])].filter(c=>Tt.ex[c]),oc=[...new Set([...IN_CATS,...Object.keys(Tt.oi)])].filter(c=>Tt.oi[c]);
+  const rows=[["Trips by my trucks",P=>P.ownRev],["Trips by other vehicles",P=>P.othRev],["Revenue",P=>P.rev,"b"],["Less: provider share",P=>-P.prov],["Gross profit",P=>P.gross,"b"]];
+  for(const c of oc)rows.push(["Other income · "+c,P=>P.oi[c]||0]);
+  rows.push(["Direct costs",null,"h"]);for(const c of cats.filter(c=>DIRECT.includes(c)))rows.push(["  "+c,P=>-(P.ex[c]||0)]);
+  rows.push(["Overheads",null,"h"]);for(const c of cats.filter(c=>!DIRECT.includes(c)&&!FINANCE.includes(c)))rows.push(["  "+c,P=>-(P.ex[c]||0)]);
+  rows.push(["Operating profit",P=>P.op,"b"]);for(const c of cats.filter(c=>FINANCE.includes(c)))rows.push(["Loan instalments",P=>-(P.ex[c]||0)]);
+  rows.push(["Net profit",P=>P.net,"t"],["Margin %",P=>P.rev?Math.round(P.net/P.rev*100):null,"p"],["Owner withdrawals (not a cost)",P=>P.draw,"m"]);
+  return{cols,Ps,Tt,rows}}
+function renderPnl(){const ys=[...new Set([today().slice(0,4),...S.trips.map(t=>t.d.slice(0,4)),...S.entries.map(e=>(e.date||"").slice(0,4))])].filter(Boolean).sort().reverse();
+  opts("#pnlYear",ys);$("#pnlYear").value=XS.pnlYear;$$("#pnlSeg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===XS.pnlMode));
+  const M=pnlMatrix(),T_=M.Tt;
+  $("#pnlTiles").innerHTML=xtile("Revenue",aed(T_.rev),`${NF.format(T_.n)} trips`)+xtile("Gross profit",aed(T_.gross),"after provider share")+xtile("Expenses",aed(T_.exT),`${aed(T_.direct)} direct`)+xtile("Net profit",aed(T_.net),T_.rev?"Margin "+Math.round(T_.net/T_.rev*100)+"%":"",T_.net<0?"neg":"pos");
+  const f=v=>v==null?"":Math.round(v)===0?"–":NF.format(Math.round(v));
+  $("#pnlTable").innerHTML=`<table><thead><tr><th></th>${M.cols.map(c=>`<th class="r">${c[0]}</th>`).join("")}<th class="r">${XS.pnlYear}</th></tr></thead><tbody>${M.rows.map(([l,fn,s])=>s==="h"?`<tr><td colspan="${M.cols.length+2}" style="padding-top:14px"><b class="mut" style="font-size:12px;letter-spacing:.08em;text-transform:uppercase">${l}</b></td></tr>`:`<tr style="${s==="b"||s==="t"?"font-weight:800":""}${s==="t"?";background:var(--sunk)":""}${s==="m"?";color:var(--muted)":""}"><td style="white-space:nowrap">${esc(l)}</td>${M.Ps.map(P=>{const v=fn(P);return`<td class="r num ${s==="t"&&v<0?"neg":""}">${s==="p"?(v==null?"":v+"%"):f(v)}</td>`}).join("")}<td class="r num"><b>${s==="p"?(fn(T_)==null?"":fn(T_)+"%"):f(fn(T_))}</b></td></tr>`).join("")}</tbody></table>`}
+function pnlAoa(){const M=pnlMatrix();return[["Profit & loss "+XS.pnlYear,...M.cols.map(c=>c[0]),"Total"]].concat(M.rows.map(([l,fn,s])=>s==="h"?[l]:[l.trim(),...M.Ps.map(P=>{const v=fn(P);return v==null?"":Math.round(v)}),fn(M.Tt)==null?"":Math.round(fn(M.Tt))]))}
+
+/* ---------- VAT & CORPORATE TAX ---------- */
+function vatQuarters(y){const T_=tx(),s=+T_.q||1,rate=+T_.rate||5,o=[];for(let k=0;k<4;k++){const m1=addM(`${y}-${String(s).padStart(2,"0")}`,k*3),m2=addM(m1,2),months=monthsBetween(m1,m2);
+  const inv=S.invoices.filter(i=>i.kind==="tax"&&inRange(i.date,m1,m2)),ins=S.entries.filter(e=>e.type==="out"&&T_.cats.includes(e.category)&&inRange(e.date,m1,m2));
+  const out=sum(inv,i=>i.vat),inp=r2(sum(ins,e=>e.amount*rate/(100+rate)));o.push({label:`${mName(m1)} – ${mName(m2)}`,m1,m2,months,out,inp,net:r2(out-inp),sales:sum(inv,i=>i.subtotal),nInv:inv.length,ins,inv,due:addM(m2,1)+"-28"})}return o}
+function renderTax(){const ys=[...new Set([today().slice(0,4),...S.trips.map(t=>t.d.slice(0,4))])].sort().reverse();opts("#taxYear",ys);$("#taxYear").value=XS.taxYear;
+  const T_=tx(),Q=vatQuarters(XS.taxYear),y=XS.taxYear,P=pnl(y+"-01",y+"-12");
+  const last12=S.trips.filter(t=>t.d>addDays(today(),-365)),turn12=sum(last12,t=>t.r),w=[];
+  if(!T_.reg&&turn12>=375000)w.push(["bad",`Your trip turnover in the last 12 months is <b>${aed(turn12)}</b>. VAT registration is required once taxable supplies pass AED 375,000.`]);
+  else if(!T_.reg&&turn12>=187500)w.push(["",`Trip turnover in the last 12 months is <b>${aed(turn12)}</b>. You can register for VAT voluntarily above AED 187,500; it becomes required at AED 375,000.`]);
+  if(T_.reg&&!T_.trn)w.push(["",`Add your TRN below so it prints on tax invoices.`]);
+  const noInv=S.trips.filter(t=>t.d.startsWith(y)&&!invInvoiced().has(t.id)).length;if(T_.reg&&noInv)w.push(["info",`${noInv} trips in ${y} have no tax invoice yet, so their VAT is not counted here.`]);
+  $("#taxWarn").innerHTML=w.map(([c,t])=>`<div class="alert ${c}"><span>${t}</span></div>`).join("");
+  $("#taxTiles").innerHTML=xtile("Output VAT "+y,aed(sum(Q,q=>q.out)),"on tax invoices")+xtile("Input VAT "+y,aed(sum(Q,q=>q.inp)),"estimated from spending")+xtile("Net VAT "+y,aed(sum(Q,q=>q.net)),sum(Q,q=>q.net)<0?"refund due":"to pay FTA",sum(Q,q=>q.net)>0?"warnc":"")+xtile("12-month turnover",aed(turn12),"from trips");
+  $("#vatTable").innerHTML=`<table><thead><tr><th>Quarter</th><th class="r">Sales</th><th class="r">Output VAT</th><th class="r">Input VAT</th><th class="r">Net</th></tr></thead><tbody>${Q.map(q=>`<tr><td>${q.label}<span class="sub">${q.nInv} invoice${q.nInv===1?"":"s"} · file by ${dNice(q.due)}</span></td><td class="r num">${NF.format(q.sales)}</td><td class="r num">${NF2.format(q.out)}</td><td class="r num">${NF2.format(q.inp)}</td><td class="r num"><b>${NF2.format(q.net)}</b></td></tr>`).join("")}</tbody></table><p class="note" style="margin-top:8px">VAT returns are usually filed by the 28th of the month after the quarter. Input VAT is an estimate; keep the supplier tax invoices.</p>`;
+  const taxable=Math.max(0,P.net-375000),ct=r2(taxable*0.09),revT=P.rev+P.oiT,sbr=revT<=3e6&&+y<=2026;
+  $("#ctBox").innerHTML=`<dl class="kv"><dt>Revenue ${y}</dt><dd>${aed(revT)}</dd><dt>Net profit (P&L)</dt><dd>${aed(P.net)}</dd><dt>First AED 375,000 at 0%</dt><dd>${aed(Math.min(Math.max(P.net,0),375000))}</dd><dt>Taxed at 9%</dt><dd>${aed(taxable)}</dd><dt><b>Corporate tax estimate</b></dt><dd><b>${aed(ct)}</b></dd></dl>
+  ${sbr?`<div class="alert info" style="margin-top:10px"><span>Revenue is under AED 3 million, so you may elect <b>Small Business Relief</b> for this tax period (available for periods ending by 31 Dec 2026). Then no corporate tax is due, but you still file a return.</span></div>`:""}
+  <p class="note" style="margin-top:8px">Uses the P&L figures. Loan instalments include principal, which is not deductible, so the real taxable profit is usually a little higher. Returns are due 9 months after the year ends. This is an estimate, not tax advice.</p>`;
+  if(!quiet($("#taxForm"))){$("#tx-reg").checked=!!T_.reg;$("#tx-trn").value=T_.trn||"";$("#tx-rate").value=T_.rate;$("#tx-q").value=String(T_.q||1);
+    $("#tx-cats").innerHTML=OUT_CATS.map(c=>`<button type="button" class="chip" data-txc="${esc(c)}" aria-pressed="${T_.cats.includes(c)}" style="${T_.cats.includes(c)?"background:var(--accent-soft);border-color:var(--accent);color:var(--accent)":""}">${T_.cats.includes(c)?"✓ ":""}${esc(c)}</button>`).join("")}}
+let taxT=null;function taxSave(patch){S.taxcfg={...tx(),...patch};clearTimeout(taxT);$("#txSaved").textContent="Saving…";taxT=setTimeout(async()=>{if(await write(()=>db.doc("company/tax").set(S.taxcfg)))$("#txSaved").textContent="Saved";render()},600)}
+
+/* ---------- REPORT CENTRE (40 reports) ---------- */
+const N="n",Tx="t";
+function ageB(days){return days<=30?0:days<=60?1:days<=90?2:3}
+function grp(list,key,init,add){const o={};for(const x of list){const k=key(x);add(o[k]=o[k]||init(k),x)}return Object.values(o)}
+const RPT=[
+ ["Trips","trips-all","All trips",1,(a,b)=>{const L=S.trips.filter(t=>inRange(t.d,a,b)).sort((x,y)=>x.d.localeCompare(y.d));return{cols:[["Date"],["From"],["To"],["Vehicle"],["Driver / provider"],["Dispatcher"],["Rent",N],["Provider gets",N],["Your cut",N],["From dispatcher"],["To provider"]],rows:L.map(t=>{const o=isOwnT(t),p=o?0:pAmt(t);return[t.d,t.f,t.t,t.v,t.dr,t.dp,t.r,p,o?t.r:t.r-p,t.rc?"Received":"Pending",o?"Own":t.pd?"Paid":"Not paid"]})}}],
+ ["Trips","trips-disp","Trips by dispatcher",1,(a,b)=>({cols:[["Dispatcher"],["Trips",N],["Billed",N],["Received",N],["Pending",N]],rows:grp(S.trips.filter(t=>inRange(t.d,a,b)),t=>t.dp||"(none)",k=>[k,0,0,0,0],(r,t)=>{r[1]++;r[2]+=t.r;if(t.rc)r[3]+=t.r;else r[4]+=t.r}).sort((x,y)=>y[2]-x[2])})],
+ ["Trips","trips-prov","Trips by provider",1,(a,b)=>({cols:[["Provider"],["Trips",N],["Rent",N],["Provider gets",N],["Your cut",N],["Paid",N],["Unpaid",N]],rows:grp(S.trips.filter(t=>inRange(t.d,a,b)&&!isOwnT(t)),t=>t.dr||"(none)",k=>[k,0,0,0,0,0,0],(r,t)=>{const p=pAmt(t);r[1]++;r[2]+=t.r;r[3]+=p;r[4]+=t.r-p;if(t.pd)r[5]+=p;else r[6]+=p}).sort((x,y)=>y[2]-x[2])})],
+ ["Trips","trips-veh","Trips by vehicle",1,(a,b)=>({cols:[["Vehicle"],["Whose"],["Trips",N],["Rent",N],["Your earning",N]],rows:grp(S.trips.filter(t=>inRange(t.d,a,b)),t=>t.v||"(none)",k=>[k,"",0,0,0],(r,t)=>{const o=isOwnT(t);r[1]=o?"My truck":"Other vehicle";r[2]++;r[3]+=t.r;r[4]+=o?t.r:t.r-pAmt(t)}).sort((x,y)=>y[3]-x[3])})],
+ ["Trips","trips-route","Trips by route",1,(a,b)=>({cols:[["Route"],["Trips",N],["Total rent",N],["Average rent",N]],rows:grp(S.trips.filter(t=>inRange(t.d,a,b)),t=>`${t.f} → ${t.t}`,k=>[k,0,0,0],(r,t)=>{r[1]++;r[2]+=t.r;r[3]=Math.round(r[2]/r[1])}).sort((x,y)=>y[1]-x[1])})],
+ ["Trips","trips-month","Monthly turnover",1,(a,b)=>({cols:[["Month"],["Trips",N],["Turnover",N],["My trucks",N],["Other vehicles",N],["Your cut",N],["Received",N],["Pending",N]],rows:monthsBetween(a,b).map(m=>{const s=tsum(S.trips.filter(t=>tYm(t)===m));return[mName(m,true),s.n,s.turnover,s.ownAmt,s.otherAmt,s.cut,s.receivedIn,s.pendingIn]})})],
+ ["Trips","trips-extra","Extras (waiting, tolls…)",1,(a,b)=>({cols:[["Date"],["Route"],["Vehicle"],["Dispatcher"],["Extra"],["Extra amount",N]],rows:S.trips.filter(t=>inRange(t.d,a,b)&&(t.x||t.xa)).map(t=>[t.d,`${t.f} → ${t.t}`,t.v,t.dp,t.x||"",t.xa||0])})],
+ ["Balances","ar-age","Receivables ageing (dispatchers)",0,()=>({cols:[["Dispatcher"],["0–30 days",N],["31–60",N],["61–90",N],["Over 90",N],["Total",N]],rows:grp(S.trips.filter(t=>!t.rc&&t.r),t=>t.dp||"(none)",k=>[k,0,0,0,0,0],(r,t)=>{r[1+ageB(-dayDiff(t.d))]+=t.r;r[5]+=t.r}).sort((x,y)=>y[5]-x[5])})],
+ ["Balances","ap-age","Payables ageing (providers)",0,()=>({cols:[["Provider"],["0–30 days",N],["31–60",N],["61–90",N],["Over 90",N],["Total",N]],rows:grp(S.trips.filter(t=>!t.pd&&!isOwnT(t)&&pAmt(t)),t=>t.dr||"(none)",k=>[k,0,0,0,0,0],(r,t)=>{const p=pAmt(t);r[1+ageB(-dayDiff(t.d))]+=p;r[5]+=p}).sort((x,y)=>y[5]-x[5])})],
+ ["Balances","netted","Netted balances per name",0,()=>({cols:[["Name"],["They owe you",N],["You owe them",N],["Net",N]],rows:Object.values(tsum().acct).filter(A=>A.theyOwe||A.iOwe).map(A=>[A.name,A.theyOwe,A.iOwe,A.net]).sort((x,y)=>y[3]-x[3])})],
+ ["Balances","unpaid-trips","Unpaid trips list",1,(a,b)=>({cols:[["Date"],["Route"],["Vehicle"],["Dispatcher"],["Rent",N],["Days old",N]],rows:S.trips.filter(t=>!t.rc&&inRange(t.d,a,b)).sort((x,y)=>x.d.localeCompare(y.d)).map(t=>[t.d,`${t.f} → ${t.t}`,t.v,t.dp,t.r,-dayDiff(t.d)])})],
+ ["Invoices","inv-reg","Invoice register",1,(a,b)=>({cols:[["Invoice"],["Date"],["Customer"],["Type"],["Subtotal",N],["VAT",N],["Total",N],["Status"],["Paid on"]],rows:S.invoices.filter(i=>inRange(i.date,a,b)).sort((x,y)=>x.date.localeCompare(y.date)).map(i=>[i.no,i.date,i.customer,i.kind==="tax"?"Tax":"Cash",i.subtotal,i.vat,i.total,invStatus(i),i.paidDate||""])})],
+ ["Invoices","inv-age","Unpaid invoices ageing",0,()=>({cols:[["Invoice"],["Customer"],["Date"],["Due"],["Days overdue",N],["Total",N]],rows:S.invoices.filter(i=>i.status!=="paid").sort((x,y)=>(x.due||"").localeCompare(y.due||"")).map(i=>[i.no,i.customer,i.date,i.due,Math.max(0,-dayDiff(i.due)),i.total])})],
+ ["Invoices","inv-none","Trips not invoiced",1,(a,b)=>{const s=invInvoiced();return{cols:[["Date"],["Route"],["Vehicle"],["Dispatcher"],["Rent",N]],rows:S.trips.filter(t=>inRange(t.d,a,b)&&!s.has(t.id)).sort((x,y)=>x.d.localeCompare(y.d)).map(t=>[t.d,`${t.f} → ${t.t}`,t.v,t.dp,t.r])}}],
+ ["Invoices","inv-cust","Sales by customer (invoiced)",1,(a,b)=>({cols:[["Customer"],["Invoices",N],["Subtotal",N],["VAT",N],["Total",N],["Unpaid",N]],rows:grp(S.invoices.filter(i=>inRange(i.date,a,b)),i=>i.customer,k=>[k,0,0,0,0,0],(r,i)=>{r[1]++;r[2]+=i.subtotal;r[3]+=i.vat;r[4]+=i.total;if(i.status!=="paid")r[5]+=i.total}).sort((x,y)=>y[4]-x[4])})],
+ ["VAT & tax","vat-q","VAT summary by quarter",0,()=>({cols:[["Quarter"],["Sales",N],["Output VAT",N],["Input VAT (est.)",N],["Net VAT",N]],rows:vatQuarters(XS.taxYear).map(q=>[q.label,q.sales,q.out,q.inp,q.net]),note:"Year set on the VAT & tax page: "+XS.taxYear})],
+ ["VAT & tax","vat-out","Output VAT detail",1,(a,b)=>({cols:[["Invoice"],["Date"],["Customer"],["Customer TRN"],["Net",N],["VAT",N]],rows:S.invoices.filter(i=>i.kind==="tax"&&inRange(i.date,a,b)).map(i=>[i.no,i.date,i.customer,i.custTrn||"",i.subtotal,i.vat])})],
+ ["VAT & tax","vat-in","Input VAT detail (estimated)",1,(a,b)=>{const T_=tx(),rt=+T_.rate||5;return{cols:[["Date"],["Category"],["Paid to"],["Truck"],["Amount",N],["VAT inside",N]],rows:S.entries.filter(e=>e.type==="out"&&T_.cats.includes(e.category)&&inRange(e.date,a,b)).sort((x,y)=>x.date.localeCompare(y.date)).map(e=>[e.date,e.category,e.party||"",e.truck||"",e.amount,r2(e.amount*rt/(100+rt))])}}],
+ ["VAT & tax","ct","Corporate tax estimate by year",0,()=>({cols:[["Year"],["Revenue",N],["Net profit",N],["Taxable over 375k",N],["Tax at 9%",N]],rows:[...new Set(S.trips.map(t=>t.d.slice(0,4)))].sort().map(y=>{const P=pnl(y+"-01",y+"-12"),t=Math.max(0,P.net-375000);return[y,P.rev+P.oiT,P.net,t,r2(t*.09)]})})],
+ ["Money","pnl-m","Profit & loss by month",1,(a,b)=>({cols:[["Month"],["Revenue",N],["Provider share",N],["Gross profit",N],["Other income",N],["Expenses",N],["Net profit",N]],rows:monthsBetween(a,b).map(m=>{const P=pnl(m,m);return[mName(m,true),P.rev,P.prov,P.gross,P.oiT,P.exT,P.net]})})],
+ ["Money","exp-cat","Expenses by category",1,(a,b)=>{const L=S.entries.filter(e=>e.type==="out"&&inRange(e.date,a,b)),tot=sum(L,e=>e.amount);return{cols:[["Category"],["Entries",N],["Amount",N],["Share %",N]],rows:grp(L,e=>e.category,k=>[k,0,0,0],(r,e)=>{r[1]++;r[2]+=e.amount;r[3]=tot?Math.round(r[2]/tot*100):0}).sort((x,y)=>y[2]-x[2])}}],
+ ["Money","exp-truck","Expenses by truck",1,(a,b)=>({cols:[["Truck"],["Diesel",N],["Salik & tolls",N],["Salaries",N],["Repairs",N],["Other",N],["Total",N]],rows:grp(S.entries.filter(e=>e.type==="out"&&inRange(e.date,a,b)&&!PNL_SKIP_OUT.includes(e.category)),e=>e.truck||NO_TRUCK,k=>[k,0,0,0,0,0,0],(r,e)=>{const c=e.category,i=c==="Diesel"?1:c==="Salik & tolls"?2:SALARY_CATS.includes(c)?3:REPAIR_CATS.includes(c)?4:5;r[i]+=e.amount;r[6]+=e.amount}).sort((x,y)=>y[6]-x[6])})],
+ ["Money","inc-cat","Money in by category",1,(a,b)=>({cols:[["Category"],["Entries",N],["Amount",N]],rows:grp(S.entries.filter(e=>e.type==="in"&&inRange(e.date,a,b)),e=>e.category,k=>[k,0,0],(r,e)=>{r[1]++;r[2]+=e.amount}).sort((x,y)=>y[2]-x[2])})],
+ ["Money","cashflow","Cash flow by month",1,(a,b)=>({cols:[["Month"],["Money in",N],["Money out",N],["Net",N]],rows:monthsBetween(a,b).map(m=>{const t=totals(inMonth(m));return[mName(m,true),t.inc,t.exp,t.profit]})})],
+ ["Money","balances","Account balances today",0,()=>({cols:[["Account"],["Type"],["Balance",N]],rows:S.accounts.filter(x=>!x.archived).map(x=>[x.name,x.kind,Math.round(acctBalance(x))])})],
+ ["Money","fixed","Fixed costs & loans",0,()=>({cols:[["Name"],["Type"],["Truck"],["Amount",N],["Next date"]],rows:[...S.fixed.filter(f=>f.active!==false).map(f=>[f.name,f.freq==="year"?"Yearly":"Monthly",f.truck||"",f.amount,f.freq==="month"?nextMonthly(f):nextYearly(f)]),...S.loans.filter(l=>l.active!==false).map(l=>{const s=loanState(l);return[l.name,`Loan · ${s.left} left`,l.truck||"",l.inst,s.next||""]})]})],
+ ["Money","upcoming","Upcoming payments · 30 days",0,()=>({cols:[["Date"],["What"],["Detail"],["Amount",N]],rows:upcoming().map(u=>[u.date||u.when||"",u.name,u.sub||"",u.amount||0])})],
+ ["Fleet","truck-profit","Truck profitability",1,(a,b)=>{const L=S.entries.filter(e=>inRange(e.date,a,b)),days=monthsBetween(a,b).length*30;return{cols:[["Truck"],["Trips",N],["Income",N],["Expenses",N],["Diesel",N],["Repairs",N],["Profit",N]],rows:truckStats(L,days,S.trips.filter(t=>inRange(t.d,a,b))).map(r=>[r.plate,r.trips,r.inc,r.exp,r.fuel,r.repair,r.profit])}}],
+ ["Fleet","diesel","Diesel per truck by month",1,(a,b)=>{const pl=[...new Set([...S.trucks.map(t=>t.plate),...S.entries.filter(e=>e.category==="Diesel").map(e=>e.truck||NO_TRUCK)])];return{cols:[["Month"],...pl.map(p=>[p,N]),["Total",N]],rows:monthsBetween(a,b).map(m=>{const L=inMonth(m).filter(e=>e.category==="Diesel"),v=pl.map(p=>sum(L.filter(e=>(e.truck||NO_TRUCK)===p),e=>e.amount));return[mName(m,true),...v,sum(v)]})}}],
+ ["Fleet","salik","Salik, tolls & fines per truck",1,(a,b)=>({cols:[["Truck"],["Salik & tolls",N],["Fines",N],["Total",N]],rows:grp(S.entries.filter(e=>e.type==="out"&&["Salik & tolls","Fines"].includes(e.category)&&inRange(e.date,a,b)),e=>e.truck||NO_TRUCK,k=>[k,0,0,0],(r,e)=>{r[e.category==="Fines"?2:1]+=e.amount;r[3]+=e.amount})})],
+ ["Fleet","fleet-docs","Truck & trailer documents",0,()=>({cols:[["Vehicle"],["Kind"],["Document"],["Expiry"],["Days left",N]],rows:allDocs().filter(x=>x.kind!=="Driver").map(x=>[x.who,x.kind,x.what,x.date,dayDiff(x.date)])})],
+ ["Fleet","fleet-link","Truck, trailer & driver link",0,()=>({cols:[["Truck"],["Trailer"],["Driver"],["Driver phone"]],rows:S.trucks.map(t=>{const r=S.trailers.find(x=>x.truck===t.plate),d=S.drivers.find(x=>x.truck===t.plate&&x.active!==false);return[t.plate,r?r.plate:"",d?d.name:"",d?.phone||""]})})],
+ ["Fleet","rented","Rented fleet status",0,()=>({cols:[["Plate"],["Vehicle"],["Arrangement"],["Owner / hirer"],["Monthly rent",N],["Start"],["End"],["Unpaid months",N],["Unpaid amount",N]],rows:S.rented.map(r=>{const s=rntState(r);return[r.plate,r.kind||"",r.dir==="out"?"Rented out":"Hired in",r.party,+r.rent||0,r.start||"",r.end||"",s.unpaid.length,s.unpaid.length*(+r.rent||0)]})})],
+ ["Fleet","reminders","Service & check reminders",0,()=>({cols:[["What"],["Truck / person"],["Due"],["Status"],["Expected cost",N]],rows:S.reminders.map(r=>{const s=remStatus(r);return[r.title,r.truck||"",r.type==="km"?(r.dueKm||"")+" km":r.due,s.label,+r.cost||0]})})],
+ ["People","drv-docs","Driver documents",0,()=>({cols:[["Driver"],["Document"],["Number"],["Expiry"],["Days left",N]],rows:allDocs().filter(x=>x.kind==="Driver").map(x=>[x.who,x.what,x.no||"",x.date,dayDiff(x.date)])})],
+ ["People","drivers","Driver list",0,()=>({cols:[["Driver"],["Phone"],["Truck"],["Joined"],["Basic",N],["Allowance",N],["Status"]],rows:S.drivers.map(d=>[d.name,d.phone||"",d.truck||"",d.joined||"",+d.salary||0,+d.allowance||0,d.active===false?"Left":"Active"])})],
+ ["People","payroll","Payroll register",1,(a,b)=>{const o=[];for(const m of monthsBetween(a,b))for(const r of payRows(m))if(S.payroll[m]||m<=thisMonth())o.push([mName(m,true),r.name,r.truck,r.basic,r.allow,r.ot,r.ded,r.net,r.paid?"Paid "+r.paidDate:"Not paid"]);return{cols:[["Month"],["Driver"],["Truck"],["Basic",N],["Allowance",N],["OT / bonus",N],["Deductions",N],["Net",N],["Status"]],rows:o}}],
+ ["People","pay-driver","Salary paid per driver",1,(a,b)=>({cols:[["Driver"],["Payments",N],["Salary",N],["Allowance",N],["Total",N]],rows:grp(S.entries.filter(e=>e.type==="out"&&SALARY_CATS.includes(e.category)&&inRange(e.date,a,b)),e=>e.party||"(no name)",k=>[k,0,0,0,0],(r,e)=>{r[1]++;r[e.category==="Driver salary"?2:3]+=e.amount;r[4]+=e.amount}).sort((x,y)=>y[4]-x[4])})],
+ ["Cheques","pdc-all","PDC register",1,(a,b)=>({cols:[["Cheque date"],["Direction"],["Party"],["Bank"],["Cheque no"],["Amount",N],["Status"]],rows:S.pdc.filter(c=>inRange(c.date,a,b)).sort((x,y)=>x.date.localeCompare(y.date)).map(c=>[c.date,c.dir==="out"?"Issued":"Received",c.party,c.bank||"",c.chequeNo||"",c.amount,PDC_ST[c.status||"pending"][0]])})],
+ ["Cheques","pdc-due","PDC due in the next 30 days",0,()=>({cols:[["Cheque date"],["Direction"],["Party"],["Cheque no"],["Amount",N],["Days",N]],rows:S.pdc.filter(c=>["pending","deposited"].includes(c.status||"pending")&&dayDiff(c.date)<=30).sort((x,y)=>x.date.localeCompare(y.date)).map(c=>[c.date,c.dir==="out"?"Issued":"Received",c.party,c.chequeNo||"",c.amount,dayDiff(c.date)])})],
+ ["Cheques","pdc-bounced","Bounced cheques",0,()=>({cols:[["Cheque date"],["Direction"],["Party"],["Bank"],["Cheque no"],["Amount",N]],rows:S.pdc.filter(c=>c.status==="bounced").map(c=>[c.date,c.dir==="out"?"Issued":"Received",c.party,c.bank||"",c.chequeNo||"",c.amount])})],
+];
+function rcRun(){const R=RPT.find(r=>r[1]===XS.rc)||RPT[0],res=R[4](XS.rcFrom,XS.rcTo);res.def=R;
+  const nc=res.cols.map(c=>c[1]===N);res.total=res.rows.length&&nc.some(Boolean)?res.cols.map((c,i)=>i===0?"Total":nc[i]&&!/Days|Share|Average|%/.test(c[0])?sum(res.rows,r=>+r[i]||0):""):null;return res}
+function renderReportc(){$("#rcLead").textContent=`${RPT.length} reports. Pick one, choose the months, then save it as Excel or PDF.`;
+  const gs=[...new Set(RPT.map(r=>r[0]))];$("#rcMenu").innerHTML=gs.map(g=>`<h3 style="margin:${g===gs[0]?0:14}px 0 6px">${g}</h3>${RPT.filter(r=>r[0]===g).map(r=>`<button class="trow${r[1]===XS.rc?" on":""}" style="grid-template-columns:1fr;padding:7px 8px" data-rc="${r[1]}">${esc(r[2])}</button>`).join("")}`).join("");
+  const res=rcRun();$("#rcTitle").textContent=res.def[2];$("#rcPeriod").hidden=!res.def[3];$("#rcFrom").value=XS.rcFrom;$("#rcTo").value=XS.rcTo;$("#rcNote").textContent=(res.def[3]?`${mName(XS.rcFrom,true)} to ${mName(XS.rcTo,true)} · `:"As of today · ")+`${res.rows.length} row${res.rows.length===1?"":"s"}${res.note?" · "+res.note:""}`;
+  const cell=(v,i)=>res.cols[i][1]===N?`<td class="r num">${typeof v==="number"?NF.format(Math.round(v)):esc(v)}</td>`:`<td>${/^\d{4}-\d\d-\d\d$/.test(v)?dNice(v):esc(v)}</td>`;
+  $("#rcTable").innerHTML=res.rows.length?`<table><thead><tr>${res.cols.map(c=>`<th${c[1]===N?' class="r"':""}>${esc(c[0])}</th>`).join("")}</tr></thead><tbody>${res.rows.slice(0,500).map(r=>`<tr>${r.map(cell).join("")}</tr>`).join("")}</tbody>${res.total?`<tfoot><tr>${res.total.map(cell).join("")}</tr></tfoot>`:""}</table>${res.rows.length>500?`<p class="note">Showing 500 of ${res.rows.length}. Excel has them all.</p>`:""}`:`<p class="empty">Nothing to show for this period.</p>`}
+async function aoaXlsx(name,sheets){try{await loadScript(XLSXJS)}catch(e){return toast("Couldn't load Excel tools. Check your connection.")}const wb=XLSX.utils.book_new();for(const[sn,aoa]of sheets){const ws=XLSX.utils.aoa_to_sheet(aoa);ws["!cols"]=(aoa[0]||[]).map((_,i)=>({wch:Math.min(40,Math.max(10,...aoa.slice(0,200).map(r=>String(r[i]??"").length+2)))}));XLSX.utils.book_append_sheet(wb,ws,sn.slice(0,31))}
+  await saveFile(name,new Blob([XLSX.write(wb,{type:"array",bookType:"xlsx"})],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}))}
+async function aoaPdf(name,title,sub,head,body,foot){if(!(await pdfLibs()))return;const doc=new window.jspdf.jsPDF({unit:"mm",format:"a4",orientation:head.length>6?"landscape":"portrait"}),W=doc.internal.pageSize.getWidth(),L=10;
+  let y=pdfBrand(doc,L,Math.min(W-20,190),8);doc.setTextColor(19,33,58);doc.setFont("helvetica","bold");doc.setFontSize(14);doc.text(a2(title),L,y+4);doc.setFont("helvetica","normal");doc.setFontSize(9);doc.text(a2(sub),L,y+10);
+  doc.autoTable({startY:y+14,head:[head.map(a2)],body:body.map(r=>r.map(v=>typeof v==="number"?NF.format(Math.round(v)):a2(v))),foot:foot?[foot.map(v=>typeof v==="number"?NF.format(Math.round(v)):a2(v))]:undefined,margin:{left:L,right:L,bottom:18},styles:{fontSize:8,cellPadding:1.5},headStyles:{fillColor:[21,84,166]},footStyles:{fillColor:[230,234,241],textColor:[19,33,58]},didDrawPage:()=>{}});
+  const ph=doc.internal.pageSize.getHeight();for(let p=1;p<=doc.getNumberOfPages();p++){doc.setPage(p);doc.setFontSize(7.5);doc.setTextColor(120);doc.text(`${a2(co().name)}  ·  printed ${dNice(today())}  ·  page ${p}`,L,ph-6)}
+  await saveFile(name,doc.output("blob"))}
+
+/* ---------- dashboard alerts ---------- */
+function extHomeAlerts(){const box=$("#homeAlerts");if(!box)return;const al=[];
+  const docs=allDocs(),ex=docs.filter(d=>dayDiff(d.date)<0),sn=docs.filter(d=>dayDiff(d.date)>=0&&dayDiff(d.date)<=30);
+  if(ex.length)al.push(["bad",`<b>Expired:</b> ${ex.slice(0,4).map(d=>esc(d.who)+" "+esc(d.what)).join(", ")}${ex.length>4?` +${ex.length-4} more`:""}`,ex[0].go,"Renew"]);
+  if(sn.length)al.push(["",`<b>Expiring within 30 days:</b> ${sn.slice(0,4).map(d=>`${esc(d.who)} ${esc(d.what)} (${dayDiff(d.date)}d)`).join(", ")}${sn.length>4?` +${sn.length-4} more`:""}`,sn[0].go,"View"]);
+  const pd=S.pdc.filter(c=>["pending","deposited"].includes(c.status||"pending")&&dayDiff(c.date)<=3);if(pd.length)al.push(["info",`<b>${pd.length} PDC cheque${pd.length>1?"s":""}</b> due by ${dNice(addDays(today(),3))}: ${aed(sum(pd.filter(c=>c.dir!=="out"),c=>c.amount))} to deposit, ${aed(sum(pd.filter(c=>c.dir==="out"),c=>c.amount))} going out.`,"pdc","Cheques"]);
+  const io=S.invoices.filter(i=>invStatus(i)==="overdue");if(io.length)al.push(["bad",`<b>${io.length} invoice${io.length>1?"s":""} overdue</b>, ${aed(sum(io,i=>i.total))} in total.`,"invoices","Invoices"]);
+  const ru=S.rented.filter(r=>r.dir!=="out"&&rntState(r).unpaid.length);if(ru.length)al.push(["",`<b>Rent unpaid</b> for ${ru.map(r=>esc(r.plate)).join(", ")}.`,"rented","Rented fleet"]);
+  box.insertAdjacentHTML("beforeend",al.map(([c,t,g,b])=>`<div class="alert ${c}"><span>${t}</span><button class="btn sm ghost" data-go="${g}">${b}</button></div>`).join(""))}
+function extBadges(){const n=allDocs().filter(d=>dayDiff(d.date)<=30).length;$$(".docBadge").forEach(b=>{b.hidden=!n;b.textContent=n})}
+
+/* ---------- wiring ---------- */
+const EXT_RENDER={invoices:renderInvoices,pdc:renderPdc,payroll:renderPayroll,drivers:renderDrivers,fleet:renderFleet,rented:renderRented,pnl:renderPnl,tax:renderTax,reportc:renderReportc};
+document.addEventListener("click",async ev=>{const rc=ev.target.closest("[data-rc]");if(rc){XS.rc=rc.dataset.rc;renderReportc();if(innerWidth<900)$("#rcTitle").scrollIntoView({behavior:"smooth"});return}
+  const tc=ev.target.closest("[data-txc]");if(tc){const c=tc.dataset.txc,cats=tx().cats.slice(),i=cats.indexOf(c);if(i>=0)cats.splice(i,1);else cats.push(c);taxSave({cats});renderTax();return}
+  const b=ev.target.closest("[data-x]");if(!b)return;const id=b.dataset.id,x=b.dataset.x;
+  const f=(c)=>S[c].find(o=>o.id===id);
+  if(x==="drv-new")drvForm();else if(x==="drv-edit")drvForm(f("drivers"));
+  else if(x==="trl-new")trlForm();else if(x==="trl-edit")trlForm(f("trailers"));
+  else if(x==="rnt-new")rntForm();else if(x==="rnt-edit")rntForm(f("rented"));else if(x==="rnt-pay")rntPay(f("rented"));
+  else if(x==="inv-new")invNew();else if(x==="inv-view")invView(f("invoices"));else if(x==="inv-pdf")invPdf(f("invoices"));else if(x==="inv-paid")invPaid(f("invoices"));else if(x==="company")companyForm();
+  else if(x==="pdc-new")pdcForm();else if(x==="pdc-edit")pdcForm(f("pdc"));else if(x==="pdc-clear")pdcClear(f("pdc"));else if(x==="pdc-st")pdcSt(f("pdc"),b.dataset.st);
+  else if(x==="pay-one"){const r=payRows(XS.payMonth).find(r=>r.id===id);if(r)payModal([r])}else if(x==="pay-all"){const R=payRows(XS.payMonth).filter(r=>!r.paid&&r.net>0);if(R.length)payModal(R);else toast("Everyone is paid for this month.")}else if(x==="pay-undo")payUndo(id);else if(x==="payslips")payslips();
+  else if(x==="pnl-xlsx")aoaXlsx(`Profit and loss ${XS.pnlYear}.xlsx`,[["P&L "+XS.pnlYear,pnlAoa()]]);else if(x==="pnl-pdf"){const A=pnlAoa();aoaPdf(`Profit and loss ${XS.pnlYear}.pdf`,"Profit & loss "+XS.pnlYear,co().name,A[0],A.slice(1).map(r=>r.length===1?[r[0],...A[0].slice(1).map(()=>"")]:r))}
+  else if(x==="rc-xlsx"||x==="rc-pdf"){const res=rcRun(),head=res.cols.map(c=>c[0]),sub=res.def[3]?`${mName(XS.rcFrom,true)} to ${mName(XS.rcTo,true)}`:"As of "+dNice(today());
+    if(x==="rc-xlsx")aoaXlsx(`${res.def[2]} ${today()}.xlsx`.replace(/[\/\\:*?"<>|]/g,"-"),[[res.def[2],[[res.def[2]+" · "+sub],head,...res.rows,...(res.total?[res.total]:[])]]]);else aoaPdf(`${res.def[2]} ${today()}.pdf`.replace(/[\/\\:*?"<>|]/g,"-"),res.def[2],`${co().name}  ·  ${sub}`,head,res.rows,res.total)}
+});
+$("#invQ").addEventListener("input",e=>{XS.invQ=e.target.value;renderInvoices()});$("#invF").addEventListener("change",e=>{XS.invF=e.target.value;renderInvoices()});
+$("#pdcDir").addEventListener("change",e=>{XS.pdcDir=e.target.value;renderPdc()});$("#pdcSt").addEventListener("change",e=>{XS.pdcSt=e.target.value;renderPdc()});
+$("#payMonth").addEventListener("change",e=>{XS.payMonth=e.target.value||thisMonth();renderPayroll()});
+$("#pnlYear").addEventListener("change",e=>{XS.pnlYear=e.target.value;renderPnl()});$("#pnlSeg").addEventListener("click",e=>{const b=e.target.closest("button");if(b){XS.pnlMode=b.dataset.v;renderPnl()}});
+$("#taxYear").addEventListener("change",e=>{XS.taxYear=e.target.value;renderTax()});
+$("#tx-reg").addEventListener("change",e=>taxSave({reg:e.target.checked}));$("#tx-trn").addEventListener("input",e=>taxSave({trn:e.target.value.trim()}));$("#tx-rate").addEventListener("input",e=>taxSave({rate:+e.target.value||0}));$("#tx-q").addEventListener("change",e=>taxSave({q:+e.target.value}));
+$("#rcFrom").addEventListener("change",e=>{XS.rcFrom=e.target.value||XS.rcFrom;if(XS.rcTo<XS.rcFrom)XS.rcTo=XS.rcFrom;renderReportc()});$("#rcTo").addEventListener("change",e=>{XS.rcTo=e.target.value||XS.rcTo;if(XS.rcTo<XS.rcFrom)XS.rcFrom=XS.rcTo;renderReportc()});
+function extSubs(sub){
+  sub("drivers","drivers");sub("trailers","trailers");sub("rented","rented",x=>({...x,rent:Number(x.rent)||0}));
+  sub("invoices","invoices",x=>({...x,total:Number(x.total)||0,vat:Number(x.vat)||0,subtotal:Number(x.subtotal)||0,lines:x.lines||[]}));
+  sub("pdc","pdc",x=>({...x,amount:Number(x.amount)||0}));
+  db.collection("payroll").onSnapshot(s=>{const o={};s.docs.forEach(d=>o[d.id]=d.data());S.payroll=payT?{...o,...S.payroll}:o;render()},()=>{});
+  for(const[p,k]of[["company/main","company"],["company/tax","taxcfg"]])db.doc(p).onSnapshot(s=>{if(k==="taxcfg"&&taxT&&quiet($("#taxForm")))return;S[k]=s.exists?{...s.data()}:{};render()},()=>{});
+}
+
 /* ================= start ================= */
 $("#railLogo").src=$("#brandLogo").src;
 buildNav();setType("out");go(location.hash.slice(1)||"home");
@@ -1684,9 +2179,11 @@ buildNav();setType("out");go(location.hash.slice(1)||"home");
   sub("fixed","fixed",x=>({...x,amount:Number(x.amount)||0,day:Number(x.day)||1}));
   sub("loans","loans",x=>({...x,inst:Number(x.inst)||0,months:Number(x.months)||0,paidBefore:Number(x.paidBefore)||0}));
   sub("reminders","reminders");
+  extSubs(sub);
   db.collection("book").onSnapshot(s=>{const ts=[];s.docs.forEach(d=>{const j=d.data().json;if(j)try{JSON.parse(j).forEach(a=>ts.push(unpackT(a)))}catch(e){}});S.trips=ts;if(!s.metadata.fromCache)T.state="ready";render()},()=>{T.state="error";render()});
   sub("submissions","pending",num,async()=>names(S.pending.map(e=>e.by)));
   db.collection("log").orderBy("at","desc").limit(100).onSnapshot(s=>{S.log=s.docs.map(d=>d.data());names(S.log.map(l=>l.by));render()},()=>{});
   for(const[path,key]of[["budgets/main","budgets"],["plan/newtruck","plan"],["plan/goal","goal"],["meta/main","meta"]])db.doc(path).onSnapshot(s=>{S[key]=s.exists?{...s.data()}:{};render()},()=>{});
 })();
 </script>
+
